@@ -41,20 +41,44 @@ const fitZoom = (ring) => 1 / (0.07 + 0.93 * ring / (N - 1));
 export function initAstrolabe(canvas, getSnap, tip, onSelectManu) {
   const ctx = canvas.getContext('2d');
   let w, h, dpr, stars = [], L = { cx: 0, cy: 0, R: 300 }, zoom = 1, zt = 1;
+  let panX = 0, panY = 0, panXt = 0, panYt = 0, dragging = false, moved = false, dragStart = { x: 0, y: 0 };
+  let hudManual = null; // null = auto based on zoom, true = force open, false = force hidden
   let mix = new Array(3).fill(1), mt = new Array(3).fill(1);
   let hover = -1, pin = -1, hoverObj = null, hitNodes = [], mouse = { x: 0, y: 0 }, t0 = performance.now(), lastTip = '';
   const ptrs = new Map();
   let pinch = 0;
   const rr = (i) => L.R * (0.07 + 0.93 * i / (N - 1)) * zoom;
 
+  // Floating HUD Menu Button
+  let menuBtn = document.getElementById('hudMenuBtn');
+  if (!menuBtn) {
+    menuBtn = document.createElement('button');
+    menuBtn.id = 'hudMenuBtn';
+    menuBtn.textContent = '[ HUD ▴ ]';
+    document.body.appendChild(menuBtn);
+  }
+  function syncHudVisibility() {
+    const shouldHide = hudManual !== null ? !hudManual : (zt > 1.28 || zt < 0.82);
+    document.body.classList.toggle('hud-collapsed', shouldHide);
+    menuBtn.textContent = shouldHide ? '[ MENU · HUD ▾ ]' : '[ HIDE HUD ▴ ]';
+  }
+  menuBtn.onclick = () => {
+    const currentlyHidden = document.body.classList.contains('hud-collapsed');
+    hudManual = currentlyHidden;
+    syncHudVisibility();
+  };
+
   function layout() {
-    if (w >= 1100) {
+    const collapsed = document.body.classList.contains('hud-collapsed');
+    if (collapsed) {
+      L = { cx: w / 2 + panX, cy: h / 2 + panY, R: Math.max(150, Math.min(w, h) * 0.44) };
+    } else if (w >= 1100) {
       const dock = document.getElementById('dock')?.getBoundingClientRect();
       const nav = document.querySelector('.focus')?.getBoundingClientRect();
       const left = 322, right = w - 322, top = (nav ? nav.bottom : 100) + 10, bottom = (dock ? dock.top : h - 120) - 12;
-      L = { cx: (left + right) / 2, cy: (top + bottom) / 2, R: Math.max(120, Math.min((right - left) / 2, (bottom - top) / 2) - 8) };
+      L = { cx: (left + right) / 2 + panX, cy: (top + bottom) / 2 + panY, R: Math.max(120, Math.min((right - left) / 2, (bottom - top) / 2) - 8) };
     } else {
-      L = { cx: w / 2, cy: h * 0.36, R: Math.max(120, Math.min(w / 2 - 16, h * 0.34)) };
+      L = { cx: w / 2 + panX, cy: h * 0.36 + panY, R: Math.max(120, Math.min(w / 2 - 16, h * 0.34)) };
     }
   }
 
@@ -72,16 +96,24 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu) {
   resize();
   setInterval(layout, 400);
 
-  // ---- input: wheel, pinch, hover, click ----
-  const clampZ = (z) => Math.min(14, Math.max(0.6, z));
+    // ---- input: map-style pan, wheel zoom, pinch, hover, click ----
+  const clampZ = (z) => Math.min(16, Math.max(0.45, z));
   canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
     zt = clampZ(zt * Math.exp(-e.deltaY * 0.0015));
+    hudManual = null;
+    syncHudVisibility();
   }, { passive: false });
 
   canvas.addEventListener('pointerdown', (e) => {
     ptrs.set(e.pointerId, e);
-    if (ptrs.size === 2) {
+    if (ptrs.size === 1) {
+      dragging = true;
+      moved = false;
+      dragStart = { x: e.clientX - panXt, y: e.clientY - panYt };
+      canvas.style.cursor = 'grabbing';
+    } else if (ptrs.size === 2) {
+      dragging = false;
       const vals = Array.from(ptrs.values());
       const a = vals.at(0), b = vals.at(1);
       pinch = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
@@ -95,22 +127,48 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu) {
       const vals = Array.from(ptrs.values());
       const a = vals.at(0), b = vals.at(1);
       const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
-      if (pinch) zt = clampZ(zt * d / pinch);
+      if (pinch) {
+        zt = clampZ(zt * d / pinch);
+        hudManual = null;
+        syncHudVisibility();
+      }
       pinch = d;
+    } else if (dragging && ptrs.size === 1) {
+      const nx = e.clientX - dragStart.x;
+      const ny = e.clientY - dragStart.y;
+      if (Math.hypot(nx - panXt, ny - panYt) > 4) moved = true;
+      panXt = nx;
+      panYt = ny;
     }
   });
 
-  const up = (e) => { ptrs.delete(e.pointerId); pinch = 0; };
+  const up = (e) => {
+    ptrs.delete(e.pointerId);
+    pinch = 0;
+    if (ptrs.size === 0) {
+      dragging = false;
+      canvas.style.cursor = (hoverObj || hover >= 0) ? 'pointer' : 'grab';
+    }
+  };
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
-  canvas.addEventListener('pointerleave', () => { mouse = { x: -1e4, y: -1e4 }; });
+  canvas.addEventListener('pointerleave', () => { mouse = { x: -1e4, y: -1e4 }; dragging = false; });
 
   canvas.addEventListener('click', () => {
+    if (moved) return; // ignore click if user was panning the map
     if (hoverObj?.type === 'manu' && onSelectManu) onSelectManu(hoverObj.index);
     pin = hover >= 0 && hover !== pin ? hover : -1;
   });
 
-  canvas.addEventListener('dblclick', () => { zt = 1; pin = -1; });
+  canvas.addEventListener('dblclick', () => {
+    zt = 1;
+    panXt = 0;
+    panYt = 0;
+    pin = -1;
+    hudManual = null;
+    syncHudVisibility();
+  });
+
 
   const dot = (x, y, r, c, a = 1) => {
     ctx.beginPath();
@@ -148,7 +206,10 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu) {
   function frame(now) {
     const s = getSnap(), time = now / 1000, reveal = Math.min(1, Math.max(0, (now - t0 - 1200) / 9000));
     for (let k = 0; k < 3; k++) mix[k] += (mt.at(k) - mix.at(k)) * 0.06;
-    zoom += (zt - zoom) * 0.1;
+    zoom += (zt - zoom) * 0.12;
+    panX += (panXt - panX) * 0.18;
+    panY += (panYt - panY) * 0.18;
+    layout();
     ctx.clearRect(0, 0, w, h);
     const { cx, cy } = L, f = s?.f, lvl = s ? s.breathLevel : 0.5, big = Math.hypot(w, h);
 
@@ -297,8 +358,8 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu) {
   requestAnimationFrame(frame);
 
   return {
-    setFocus(f) { mt = FOCUS[f].mix.slice(); zt = fitZoom(FOCUS[f].ring); },
-    zoomBy(k) { zt = clampZ(zt * k); },
+    setFocus(f) { mt = FOCUS[f].mix.slice(); zt = fitZoom(FOCUS[f].ring); panXt = 0; panYt = 0; hudManual = null; syncHudVisibility(); },
+    zoomBy(k) { zt = clampZ(zt * k); hudManual = null; syncHudVisibility(); },
     replay() { t0 = performance.now(); },
   };
 }
