@@ -1,0 +1,109 @@
+/* main.js — the clock bus. Holds simulated time, runs every engine, feeds the HUD and the astrolabe. */
+import { initGeo, sunEvents, toJD, fmtBadge } from './time-engines/geo-location.js';
+import { microTime } from './time-engines/micro-time.js';
+import { lunarState } from './time-engines/lunar-stellar.js';
+import { solarState, grahas } from './time-engines/solar-divine.js';
+import { cosmicState, fmtBig, sci, BRAHMA_LIFE } from './time-engines/cosmic-yugas.js';
+import { MANUS, LAWS, AVATARS } from './data/cosmic-codex.js';
+import { initAstrolabe } from './visuals/astrolabe-canvas.js';
+import { simulatePralaya } from './visuals/pralaya-fx.js';
+import { ResonanceAudio } from './audio/resonance-audio.js';
+
+const $ = (id) => document.getElementById(id);
+const set = (id, v) => { const e = $(id); if (e && e.textContent !== v) e.textContent = v; };
+const MAX_MS = 8.64e15 - 1e9;
+const hm = (ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+
+const sim = { ms: Date.now(), live: true, speed: 1, cosmicYears: 0 };
+let geo = null, ev = null, snap = null, micro = null, lastBreath = '', selManu = 6, busy = false;
+const audio = new ResonanceAudio();
+
+// ---------- geo ----------
+initGeo((p) => { geo = p; ev = null; }).then((g) => { if (geo.source === 'default') { geo = g; ev = null; } });
+geo = geo || { lat: 20.3, lon: 85.84, tz: 'UTC', source: 'default' };
+
+// ---------- astrolabe ----------
+const astro = initAstrolabe($('astrolabe'), () => snap && micro ? { ...snap, ...micro } : null);
+setTimeout(() => document.body.classList.remove('opening'), 2600); // singularity alone first, then the HUD fades in
+
+// ---------- UI wiring ----------
+$('sound').onclick = async () => { const on = await audio.toggle(); $('sound').textContent = `[ SOUND: ${on ? 'ON' : 'OFF'} ]`; };
+$('codexBtn').onclick = () => { $('codex').hidden = false; };
+$('codexClose').onclick = () => { $('codex').hidden = true; };
+document.querySelectorAll('[data-focus]').forEach((b) => b.onclick = () => {
+  astro.setFocus(b.dataset.focus); document.querySelectorAll('[data-focus]').forEach((x) => x.classList.toggle('on', x === b));
+});
+document.querySelectorAll('[data-warp]').forEach((b) => b.onclick = () => {
+  document.querySelectorAll('[data-warp]').forEach((x) => x.classList.toggle('on', x === b));
+  const v = b.dataset.warp; sim.cosmicYears = 0;
+  if (v === '1') { sim.live = true; sim.speed = 1; sim.ms = Date.now(); }
+  else if (v === 'cosmic') { sim.live = true; sim.speed = 'cosmic'; sim.cosmicYears = 1e4; }
+  else { sim.live = false; sim.speed = +v; }
+});
+$('picker').onchange = (e) => { const t = new Date(e.target.value).getTime(); if (!isNaN(t)) { sim.ms = t; sim.live = false; sim.speed = 1; document.querySelectorAll('[data-warp]').forEach((x) => x.classList.remove('on')); } };
+$('pralayaBtn').onclick = () => runPralaya();
+
+LAWS.forEach((l, i) => $('laws').insertAdjacentHTML('beforeend', `<div class="law"><b>${i + 1}. ${l.n}</b><p>${l.body || 'To be inscribed.'}</p></div>`));
+AVATARS.forEach(([n, d]) => $('avatars').insertAdjacentHTML('beforeend', `<li><b>${n}</b> — ${d}</li>`));
+MANUS.forEach((m, i) => { const b = document.createElement('button'); b.textContent = `${i + 1}. ${m.n}`; b.onclick = () => { selManu = i; drawManus(); };
+  b.dataset.i = i; $('manus').appendChild(b); });
+function drawManus() {
+  document.querySelectorAll('#manus button').forEach((b) => { const i = +b.dataset.i; b.className = (i === selManu ? 'sel ' : '') + (MANUS[i].current ? 'now' : ''); });
+  const m = MANUS[selManu];
+  $('inspector').innerHTML = `<b>${m.n}</b>${m.current ? ' — current reign' : m.next ? ' — next reign' : ''}<br>Indra: <b>${m.indra}</b> · Saptarishis: <b>${m.rishis.join(', ') || 'to be filled'}</b>${m.verified ? '' : ' <i>(unverified)</i>'}`;
+}
+drawManus();
+
+async function runPralaya() {
+  if (busy) return; busy = true; audio.fade(false);
+  await simulatePralaya({ onRebirth: () => { sim.live = true; sim.speed = 1; sim.cosmicYears = 0; sim.ms = Date.now(); audio.fade(true); } });
+  document.querySelectorAll('[data-warp]').forEach((x) => x.classList.toggle('on', x.dataset.warp === '1'));
+  busy = false;
+}
+
+// ---------- engines → snapshot ----------
+function compute() {
+  const jd = toJD(sim.ms);
+  if (!ev || sim.ms < ev.sunrise || sim.ms >= ev.nextSunrise) ev = sunEvents(sim.ms, geo.lat, geo.lon);
+  micro = microTime(sim.ms, ev);
+  const lunar = lunarState(jd, ev.sunrise), solar = solarState(jd), gr = grahas(jd);
+  const cos = cosmicState(jd, BigInt(Math.floor(sim.cosmicYears)));
+  snap = { ...lunar, ...solar, grahas: gr, cos, manuIndex: cos.loc.index ?? -1, lifeFrac: cos.lifeFrac };
+}
+function paintHUD() {
+  if (!snap) return; const m = micro, s = snap, c = s.cos, k = c.kali;
+  set('geo', fmtBadge(geo, ev));
+  set('phase', m.breath); set('litaSec', `${m.breathT.toFixed(1)}s / 24s`);
+  set('lita', `${m.lita} / 60  ·  ${m.litaOfDay} / 3600`); set('danda', `${m.danda} / 60`); set('ghadi', `${m.ghadi} / 30`);
+  set('prahara', `${m.prahara.name} (${m.prahara.n}/8)`); set('praharaN', `${m.praharaNominal} / 8`);
+  set('rise', hm(ev.sunrise)); set('set', hm(ev.sunset));
+  $('dayBar').style.width = (m.dayFrac * 100).toFixed(2) + '%';
+  set('vaar', s.vaar); set('tithi', `${s.paksha} ${s.tithi} (${s.tithiNo})`); set('karana', `${s.karana} (${s.karanaNo}/60)`);
+  set('nak', `${s.nakshatra} · pada ${s.pada}`); set('rashi', `${s.rashi} ${s.deg.toFixed(1)}°`);
+  set('ritu', s.ritu); set('ayana', `${s.ayana} · ${s.devaPhase}`); $('ayanaBar').style.width = (s.ayanaFrac * 100).toFixed(1) + '%';
+  $('grahas').innerHTML = s.grahas.map((g) => `<li>${g.name}<b>${g.rashi} ${g.deg.toFixed(1)}°</b></li>`).join('');
+  set('kaliEl', `${Math.floor(k.years).toLocaleString('en-US')} yrs`); set('kaliDays', `${Math.floor(k.days).toLocaleString('en-US')} days`);
+  set('kaliRem', `${Math.floor(k.remainingYears).toLocaleString('en-US')} yrs`); set('kaliSec', `${Math.floor(k.seconds).toLocaleString('en-US')} s elapsed`);
+  const L = c.loc;
+  set('manu', L.kind === 'manu' ? `${L.index + 1}. ${L.manu.name}` : c.isDay ? 'Sandhi' : 'Brahma Night');
+  set('chatur', L.kind === 'manu' ? `Chatur-Yuga ${L.chaturInManu}/71 · ${L.yuga.name} Yuga` : '—');
+  set('pralayaIn', `${sci(c.remaining > 0n ? c.remaining : 0n)} yrs`); set('brahmaYear', `Brahma year ${fmtBig(c.brahmaYear)} of 1,830,000`);
+  document.querySelectorAll('#manus button').forEach((b) => b.classList.toggle('now', +b.dataset.i === s.manuIndex));
+  if (c.pralaya && !busy) runPralaya();
+}
+
+// ---------- main loop ----------
+let last = performance.now(), hudAt = 0;
+function loop(t) {
+  const dt = Math.min(0.1, (t - last) / 1000); last = t;
+  if (sim.speed === 'cosmic') { sim.cosmicYears = Math.min(Number(BRAHMA_LIFE) * 1.01, Math.max(1e4, sim.cosmicYears) * Math.exp(dt * 1.4)); sim.ms = Date.now(); }
+  else if (sim.live) sim.ms = Date.now();
+  else sim.ms = Math.max(-MAX_MS, Math.min(MAX_MS, sim.ms + dt * 1000 * sim.speed));
+  compute();
+  document.documentElement.style.setProperty('--breath', micro.breathLevel.toFixed(3));
+  if (micro.breath === 'Puraka' && lastBreath !== 'Puraka') audio.chime();
+  lastBreath = micro.breath;
+  if (t - hudAt > 120) { hudAt = t; paintHUD(); }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KAAL-CHAKRA — The Cosmic Pralaya Calendar &amp; Eternal Codex</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/void-theme.css">
+<link rel="stylesheet" href="css/animations.css">
+</head>
+<body class="opening">
+<canvas id="astrolabe" aria-label="Orbital astrolabe"></canvas>
+<div id="mahajal" aria-hidden="true"></div>
+
+<header class="bar ui">
+  <div class="brand">Kaal-Chakra<small>The Cosmic Pralaya Calendar</small></div>
+  <div id="geo" class="badge">LAT · LON · TIMEZONE · SURYODAYA</div>
+  <div class="ctl">
+    <button id="sound" class="ghost">[ SOUND: OFF ]</button>
+    <button id="codexBtn" class="ghost">[ CODEX ]</button>
+  </div>
+</header>
+
+<main class="ui">
+  <section class="panel glass left" aria-label="Micro time">
+    <h2>Breath &amp; Day</h2>
+    <div class="breath"><b id="phase">Puraka</b><span id="litaSec">0.0s / 24s</span></div>
+    <div class="row"><span>Lita</span><b id="lita">—</b></div>
+    <div class="row"><span>Danda</span><b id="danda">—</b></div>
+    <div class="row"><span>Ghadi</span><b id="ghadi">—</b></div>
+    <div class="row"><span>Prahara</span><b id="prahara">—</b></div>
+    <div class="row"><span>Nominal</span><b id="praharaN">—</b></div>
+    <div class="row"><span>Suryodaya</span><b id="rise">—</b></div>
+    <div class="row"><span>Suryast</span><b id="set">—</b></div>
+    <div class="bar-track"><i id="dayBar"></i></div>
+  </section>
+
+  <section class="panel glass right" aria-label="Celestial">
+    <h2>Sky &amp; Seasons</h2>
+    <div class="row"><span>Vaar</span><b id="vaar">—</b></div>
+    <div class="row"><span>Tithi</span><b id="tithi">—</b></div>
+    <div class="row"><span>Karana</span><b id="karana">—</b></div>
+    <div class="row"><span>Nakshatra</span><b id="nak">—</b></div>
+    <div class="row"><span>Rashi (Sun)</span><b id="rashi">—</b></div>
+    <div class="row"><span>Ritu</span><b id="ritu">—</b></div>
+    <div class="row"><span>Ayana</span><b id="ayana">—</b></div>
+    <div class="bar-track"><i id="ayanaBar"></i></div>
+    <ul id="grahas" class="grahas"></ul>
+  </section>
+
+  <nav class="focus" aria-label="Zoom focus">
+    <button data-focus="micro">[ MICRO: BREATH &amp; DAY ]</button>
+    <button data-focus="celestial">[ CELESTIAL: SKY &amp; SEASONS ]</button>
+    <button data-focus="cosmic">[ COSMIC: YUGAS &amp; BRAHMA ]</button>
+    <button data-focus="all" class="on">[ ALL RINGS ]</button>
+  </nav>
+
+  <section class="dock glass" aria-label="Deep time">
+    <div class="deep">
+      <div><small>Kali Yuga elapsed</small><b id="kaliEl">—</b><em id="kaliDays">—</em></div>
+      <div><small>Kali Yuga remaining</small><b id="kaliRem">—</b><em id="kaliSec">—</em></div>
+      <div><small>Manvantara</small><b id="manu">—</b><em id="chatur">—</em></div>
+      <div><small>Maha-Pralaya in</small><b id="pralayaIn">—</b><em id="brahmaYear">—</em></div>
+    </div>
+    <div class="warp">
+      <button data-warp="1" class="on">1x Live</button>
+      <button data-warp="1000">1,000x</button>
+      <button data-warp="100000">100,000x</button>
+      <button data-warp="cosmic">Cosmic Warp</button>
+      <input id="picker" type="datetime-local" aria-label="Jump to date and time">
+      <button id="pralayaBtn" class="alert">[ SIMULATE MAHA-PRALAYA ]</button>
+    </div>
+    <div id="manus" class="manus" role="list"></div>
+    <div id="inspector" class="inspector">Select a Manu to inspect its reign.</div>
+  </section>
+</main>
+
+<aside id="codex" class="drawer glass" hidden>
+  <button id="codexClose" class="ghost">[ CLOSE ]</button>
+  <h2>The Eternal Codex</h2>
+  <h3>Seven Cosmic Laws</h3><div id="laws"></div>
+  <h3>Ten Avatars of the Brahma Day</h3><ol id="avatars"></ol>
+</aside>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+/* animations.css — opening sequence, Pralaya (Mahajal → Shunya → first Lita) */
+.ui{transition:opacity 2.2s ease}
+body.opening .ui{opacity:0;pointer-events:none}
+#mahajal{position:fixed;left:0;right:0;bottom:0;height:0;z-index:7;pointer-events:none;
+  background:linear-gradient(0deg,#02143a 0%,#06306e 55%,rgba(6,48,110,0) 100%)}
+body.pralaya #mahajal{animation:rise 9s ease-in forwards}
+body.pralaya .ui{opacity:0;pointer-events:none}
+body.shunya #mahajal{height:100%;animation:none;background:#000}
+body.shunya #astrolabe{opacity:0}
+#astrolabe{transition:opacity 1.5s}
+@keyframes rise{0%{height:0;opacity:.2}100%{height:115%;opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
