@@ -23,7 +23,12 @@ initGeo((p) => { geo = p; ev = null; }).then((g) => { if (geo.source === 'defaul
 geo = geo || { lat: 20.3, lon: 85.84, tz: 'UTC', source: 'default' };
 
 // ---------- astrolabe ----------
-const astro = initAstrolabe($('astrolabe'), () => snap && micro ? { ...snap, ...micro } : null, $('tip'));
+const astro = initAstrolabe($('astrolabe'), () => snap && micro ? { ...snap, ...micro } : null, $('tip'), (idx) => {
+  selManu = idx;
+  drawManus();
+  $('dock').classList.add('open');
+  $('dockToggle').textContent = '[ MANVANTARAS ▴ ]';
+});
 setTimeout(() => document.body.classList.remove('opening'), 2600); // singularity alone first, then the HUD fades in
 
 // ---------- UI wiring ----------
