@@ -33,7 +33,7 @@ import { NAKSHATRAS } from '../time-engines/lunar-stellar.js';
 
 export function initAstrolabe(canvas, getSnap, tip, onSelectManu) {
   const ctx = canvas.getContext('2d');
-  let w, h, dpr, stars = [], L = { cx: 0, cy: 0, R: 300 }, zoom = 1, zt = 1, mix =, mt =;
+  let w, h, dpr, stars = [], L = { cx: 0, cy: 0, R: 300 }, zoom = 1, zt = 1, mix = new Array(3).fill(1), mt = new Array(3).fill(1);
   let hover = -1, pin = -1, hoverObj = null, hitNodes = [], mouse = { x: 0, y: 0 }, t0 = performance.now(), lastTip = '';
   const ptrs = new Map(); let pinch = 0;
   const rr = (i) => L.R * (0.07 + 0.93 * i / (N - 1)) * zoom;
