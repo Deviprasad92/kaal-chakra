@@ -7,6 +7,7 @@ const RAD = Math.PI / 180, DEG = 180 / Math.PI;
 export const RASHIS = ['Mesha','Vrishabha','Mithuna','Karkata','Simha','Kanya','Tula','Vrishchika','Dhanu','Makara','Kumbha','Meena'];
 export const RITUS = ['Hemanta','Shishira','Basanta','Nidagha','Barasha','Sharata'];
 // Sidereal Sun rashi → Ritu (assumption: Meena+Mesha = Basanta; confirm against your source's convention).
+const RITU_START = [210,270,330,30,90,150]; // sidereal longitude where each Ritu begins
 const RITU_OF_RASHI = [2,3,3,4,4,5,5,0,0,1,1,2];
 
 // [N0,N1, i0,i1, w0,w1, a, e0,e1, M0,M1] — angles in deg, per day d from 2000 Jan 0.0
@@ -50,6 +51,7 @@ export function solarState(jd) {
   return {
     sid, rashiNo: r, rashi: RASHIS[r], deg: sid % 30,
     ritu: RITUS[RITU_OF_RASHI[r]], ayana: uttara ? 'Uttarayana' : 'Dakshinayana',
+    rituFrac: mod(sid - RITU_START[RITU_OF_RASHI[r]], 60) / 60,
     devaPhase: uttara ? 'Deva Day' : 'Deva Night',
     ayanaFrac: uttara ? mod(sid - 270, 360) / 180 : mod(sid - 90, 360) / 180,
     varshaFrac: sid / 360, // 1 Manushya Varsha = 1 Deva Ratradibasa

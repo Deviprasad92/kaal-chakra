@@ -65,3 +65,10 @@ h3{font:400 16px var(--serif);color:var(--violet);margin:18px 0 8px}
   .bar{position:absolute;flex-wrap:wrap}
   .deep{grid-template-columns:repeat(2,1fr)}
 }
+
+/* ---- phase 2: clock stays fully visible; ring inspector ---- */
+@media (min-width:1101px){ .focus{top:62px;bottom:auto} }
+.dock:not(.open) .manus,.dock:not(.open) .inspector{display:none}
+.dock .ghost{margin-left:auto}.dock .ghost+.alert{margin-left:0}
+.tip{position:fixed;z-index:8;max-width:270px;padding:10px 12px;font-size:11px;line-height:1.5;pointer-events:none;color:var(--dim)}
+.tip b{color:var(--gold);font-weight:400;font-size:13px}.tip i{font-style:normal;color:var(--cyan)}

@@ -23,11 +23,13 @@ initGeo((p) => { geo = p; ev = null; }).then((g) => { if (geo.source === 'defaul
 geo = geo || { lat: 20.3, lon: 85.84, tz: 'UTC', source: 'default' };
 
 // ---------- astrolabe ----------
-const astro = initAstrolabe($('astrolabe'), () => snap && micro ? { ...snap, ...micro } : null);
+const astro = initAstrolabe($('astrolabe'), () => snap && micro ? { ...snap, ...micro } : null, $('tip'));
 setTimeout(() => document.body.classList.remove('opening'), 2600); // singularity alone first, then the HUD fades in
 
 // ---------- UI wiring ----------
 $('sound').onclick = async () => { const on = await audio.toggle(); $('sound').textContent = `[ SOUND: ${on ? 'ON' : 'OFF'} ]`; };
+document.querySelectorAll('[data-zoom]').forEach((b) => b.onclick = () => astro.zoomBy(b.dataset.zoom === 'in' ? 1.5 : 1 / 1.5));
+$('dockToggle').onclick = () => { const o = $('dock').classList.toggle('open'); $('dockToggle').textContent = o ? '[ MANVANTARAS ▴ ]' : '[ MANVANTARAS ▾ ]'; };
 $('codexBtn').onclick = () => { $('codex').hidden = false; };
 $('codexClose').onclick = () => { $('codex').hidden = true; };
 document.querySelectorAll('[data-focus]').forEach((b) => b.onclick = () => {
@@ -56,7 +58,7 @@ drawManus();
 
 async function runPralaya() {
   if (busy) return; busy = true; audio.fade(false);
-  await simulatePralaya({ onRebirth: () => { sim.live = true; sim.speed = 1; sim.cosmicYears = 0; sim.ms = Date.now(); audio.fade(true); } });
+  await simulatePralaya({ onRebirth: () => { sim.live = true; sim.speed = 1; sim.cosmicYears = 0; sim.ms = Date.now(); audio.fade(true); astro.replay(); } });
   document.querySelectorAll('[data-warp]').forEach((x) => x.classList.toggle('on', x.dataset.warp === '1'));
   busy = false;
 }
@@ -68,7 +70,12 @@ function compute() {
   micro = microTime(sim.ms, ev);
   const lunar = lunarState(jd, ev.sunrise), solar = solarState(jd), gr = grahas(jd);
   const cos = cosmicState(jd, BigInt(Math.floor(sim.cosmicYears)));
-  snap = { ...lunar, ...solar, grahas: gr, cos, manuIndex: cos.loc.index ?? -1, lifeFrac: cos.lifeFrac };
+  const sIn = micro.sinceSunrise, Lc = cos.loc, man = Lc.kind === 'manu';
+  // live progress (0..1) of every time slab, Lita → Brahma's life; index 11 is the zodiac band (no progress)
+  const f = [micro.breathFrac, (sIn % 1440) / 1440, (sIn % 2880) / 2880, (sIn % 11520) / 11520, micro.dayFrac,
+    (lunar.elong % 12) / 12, (lunar.elong % 180) / 180, lunar.elong / 360, solar.rituFrac, solar.ayanaFrac, solar.varshaFrac, null,
+    man ? Lc.yuga.frac : 0, man ? Lc.chaturFrac : 0, man ? Lc.manuFrac : 0, cos.kalpaFrac, cos.lifeFrac];
+  snap = { ...lunar, ...solar, grahas: gr, cos, f, yugaName: man ? Lc.yuga.name : 'Kali', manuIndex: Lc.index ?? -1, lifeFrac: cos.lifeFrac };
 }
 function paintHUD() {
   if (!snap) return; const m = micro, s = snap, c = s.cos, k = c.kali;
@@ -85,7 +92,7 @@ function paintHUD() {
   set('kaliEl', `${Math.floor(k.years).toLocaleString('en-US')} yrs`); set('kaliDays', `${Math.floor(k.days).toLocaleString('en-US')} days`);
   set('kaliRem', `${Math.floor(k.remainingYears).toLocaleString('en-US')} yrs`); set('kaliSec', `${Math.floor(k.seconds).toLocaleString('en-US')} s elapsed`);
   const L = c.loc;
-  set('manu', L.kind === 'manu' ? `${L.index + 1}. ${L.manu.name}` : c.isDay ? 'Sandhi' : 'Brahma Night');
+  set('manu', L.kind === 'manu' ? `${L.index + 1}. ${L.manu.n}` : c.isDay ? 'Sandhi' : 'Brahma Night');
   set('chatur', L.kind === 'manu' ? `Chatur-Yuga ${L.chaturInManu}/71 · ${L.yuga.name} Yuga` : '—');
   set('pralayaIn', `${sci(c.remaining > 0n ? c.remaining : 0n)} yrs`); set('brahmaYear', `Brahma year ${fmtBig(c.brahmaYear)} of 1,830,000`);
   document.querySelectorAll('#manus button').forEach((b) => b.classList.toggle('now', +b.dataset.i === s.manuIndex));

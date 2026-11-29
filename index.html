@@ -55,9 +55,10 @@
     <button data-focus="celestial">[ CELESTIAL: SKY &amp; SEASONS ]</button>
     <button data-focus="cosmic">[ COSMIC: YUGAS &amp; BRAHMA ]</button>
     <button data-focus="all" class="on">[ ALL RINGS ]</button>
+    <button data-zoom="out" aria-label="Zoom out">[ − ]</button><button data-zoom="in" aria-label="Zoom in">[ + ]</button>
   </nav>
 
-  <section class="dock glass" aria-label="Deep time">
+  <section id="dock" class="dock glass" aria-label="Deep time">
     <div class="deep">
       <div><small>Kali Yuga elapsed</small><b id="kaliEl">—</b><em id="kaliDays">—</em></div>
       <div><small>Kali Yuga remaining</small><b id="kaliRem">—</b><em id="kaliSec">—</em></div>
@@ -70,6 +71,7 @@
       <button data-warp="100000">100,000x</button>
       <button data-warp="cosmic">Cosmic Warp</button>
       <input id="picker" type="datetime-local" aria-label="Jump to date and time">
+      <button id="dockToggle" class="ghost">[ MANVANTARAS ▾ ]</button>
       <button id="pralayaBtn" class="alert">[ SIMULATE MAHA-PRALAYA ]</button>
     </div>
     <div id="manus" class="manus" role="list"></div>
@@ -84,6 +86,7 @@
   <h3>Ten Avatars of the Brahma Day</h3><ol id="avatars"></ol>
 </aside>
 
+<div id="tip" class="tip glass" hidden></div>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

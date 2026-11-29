@@ -37,4 +37,4 @@ GitHub → Settings → Pages → Source: *Deploy from a branch* → `main` / `/
 - Manu data marked `verified:false` must be cross-checked with your source.
 
 ## Roadmap
-Phase 1 (this): engines + HUD + astrolabe + Pralaya + audio. Next: planet/Manu click inspector on canvas, log-scale scrubber, the 7 Laws text, polish, deploy.
+Phase 1 (this): engines + HUD + astrolabe + Pralaya + audio. Next: planet/Manu click inspector on canvas, log-scale scrubber, the 7 Laws text, polish.

@@ -37,7 +37,7 @@ export function locate(p) {
     if (pos < MANU) {
       let r = pos % CHATUR, yuga;
       for (const [name, len] of YUGAS) { if (r < len) { yuga = { name, into: r, len, frac: Number(r) / Number(len) }; break; } r -= len; }
-      return { kind: 'manu', index: m, manu: MANUS[m], chaturInManu: Number(pos / CHATUR) + 1, manuFrac: Number(pos) / Number(MANU), yuga };
+      return { kind: 'manu', index: m, manu: MANUS[m], chaturInManu: Number(pos / CHATUR) + 1, manuFrac: Number(pos) / Number(MANU), chaturFrac: Number(pos % CHATUR) / Number(CHATUR), yuga };
     }
     pos -= MANU;
   }
@@ -53,6 +53,7 @@ export function cosmicState(jd, offsetYears = 0n) {
   const isDay = pos < KALPA;
   return {
     kali, life, remaining, pralaya: remaining <= 0n,
+    kalpaFrac: isDay ? Number(pos) / Number(KALPA) : 1,
     brahmaYear: life / BRAHMA_YEAR + 1n, isDay, lifeFrac: Number(life * 1000000n / BRAHMA_LIFE) / 1e6,
     loc: isDay ? locate(pos) : { kind: 'night' },
   };
