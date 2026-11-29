@@ -1,10 +1,14 @@
 /* astrolabe-canvas.js — the Time-Slab Ladder.
    17 concentric rings, centre → edge: the Lita breath → ... → Brahma's whole life. Each ring shows its live progress,
-   so the entire creation sits inside one loop that closes back into a single Lita. Wheel / pinch / buttons zoom; hover or click a ring to inspect. */
+   so the entire creation sits inside one loop that closes back into a single Lita. Wheel / pinch / buttons zoom; hover or click a ring or node to inspect. */
+import { MANUS } from '../data/cosmic-codex.js';
+import { NAKSHATRAS } from '../time-engines/lunar-stellar.js';
+
 const TAU = Math.PI * 2, N = 17;
-const COL = ['79,209,197', '226,192,125', '124,92,255']; // micro · sky · cosmic
+const COL = Array.of('79,209,197', '226,192,125', '124,92,255'); // micro · sky · cosmic
 const YSPAN = { Satya: '1,728,000 yrs', Treta: '1,296,000 yrs', Dwapara: '864,000 yrs', Kali: '432,000 yrs' };
 const GRAHA = { Surya: '226,192,125', Chandra: '220,230,255', Mangala: '255,120,100', Budha: '79,209,197', Brihaspati: '255,214,140', Shukra: '255,240,200', Shani: '124,92,255', Rahu: '150,150,170', Ketu: '120,120,140' };
+
 // g: 0 micro, 1 sky, 2 cosmic
 const RINGS = [
   { n: 'Lita', s: '24 s', g: 0, d: 'One yogic breath: Puraka, Kumbhaka, Rechaka, 8 s each. 3,600 Litas make a day.' },
@@ -25,165 +29,193 @@ const RINGS = [
   { n: 'Brahma Day (Kalpa)', s: '4.32 billion yrs', g: 2, d: '1,000 Chatur-Yugas, holding the 14 Manus.' },
   { n: 'Brahma’s Life', s: '5.69 × 10^18 yrs', g: 2, d: '1,830,000 Brahma years. At its end everything dissolves into Mahajal and Shunya, and a single Lita begins again.' },
 ];
-const FOCUS = { micro: { mix: [1, .25, .15], ring: 4 }, celestial: { mix: [.3, 1, .2], ring: 11 }, cosmic: { mix: [.2, .25, 1], ring: 16 }, all: { mix: [1, 1, 1], ring: 16 } };
-const fitZoom = (ring) => 1 / (0.07 + 0.93 * ring / (N - 1));
 
-import { MANUS } from '../data/cosmic-codex.js';
-import { NAKSHATRAS } from '../time-engines/lunar-stellar.js';
+const FOCUS = {
+  micro:     { mix: Array.of(1, 0.25, 0.15), ring: 4 },
+  celestial: { mix: Array.of(0.3, 1, 0.2),   ring: 11 },
+  cosmic:    { mix: Array.of(0.2, 0.25, 1),  ring: 16 },
+  all:       { mix: Array.of(1, 1, 1),       ring: 16 }
+};
+const fitZoom = (ring) => 1 / (0.07 + 0.93 * ring / (N - 1));
 
 export function initAstrolabe(canvas, getSnap, tip, onSelectManu) {
   const ctx = canvas.getContext('2d');
-  let w, h, dpr, stars = [], L = { cx: 0, cy: 0, R: 300 }, zoom = 1, zt = 1, mix = new Array(3).fill(1), mt = new Array(3).fill(1);
+  let w, h, dpr, stars = [], L = { cx: 0, cy: 0, R: 300 }, zoom = 1, zt = 1;
+  let mix = new Array(3).fill(1), mt = new Array(3).fill(1);
   let hover = -1, pin = -1, hoverObj = null, hitNodes = [], mouse = { x: 0, y: 0 }, t0 = performance.now(), lastTip = '';
-  const ptrs = new Map(); let pinch = 0;
+  const ptrs = new Map();
+  let pinch = 0;
   const rr = (i) => L.R * (0.07 + 0.93 * i / (N - 1)) * zoom;
 
-  function layout() { // keep the whole clock inside the free area between the panels, nav and dock
+  function layout() {
     if (w >= 1100) {
-      const dock = document.getElementById('dock')?.getBoundingClientRect(), nav = document.querySelector('.focus')?.getBoundingClientRect();
+      const dock = document.getElementById('dock')?.getBoundingClientRect();
+      const nav = document.querySelector('.focus')?.getBoundingClientRect();
       const left = 322, right = w - 322, top = (nav ? nav.bottom : 100) + 10, bottom = (dock ? dock.top : h - 120) - 12;
       L = { cx: (left + right) / 2, cy: (top + bottom) / 2, R: Math.max(120, Math.min((right - left) / 2, (bottom - top) / 2) - 8) };
-    } else L = { cx: w / 2, cy: h * .36, R: Math.max(120, Math.min(w / 2 - 16, h * .34)) };
+    } else {
+      L = { cx: w / 2, cy: h * 0.36, R: Math.max(120, Math.min(w / 2 - 16, h * 0.34)) };
+    }
   }
+
   function resize() {
-    dpr = Math.min(2, devicePixelRatio || 1); w = innerWidth; h = innerHeight;
-    canvas.width = w * dpr; canvas.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    stars = Array.from({ length: 240 }, () => ({ x: Math.random(), y: Math.random(), z: Math.random(), p: Math.random() * TAU })); layout();
+    dpr = Math.min(2, devicePixelRatio || 1);
+    w = innerWidth;
+    h = innerHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    stars = Array.from({ length: 240 }, () => ({ x: Math.random(), y: Math.random(), z: Math.random(), p: Math.random() * TAU }));
+    layout();
   }
-  addEventListener('resize', resize); resize(); setInterval(layout, 400);
+  addEventListener('resize', resize);
+  resize();
+  setInterval(layout, 400);
 
   // ---- input: wheel, pinch, hover, click ----
-  const clampZ = (z) => Math.min(14, Math.max(.6, z));
-  canvas.addEventListener('wheel', (e) => { e.preventDefault(); zt = clampZ(zt * Math.exp(-e.deltaY * .0015)); }, { passive: false });
-  canvas.addEventListener('pointerdown', (e) => { ptrs.set(e.pointerId, e); if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); } });
+  const clampZ = (z) => Math.min(14, Math.max(0.6, z));
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    zt = clampZ(zt * Math.exp(-e.deltaY * 0.0015));
+  }, { passive: false });
+
+  canvas.addEventListener('pointerdown', (e) => {
+    ptrs.set(e.pointerId, e);
+    if (ptrs.size === 2) {
+      const vals = Array.from(ptrs.values());
+      const a = vals.at(0), b = vals.at(1);
+      pinch = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    }
+  });
+
   canvas.addEventListener('pointermove', (e) => {
     mouse = { x: e.clientX, y: e.clientY };
     if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, e);
-    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); if (pinch) zt = clampZ(zt * d / pinch); pinch = d; }
+    if (ptrs.size === 2) {
+      const vals = Array.from(ptrs.values());
+      const a = vals.at(0), b = vals.at(1);
+      const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+      if (pinch) zt = clampZ(zt * d / pinch);
+      pinch = d;
+    }
   });
+
   const up = (e) => { ptrs.delete(e.pointerId); pinch = 0; };
-  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('pointerup', up);
+  canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('pointerleave', () => { mouse = { x: -1e4, y: -1e4 }; });
+
   canvas.addEventListener('click', () => {
     if (hoverObj?.type === 'manu' && onSelectManu) onSelectManu(hoverObj.index);
     pin = hover >= 0 && hover !== pin ? hover : -1;
   });
+
   canvas.addEventListener('dblclick', () => { zt = 1; pin = -1; });
 
-  const dot = (x, y, r, c, a = 1) => { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = `rgba(${c},${a})`; ctx.fill(); };
-  const arc = (r, a0, a1, c, a, lw) => { ctx.beginPath(); ctx.arc(L.cx, L.cy, r, a0, a1); ctx.strokeStyle = `rgba(${c},${a})`; ctx.lineWidth = lw; ctx.stroke(); };
+  const dot = (x, y, r, c, a = 1) => {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+    ctx.fillStyle = `rgba(${c},${a})`;
+    ctx.fill();
+  };
+
+  const arc = (r, a0, a1, c, a, lw) => {
+    ctx.beginPath();
+    ctx.arc(L.cx, L.cy, r, a0, a1);
+    ctx.strokeStyle = `rgba(${c},${a})`;
+    ctx.lineWidth = lw;
+    ctx.stroke();
+  };
 
   function ringInfo(i, s) {
-    const R = RINGS[i];
-    const name = i === 12 ? `${s?.yugaName || 'Kali'} Yuga` : R.n, span = i === 12 ? YSPAN[s?.yugaName || 'Kali'] : R.s;
+    const R = RINGS.at(i);
+    const name = i === 12 ? `${s?.yugaName || 'Kali'} Yuga` : R.n;
+    const span = i === 12 ? YSPAN[s?.yugaName || 'Kali'] : R.s;
     return { name, span };
   }
+
   function tipHTML(i, s) {
-    const { name, span } = ringInfo(i, s), R = RINGS[i], p = s?.f?.[i];
+    const { name, span } = ringInfo(i, s);
+    const R = RINGS.at(i);
+    const p = s?.f?.at(i);
     let extra = '';
     if (i === 15 && s?.cos?.loc?.manu) extra = `<br>Now: Manu ${s.cos.loc.index + 1}, ${s.cos.loc.manu.n}`;
     if (i === 16 && s?.cos) extra = `<br>Now: Brahma year ${s.cos.brahmaYear} of 1,830,000`;
-    const pct = p == null ? '' : `<br><i>${p * 100 < .01 ? (p * 100).toExponential(2) : (p * 100).toFixed(2)} % of this slab elapsed</i>`;
+    const pct = p == null ? '' : `<br><i>${p * 100 < 0.01 ? (p * 100).toExponential(2) : (p * 100).toFixed(2)} % of this slab elapsed</i>`;
     return `<b>${name}</b>${span ? ' · ' + span : ''}<br>${R.d}${pct}${extra}`;
   }
 
   function frame(now) {
     const s = getSnap(), time = now / 1000, reveal = Math.min(1, Math.max(0, (now - t0 - 1200) / 9000));
-    for (let k = 0; k < 3; k++) mix[k] += (mt[k] - mix[k]) * .06;
-    zoom += (zt - zoom) * .1;
+    for (let k = 0; k < 3; k++) mix[k] += (mt.at(k) - mix.at(k)) * 0.06;
+    zoom += (zt - zoom) * 0.1;
     ctx.clearRect(0, 0, w, h);
-    const { cx, cy } = L, f = s?.f, lvl = s ? s.breathLevel : .5, big = Math.hypot(w, h);
+    const { cx, cy } = L, f = s?.f, lvl = s ? s.breathLevel : 0.5, big = Math.hypot(w, h);
 
-    for (const st of stars) { // starfield
-      const x = ((st.x + time * .002 * (st.z + .2)) % 1) * w;
-      dot(x, st.y * h, .4 + st.z * 1.1, '230,230,255', (.35 + .35 * Math.sin(time * (.6 + st.z) + st.p)) * (.25 + st.z * .5));
+    // starfield
+    for (const st of stars) {
+      const x = ((st.x + time * 0.002 * (st.z + 0.2)) % 1) * w;
+      dot(x, st.y * h, 0.4 + st.z * 1.1, '230,230,255', (0.35 + 0.35 * Math.sin(time * (0.6 + st.z) + st.p)) * (0.25 + st.z * 0.5));
     }
 
     // hover detection: nearest ring to the pointer
-    const d = Math.hypot(mouse.x - cx, mouse.y - cy); hover = -1; let best = 9;
-    for (let i = 0; i < N; i++) { const g = Math.abs(d - rr(i)); if (g < best) { best = g; hover = i; } }
+    const d = Math.hypot(mouse.x - cx, mouse.y - cy);
+    hover = -1;
+    let best = 9;
+    for (let i = 0; i < N; i++) {
+      const g = Math.abs(d - rr(i));
+      if (g < best) { best = g; hover = i; }
+    }
     const active = hover >= 0 ? hover : pin;
 
     // Pralaya loop: the end of Brahma's life folds back into the first Lita
     const rTop = rr(N - 1);
-    if (rTop < big) { ctx.setLineDash([2, 7]); ctx.beginPath(); ctx.moveTo(cx, cy - rTop); ctx.lineTo(cx, cy); ctx.strokeStyle = `rgba(${COL[2]},${.28 * reveal * mix[2]})`; ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]); }
+    if (rTop < big) {
+      ctx.setLineDash(Array.of(2, 7));
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - rTop);
+      ctx.lineTo(cx, cy);
+      ctx.strokeStyle = `rgba(${COL.at(2)},${0.28 * reveal * mix.at(2)})`;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
 
     for (let i = 0; i < N; i++) {
-      const r = rr(i), vis = Math.max(0, Math.min(1, reveal * (N + 2) - i)); if (!vis || r > big) continue;
-      const g = RINGS[i].g, c = COL[g], al = mix[g] * vis, on = i === active;
-      arc(r, 0, TAU, c, (RINGS[i].band ? .22 : .12 + (on ? .3 : 0)) * al, 1);
-      if (f && f[i] != null) {
-        const a1 = -Math.PI / 2 + TAU * f[i];
-        arc(r, -Math.PI / 2, a1, c, .85 * al, on ? 3 : 2);
-        dot(cx + Math.cos(a1) * r, cy + Math.sin(a1) * r, on ? 5 : 3.5, c, al);
+      const r = rr(i), vis = Math.max(0, Math.min(1, reveal * (N + 2) - i));
+      if (!vis || r > big) continue;
+      const ringObj = RINGS.at(i);
+      const g = ringObj.g, c = COL.at(g), al = mix.at(g) * vis, on = i === active;
+      arc(r, 0, TAU, c, (ringObj.band ? 0.22 : 0.12 + (on ? 0.3 : 0)) * al, 1);
+
+      if (f && f.at(i) != null) {
+        const prog = f.at(i);
+        const a0 = -Math.PI / 2, a1 = a0 + prog * TAU;
+        arc(r, a0, a1, c, (on ? 0.95 : 0.65) * al, on ? 2.6 : 1.6);
+        dot(cx + Math.cos(a1) * r, cy + Math.sin(a1) * r, on ? 3.5 : 2.2, c, al);
       }
-      const step = L.R * .93 / (N - 1) * zoom;
-      if (step > 12 && r > 14) { // label sits on the top axis, just outside its ring
+
+      const step = L.R * 0.93 / (N - 1) * zoom;
+      if (step > 12 && r > 14) {
         const { name, span } = ringInfo(i, s);
-        ctx.font = '10px "JetBrains Mono", monospace'; ctx.fillStyle = on ? `rgba(226,192,125,${vis})` : `rgba(222,219,208,${.55 * al})`;
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.fillStyle = on ? `rgba(226,192,125,${vis})` : `rgba(222,219,208,${0.55 * al})`;
         ctx.fillText(span ? `${name} · ${span}` : name, cx + 8, cy - r - 3);
       }
     }
 
     hitNodes = [];
+
     // zodiac band (ring 11): 12 Rashi ticks, 27 Nakshatra points, 9 Grahas
-    const zv = Math.max(0, Math.min(1, reveal * (N + 2) - 11)) * mix[1], zr = rr(11);
+    const zv = Math.max(0, Math.min(1, reveal * (N + 2) - 11)) * mix.at(1), zr = rr(11);
     if (zv && zr < big) {
-      for (let i = 0; i < 12; i++) { const a = (i * 30 - 90) * Math.PI / 180; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * (zr - 5), cy + Math.sin(a) * (zr - 5)); ctx.lineTo(cx + Math.cos(a) * (zr + 5), cy + Math.sin(a) * (zr + 5)); ctx.strokeStyle = `rgba(${COL[1]},${.5 * zv})`; ctx.lineWidth = 1; ctx.stroke(); }
+      for (let i = 0; i < 12; i++) {
+        const a = (i * 30 - 90) * Math.PI / 180;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * (zr - 5), cy + Math.sin(a) * (zr - 5));
+        ctx.lineTo(cx + Math.cos(a) * (zr + 5), cy + Math.sin(a) * (zr + 5));
+        ctx.strokeStyle = `rgba(${COL.at(1)},${0.5 * zv})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
       for (let i = 0; i < 27; i++) {
-        const a = (i * (360 / 27) - 90) * Math.PI / 180, cur = s && i === s.nakshatraNo;
-        const nx = cx + Math.cos(a) * (zr - 9), ny = cy + Math.sin(a) * (zr - 9);
-        dot(nx, ny, cur ? 3.2 : 1.4, cur ? COL[0] : '200,200,230', (cur ? 1 : .5) * zv);
-        hitNodes.push({ type: 'nakshatra', x: nx, y: ny, r: 8, html: `<b>Nakshatra ${i + 1}/27 · ${NAKSHATRAS[i]}</b><br>Lunar Mansion (${(i * 13.333).toFixed(1)}°–${((i + 1) * 13.333).toFixed(1)}°)${cur ? '<br><i>Active right now (Pada ' + s.pada + ')</i>' : ''}` });
-      }
-      ctx.font = '9px "JetBrains Mono", monospace';
-      for (const p of s?.grahas || []) {
-        const a = (p.lon - 90) * Math.PI / 180, x = cx + Math.cos(a) * zr, y = cy + Math.sin(a) * zr;
-        dot(x, y, p.name === 'Surya' ? 5.5 : 4, GRAHA[p.name], zv);
-        hitNodes.push({ type: 'graha', x, y, r: 11, html: `<b>Navagraha · ${p.name}</b><br>Position: <b>${p.rashi} ${p.deg.toFixed(2)}°</b><br>Sidereal Longitude: ${p.lon.toFixed(2)}°` });
-        if (active === 11 || zoom > 2.2) { ctx.fillStyle = `rgba(${GRAHA[p.name]},${.9 * zv})`; ctx.fillText(p.name, x + 7, y - 5); }
-      }
-    }
-    // 14 Manu nodes on the Brahma Day ring (ring 15)
-    const mv = Math.max(0, Math.min(1, reveal * (N + 2) - 15)) * mix[2], mr = rr(15);
-    if (mv && mr < big) {
-      for (let i = 0; i < 14; i++) {
-        const a = (i * (360 / 14) - 90) * Math.PI / 180, cur = s && i === s.manuIndex;
-        const mx = cx + Math.cos(a) * mr, my = cy + Math.sin(a) * mr, mInfo = MANUS[i];
-        dot(mx, my, cur ? 5.5 : 3, cur ? COL[1] : COL[2], (cur ? 1 : .8) * mv);
-        hitNodes.push({ type: 'manu', index: i, x: mx, y: my, r: 11, html: `<b>Manvantara ${i + 1}/14 · ${mInfo.n} Manu</b>${cur ? ' <i>(CURRENT)</i>' : ''}<br>Indra: <b>${mInfo.indra}</b><br>Saptarishis: ${mInfo.rishis.join(', ')}<br><i>Click to lock in bottom drawer</i>` });
-      }
-    }
-
-    // Detect hover over specific Planet, Nakshatra, or Manu node first
-    hoverObj = null;
-    for (const node of hitNodes) {
-      if (Math.hypot(mouse.x - node.x, mouse.y - node.y) <= node.r) { hoverObj = node; break; }
-    }
-    canvas.style.cursor = (hoverObj || hover >= 0) ? 'pointer' : 'default';
-
-    // singularity: the breath itself
-    const gr = (20 + 26 * lvl) * Math.min(Math.max(zoom, 1), 2.5);
-    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, gr);
-    g.addColorStop(0, `rgba(226,192,125,${.6 + .35 * lvl})`); g.addColorStop(.3, 'rgba(226,192,125,.18)'); g.addColorStop(1, 'rgba(226,192,125,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, gr, 0, TAU); ctx.fill();
-    dot(cx, cy, (3.5 + 3 * lvl) * Math.min(Math.max(zoom, 1), 2), '226,192,125', 1);
-
-    // node or ring inspector
-    if (tip) {
-      if ((hoverObj || active >= 0) && s) {
-        const html = hoverObj ? hoverObj.html : tipHTML(active, s);
-        if (html !== lastTip) { tip.innerHTML = html; lastTip = html; }
-        tip.hidden = false; const tw = tip.offsetWidth || 260;
-        tip.style.left = Math.min(w - tw - 12, Math.max(8, mouse.x + 16)) + 'px'; tip.style.top = Math.max(8, Math.min(h - 120, mouse.y + 16)) + 'px';
-      } else tip.hidden = true;
-    }
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-  return {
-    setFocus(f) { mt = FOCUS[f].mix.slice(); zt = fitZoom(FOCUS[f].ring); },
-    zoomBy(k) { zt = clampZ(zt * k); },
-    replay() { t0 = performance.now(); },
-  };
-}
