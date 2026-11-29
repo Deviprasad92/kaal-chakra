@@ -28,10 +28,13 @@ const RINGS = [
 const FOCUS = { micro: { mix: [1, .25, .15], ring: 4 }, celestial: { mix: [.3, 1, .2], ring: 11 }, cosmic: { mix: [.2, .25, 1], ring: 16 }, all: { mix: [1, 1, 1], ring: 16 } };
 const fitZoom = (ring) => 1 / (0.07 + 0.93 * ring / (N - 1));
 
-export function initAstrolabe(canvas, getSnap, tip) {
+import { MANUS } from '../data/cosmic-codex.js';
+import { NAKSHATRAS } from '../time-engines/lunar-stellar.js';
+
+export function initAstrolabe(canvas, getSnap, tip, onSelectManu) {
   const ctx = canvas.getContext('2d');
-  let w, h, dpr, stars = [], L = { cx: 0, cy: 0, R: 300 }, zoom = 1, zt = 1, mix = [1, 1, 1], mt = [1, 1, 1];
-  let hover = -1, pin = -1, mouse = { x: 0, y: 0 }, t0 = performance.now(), lastTip = '';
+  let w, h, dpr, stars = [], L = { cx: 0, cy: 0, R: 300 }, zoom = 1, zt = 1, mix =, mt =;
+  let hover = -1, pin = -1, hoverObj = null, hitNodes = [], mouse = { x: 0, y: 0 }, t0 = performance.now(), lastTip = '';
   const ptrs = new Map(); let pinch = 0;
   const rr = (i) => L.R * (0.07 + 0.93 * i / (N - 1)) * zoom;
 
@@ -61,7 +64,10 @@ export function initAstrolabe(canvas, getSnap, tip) {
   const up = (e) => { ptrs.delete(e.pointerId); pinch = 0; };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('pointerleave', () => { mouse = { x: -1e4, y: -1e4 }; });
-  canvas.addEventListener('click', () => { pin = hover >= 0 && hover !== pin ? hover : -1; });
+  canvas.addEventListener('click', () => {
+    if (hoverObj?.type === 'manu' && onSelectManu) onSelectManu(hoverObj.index);
+    pin = hover >= 0 && hover !== pin ? hover : -1;
+  });
   canvas.addEventListener('dblclick', () => { zt = 1; pin = -1; });
 
   const dot = (x, y, r, c, a = 1) => { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = `rgba(${c},${a})`; ctx.fill(); };
@@ -119,17 +125,42 @@ export function initAstrolabe(canvas, getSnap, tip) {
       }
     }
 
+    hitNodes = [];
     // zodiac band (ring 11): 12 Rashi ticks, 27 Nakshatra points, 9 Grahas
     const zv = Math.max(0, Math.min(1, reveal * (N + 2) - 11)) * mix[1], zr = rr(11);
     if (zv && zr < big) {
       for (let i = 0; i < 12; i++) { const a = (i * 30 - 90) * Math.PI / 180; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * (zr - 5), cy + Math.sin(a) * (zr - 5)); ctx.lineTo(cx + Math.cos(a) * (zr + 5), cy + Math.sin(a) * (zr + 5)); ctx.strokeStyle = `rgba(${COL[1]},${.5 * zv})`; ctx.lineWidth = 1; ctx.stroke(); }
-      for (let i = 0; i < 27; i++) { const a = (i * (360 / 27) - 90) * Math.PI / 180, cur = s && i === s.nakshatraNo; dot(cx + Math.cos(a) * (zr - 9), cy + Math.sin(a) * (zr - 9), cur ? 3 : 1.2, cur ? COL[0] : '200,200,230', (cur ? 1 : .45) * zv); }
+      for (let i = 0; i < 27; i++) {
+        const a = (i * (360 / 27) - 90) * Math.PI / 180, cur = s && i === s.nakshatraNo;
+        const nx = cx + Math.cos(a) * (zr - 9), ny = cy + Math.sin(a) * (zr - 9);
+        dot(nx, ny, cur ? 3.2 : 1.4, cur ? COL[0] : '200,200,230', (cur ? 1 : .5) * zv);
+        hitNodes.push({ type: 'nakshatra', x: nx, y: ny, r: 8, html: `<b>Nakshatra ${i + 1}/27 · ${NAKSHATRAS[i]}</b><br>Lunar Mansion (${(i * 13.333).toFixed(1)}°–${((i + 1) * 13.333).toFixed(1)}°)${cur ? '<br><i>Active right now (Pada ' + s.pada + ')</i>' : ''}` });
+      }
       ctx.font = '9px "JetBrains Mono", monospace';
-      for (const p of s?.grahas || []) { const a = (p.lon - 90) * Math.PI / 180, x = cx + Math.cos(a) * zr, y = cy + Math.sin(a) * zr; dot(x, y, p.name === 'Surya' ? 5 : 3.5, GRAHA[p.name], zv); if (active === 11 || zoom > 2.2) { ctx.fillStyle = `rgba(${GRAHA[p.name]},${.9 * zv})`; ctx.fillText(p.name, x + 7, y - 5); } }
+      for (const p of s?.grahas || []) {
+        const a = (p.lon - 90) * Math.PI / 180, x = cx + Math.cos(a) * zr, y = cy + Math.sin(a) * zr;
+        dot(x, y, p.name === 'Surya' ? 5.5 : 4, GRAHA[p.name], zv);
+        hitNodes.push({ type: 'graha', x, y, r: 11, html: `<b>Navagraha · ${p.name}</b><br>Position: <b>${p.rashi} ${p.deg.toFixed(2)}°</b><br>Sidereal Longitude: ${p.lon.toFixed(2)}°` });
+        if (active === 11 || zoom > 2.2) { ctx.fillStyle = `rgba(${GRAHA[p.name]},${.9 * zv})`; ctx.fillText(p.name, x + 7, y - 5); }
+      }
     }
     // 14 Manu nodes on the Brahma Day ring (ring 15)
     const mv = Math.max(0, Math.min(1, reveal * (N + 2) - 15)) * mix[2], mr = rr(15);
-    if (mv && mr < big) for (let i = 0; i < 14; i++) { const a = (i * (360 / 14) - 90) * Math.PI / 180, cur = s && i === s.manuIndex; dot(cx + Math.cos(a) * mr, cy + Math.sin(a) * mr, cur ? 5 : 2.6, cur ? COL[1] : COL[2], (cur ? 1 : .75) * mv); }
+    if (mv && mr < big) {
+      for (let i = 0; i < 14; i++) {
+        const a = (i * (360 / 14) - 90) * Math.PI / 180, cur = s && i === s.manuIndex;
+        const mx = cx + Math.cos(a) * mr, my = cy + Math.sin(a) * mr, mInfo = MANUS[i];
+        dot(mx, my, cur ? 5.5 : 3, cur ? COL[1] : COL[2], (cur ? 1 : .8) * mv);
+        hitNodes.push({ type: 'manu', index: i, x: mx, y: my, r: 11, html: `<b>Manvantara ${i + 1}/14 · ${mInfo.n} Manu</b>${cur ? ' <i>(CURRENT)</i>' : ''}<br>Indra: <b>${mInfo.indra}</b><br>Saptarishis: ${mInfo.rishis.join(', ')}<br><i>Click to lock in bottom drawer</i>` });
+      }
+    }
+
+    // Detect hover over specific Planet, Nakshatra, or Manu node first
+    hoverObj = null;
+    for (const node of hitNodes) {
+      if (Math.hypot(mouse.x - node.x, mouse.y - node.y) <= node.r) { hoverObj = node; break; }
+    }
+    canvas.style.cursor = (hoverObj || hover >= 0) ? 'pointer' : 'default';
 
     // singularity: the breath itself
     const gr = (20 + 26 * lvl) * Math.min(Math.max(zoom, 1), 2.5);
@@ -138,10 +169,10 @@ export function initAstrolabe(canvas, getSnap, tip) {
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, gr, 0, TAU); ctx.fill();
     dot(cx, cy, (3.5 + 3 * lvl) * Math.min(Math.max(zoom, 1), 2), '226,192,125', 1);
 
-    // ring inspector
+    // node or ring inspector
     if (tip) {
-      if (active >= 0 && s) {
-        const html = tipHTML(active, s);
+      if ((hoverObj || active >= 0) && s) {
+        const html = hoverObj ? hoverObj.html : tipHTML(active, s);
         if (html !== lastTip) { tip.innerHTML = html; lastTip = html; }
         tip.hidden = false; const tw = tip.offsetWidth || 260;
         tip.style.left = Math.min(w - tw - 12, Math.max(8, mouse.x + 16)) + 'px'; tip.style.top = Math.max(8, Math.min(h - 120, mouse.y + 16)) + 'px';
