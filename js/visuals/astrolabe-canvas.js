@@ -218,4 +218,88 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu) {
         ctx.lineWidth = 1;
         ctx.stroke();
       }
-      for (let i = 0; i < 27; i++) {
+            for (let i = 0; i < 27; i++) {
+        const a = (i * (360 / 27) - 90) * Math.PI / 180, cur = s && i === s.nakshatraNo;
+        const nx = cx + Math.cos(a) * (zr - 9), ny = cy + Math.sin(a) * (zr - 9);
+        dot(nx, ny, cur ? 3.2 : 1.4, cur ? COL.at(0) : '200,200,230', (cur ? 1 : 0.5) * zv);
+        hitNodes.push({
+          type: 'nakshatra', x: nx, y: ny, r: 8,
+          html: `<b>Nakshatra ${i + 1}/27 · ${NAKSHATRAS.at(i)}</b><br>Lunar Mansion (${(i * 13.333).toFixed(1)}°–${((i + 1) * 13.333).toFixed(1)}°)${cur ? '<br><i>Active right now (Pada ' + s.pada + ')</i>' : ''}`
+        });
+      }
+      ctx.font = '9px "JetBrains Mono", monospace';
+      for (const p of s?.grahas || []) {
+        const a = (p.lon - 90) * Math.PI / 180, x = cx + Math.cos(a) * zr, y = cy + Math.sin(a) * zr;
+        dot(x, y, p.name === 'Surya' ? 5.5 : 4, GRAHA[p.name], zv);
+        hitNodes.push({
+          type: 'graha', x, y, r: 11,
+          html: `<b>Navagraha · ${p.name}</b><br>Position: <b>${p.rashi} ${p.deg.toFixed(2)}°</b><br>Sidereal Longitude: ${p.lon.toFixed(2)}°`
+        });
+        if (active === 11 || zoom > 2.2) {
+          ctx.fillStyle = `rgba(${GRAHA[p.name]},${0.9 * zv})`;
+          ctx.fillText(p.name, x + 7, y - 5);
+        }
+      }
+    }
+
+    // 14 Manu nodes on the Brahma Day ring (ring 15)
+    const mv = Math.max(0, Math.min(1, reveal * (N + 2) - 15)) * mix.at(2), mr = rr(15);
+    if (mv && mr < big) {
+      for (let i = 0; i < 14; i++) {
+        const a = (i * (360 / 14) - 90) * Math.PI / 180, cur = s && i === s.manuIndex;
+        const mx = cx + Math.cos(a) * mr, my = cy + Math.sin(a) * mr, mInfo = MANUS.at(i);
+        dot(mx, my, cur ? 5.5 : 3, cur ? COL.at(1) : COL.at(2), (cur ? 1 : 0.8) * mv);
+        hitNodes.push({
+          type: 'manu', index: i, x: mx, y: my, r: 11,
+          html: `<b>Manvantara ${i + 1}/14 · ${mInfo.n} Manu</b>${cur ? ' <i>(CURRENT)</i>' : ''}<br>Indra: <b>${mInfo.indra}</b><br>Saptarishis: ${mInfo.rishis.join(', ')}<br><i>Click to lock in bottom drawer</i>`
+        });
+      }
+    }
+
+    // Detect hover over specific Planet, Nakshatra, or Manu node first
+    hoverObj = null;
+    for (const node of hitNodes) {
+      if (Math.hypot(mouse.x - node.x, mouse.y - node.y) <= node.r) {
+        hoverObj = node;
+        break;
+      }
+    }
+    canvas.style.cursor = (hoverObj || hover >= 0) ? 'pointer' : 'default';
+
+    // singularity: the breath itself
+    const gr = (20 + 26 * lvl) * Math.min(Math.max(zoom, 1), 2.5);
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, gr);
+    g.addColorStop(0, `rgba(226,192,125,${0.6 + 0.35 * lvl})`);
+    g.addColorStop(0.3, 'rgba(226,192,125,0.18)');
+    g.addColorStop(1, 'rgba(226,192,125,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(cx, cy, gr, 0, TAU);
+    ctx.fill();
+    dot(cx, cy, (3.5 + 3 * lvl) * Math.min(Math.max(zoom, 1), 2), '226,192,125', 1);
+
+    // node or ring inspector
+    if (tip) {
+      if ((hoverObj || active >= 0) && s) {
+        const html = hoverObj ? hoverObj.html : tipHTML(active, s);
+        if (html !== lastTip) { tip.innerHTML = html; lastTip = html; }
+        tip.hidden = false;
+        const tw = tip.offsetWidth || 260;
+        tip.style.left = Math.min(w - tw - 12, Math.max(8, mouse.x + 16)) + 'px';
+        tip.style.top = Math.max(8, Math.min(h - 120, mouse.y + 16)) + 'px';
+      } else {
+        tip.hidden = true;
+      }
+    }
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  return {
+    setFocus(f) { mt = FOCUS[f].mix.slice(); zt = fitZoom(FOCUS[f].ring); },
+    zoomBy(k) { zt = clampZ(zt * k); },
+    replay() { t0 = performance.now(); },
+  };
+}
+
