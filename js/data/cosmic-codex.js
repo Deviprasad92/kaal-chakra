@@ -13,20 +13,20 @@ export const RING_LORE = [
   {
     n: 'Danda', span: fmtSpan(DANDA_S),
     kids: `${LITA_PER_DANDA} slow breaths (Litas) make 1 Danda. There are ${DANDA_PER_DAY} Dandas in a day—just like 60 minutes in an hour.`,
-    science: '1,440 seconds (0.01667 solar days). Earth rotates exactly 6° on its axis during 1 Danda.',
+    science: `${fmtInt(DANDA_S)} seconds (${(DANDA_S / DAY_S).toFixed(5)} solar days). Earth turns ${360 / DANDA_PER_DAY}° relative to the Sun during 1 Danda.`,
     jyotish: 'The fundamental unit of Vedic timekeeping (Ghati/Danda), measured traditionally by a sinking water-bowl (Ghatika-yantra).',
     rahasya: '[INSCRIBE YOUR ANUBHAVA: Witnessing 60 breaths dissolve into one Danda]'
   },
   {
-    n: 'Ghadi', span: fmtSpan(GHADI_S),
-    kids: `${DANDA_PER_GHADI} Dandas make 1 Ghadi (Muhurta). ${GHADI_PER_DAY} Ghadis make one full day and night.`,
-    science: '2,880 seconds (1/30 of a day). Earth turns 12° of celestial longitude in one Muhurta.',
+    n: 'Muhurta', span: fmtSpan(GHADI_S),
+    kids: `${DANDA_PER_GHADI} Dandas make 1 Muhurta. ${GHADI_PER_DAY} Muhurtas make one full day and night.`,
+    science: `${fmtInt(GHADI_S)} seconds (1/${GHADI_PER_DAY} of a day). Earth turns ${360 / GHADI_PER_DAY}° relative to the Sun in one Muhurta.`,
     jyotish: 'Known as Muhurta—the sacred window used to fix auspicious beginnings (Shubha Muhurta) like Brahma Muhurta before dawn.',
     rahasya: '[INSCRIBE YOUR ANUBHAVA: Every Muhurta as an opportunity to awaken from illusion]'
   },
   {
     n: 'Prahara', span: fmtSpan(PRAHARA_S),
-    kids: `A Prahara is one eighth of a day: ${LITA_PER_PRAHARA} Litas, or ${GHADI_PER_PRAHARA} Ghadis. The day has 4 Praharas and the night has 4 Praharas—${PRAHARA_PER_DAY} watches in total.`,
+    kids: `A Prahara is one eighth of a day: ${LITA_PER_PRAHARA} Litas, or ${GHADI_PER_PRAHARA} Muhurtas. The day has 4 Praharas and the night has 4 Praharas—${PRAHARA_PER_DAY} watches in total.`,
     science: `1/${PRAHARA_PER_DAY} of the sunrise-to-sunrise cycle (${fmtInt(PRAHARA_S)} s nominal). The real day and night watches are each a quarter of the local daylight or night length, so they vary with season and latitude.`,
     jyotish: 'The 8 watches (Pratah, Madhyahna, Aparahna, Sayahna; Pradosha, Nishitha, Triyama, Usha) govern shifting biological and planetary energies.',
     rahasya: '[INSCRIBE YOUR ANUBHAVA: How the mind shifts across the 8 watches while the Witness remains still]'
