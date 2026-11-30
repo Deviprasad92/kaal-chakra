@@ -3,7 +3,7 @@ import { initGeo, sunEvents, toJD, fmtBadge } from './time-engines/geo-location.
 import { microTime } from './time-engines/micro-time.js';
 import { lunarState } from './time-engines/lunar-stellar.js';
 import { solarState, grahas } from './time-engines/solar-divine.js';
-import { cosmicState, fmtBig, sci, BRAHMA_LIFE } from './time-engines/cosmic-yugas.js';
+import { cosmicState, fmtBig, sci, BRAHMA_LIFE, BRAHMA_AGE_YEARS } from './time-engines/cosmic-yugas.js';
 import { DANDA_S, GHADI_S, PRAHARA_S, PRAHARA_PER_DAY, LITA_PER_DANDA, LITA_PER_DAY, DANDA_PER_DAY, GHADI_PER_DAY } from './core/units.js';
 import { MANUS, LAWS, AVATARS } from './data/cosmic-codex.js';
 import { initAstrolabe } from './visuals/astrolabe-canvas.js';
@@ -115,7 +115,7 @@ function paintHUD() {
   const L = c.loc;
   set('manu', L.kind === 'manu' ? `${L.index + 1}. ${L.manu.n}` : c.isDay ? 'Sandhi' : 'Brahma Night');
   set('chatur', L.kind === 'manu' ? `Chatur-Yuga ${L.chaturInManu}/71 · ${L.yuga.name} Yuga` : '—');
-  set('pralayaIn', `${sci(c.remaining > 0n ? c.remaining : 0n)} yrs`); set('brahmaYear', `Brahma year ${fmtBig(c.brahmaYear)} of 1,830,000`);
+  set('pralayaIn', `${sci(c.remaining > 0n ? c.remaining : 0n)} yrs`); set('brahmaYear', `Brahma year ${fmtBig(c.brahmaYear)} of ${fmtBig(BRAHMA_AGE_YEARS)}`);
   document.querySelectorAll('#manus button').forEach((b) => b.classList.toggle('now', +b.dataset.i === s.manuIndex));
   if (c.pralaya && !busy) runPralaya();
 }
