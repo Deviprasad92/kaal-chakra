@@ -7,6 +7,7 @@ import { cosmicState, fmtBig, sci, BRAHMA_LIFE, BRAHMA_AGE_YEARS } from './time-
 import { DANDA_S, GHADI_S, PRAHARA_S, PRAHARA_PER_DAY, LITA_PER_DANDA, LITA_PER_DAY, DANDA_PER_DAY, GHADI_PER_DAY } from './core/units.js';
 import { MANUS, LAWS, AVATARS } from './data/cosmic-codex.js';
 import { initMode, getMode } from './core/mode.js';
+import { initPlace, loadPlace } from './core/place.js';
 import { localMidnight, weekdayIn } from './core/civil-time.js';
 import { initAstrolabe } from './visuals/astrolabe-canvas.js';
 import { initCodexInspector } from './visuals/codex-inspector.js';
@@ -16,7 +17,7 @@ import { ResonanceAudio } from './audio/resonance-audio.js';
 const $ = (id) => document.getElementById(id);
 const set = (id, v) => { const e = $(id); if (e && e.textContent !== v) e.textContent = v; };
 const MAX_MS = 8.64e15 - 1e9;
-const hm = (ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+const hm = (ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: geo.tz });
 
 const GRAHA_RGB = { Surya: '226,192,125', Chandra: '220,230,255', Mangala: '255,120,100', Budha: '79,209,197', Brihaspati: '255,214,140', Shukra: '255,240,200', Shani: '124,92,255', Rahu: '150,150,170', Ketu: '120,120,140' };
 const sim = { ms: Date.now(), live: true, speed: 1, cosmicYears: 0 };
@@ -24,8 +25,10 @@ let geo = null, ev = null, snap = null, micro = null, lastBreath = '', selManu =
 const audio = new ResonanceAudio();
 
 // ---------- geo ----------
-initGeo((p) => { geo = p; ev = null; }).then((g) => { if (geo.source === 'default') { geo = g; ev = null; } });
-geo = geo || { lat: 20.3, lon: 85.84, tz: 'UTC', source: 'default' };
+const savedPlace = loadPlace(); // a place the user chose or shared earlier on this device
+initGeo((p) => { if (geo.source !== 'chosen') { geo = { ...p, name: 'My location' }; ev = null; } }).then((g) => { if (geo.source === 'default') { geo = g; ev = null; } });
+geo = savedPlace || geo || { lat: 20.3, lon: 85.84, tz: 'UTC', source: 'default' };
+initPlace({ getGeo: () => geo, setGeo: (p) => { geo = p; ev = null; } });
 
 // ---------- astrolabe ----------
 const deepInspector = initCodexInspector();
