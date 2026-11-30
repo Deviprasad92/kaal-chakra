@@ -266,7 +266,8 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect) {
       }
 
       const step = L.R * 0.93 / (N - 1) * zoom;
-      if (step > 12 && r > 14) {
+      const isMajor = (i === 0 || i === 4 || i === 11 || i === 16);
+      if ((on || (isMajor && step > 10) || step > 22) && r > 14) {
         const { name, span } = ringInfo(i, s);
         ctx.font = '10px "JetBrains Mono", monospace';
         const label = span ? `${name} · ${span}` : name;
