@@ -1,5 +1,6 @@
 /* geo-location.js — timezone → coordinates (instant, zero-popup), NOAA sunrise/sunset,
-   and the shared low-precision Sun maths used by the other engines. */
+and the shared low-precision Sun maths used by the other engines. */
+import { MIN_PER_DAY } from '../core/units.js';
 const RAD = Math.PI / 180, DEG = 180 / Math.PI;
 export const mod = (a, n) => ((a % n) + n) % n;
 export const toJD = (ms) => ms / 86400000 + 2440587.5;
@@ -70,7 +71,7 @@ export function sunCoords(jd) {
 function eventMinutes(jd0, lat, lon, rising) {
   let t = 720 - 4 * lon;
   for (let i = 0; i < 3; i++) {
-    const p = sunCoords(jd0 + t / 1440);
+    const p = sunCoords(jd0 + t / MIN_PER_DAY);
     const c = Math.cos(90.833 * RAD) / (Math.cos(lat * RAD) * Math.cos(p.decl * RAD)) - Math.tan(lat * RAD) * Math.tan(p.decl * RAD);
     if (c < -1 || c > 1) return null; // polar day / night
     const ha = Math.acos(c) * DEG;
