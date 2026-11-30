@@ -4,7 +4,7 @@
 import { MANUS } from '../data/cosmic-codex.js';
 import { NAKSHATRAS } from '../time-engines/lunar-stellar.js';
 import { BRAHMA_LIFE, BRAHMA_AGE_YEARS, sci, fmtBig } from '../core/cosmic-constants.js';
-import { LITA_S, DANDA_S, GHADI_S, PRAHARA_S, DAY_S, LITA_PER_DANDA, LITA_PER_DAY, GHADI_PER_DAY, DANDA_PER_PRAHARA, LITA_PER_PRAHARA, PRAHARA_PER_DAY, BREATH_PHASE_S, fmtSpan, fmtInt } from '../core/units.js';
+import { LITA_S, DANDA_S, GHADI_S, PRAHARA_S, DAY_S, LITA_PER_DANDA, LITA_PER_DAY, GHADI_PER_DAY, DANDA_PER_GHADI, DANDA_PER_PRAHARA, LITA_PER_PRAHARA, PRAHARA_PER_DAY, BREATH_PHASE_S, fmtSpan, fmtInt } from '../core/units.js';
 
 const TAU = Math.PI * 2, N = 17;
 const COL = Array.of('79,209,197', '226,192,125', '124,92,255'); // micro · sky · cosmic
@@ -15,7 +15,7 @@ const GRAHA = { Surya: '226,192,125', Chandra: '220,230,255', Mangala: '255,120,
 const RINGS = [
   { n: 'Lita', s: fmtSpan(LITA_S), g: 0, d: `One yogic breath: Puraka, Kumbhaka, Rechaka, ${BREATH_PHASE_S} s each. ${fmtInt(LITA_PER_DAY)} Litas make a day.` },
   { n: 'Danda', s: fmtSpan(DANDA_S), g: 0, d: `${LITA_PER_DANDA} Litas.` },
-  { n: 'Ghadi', s: fmtSpan(GHADI_S), g: 0, d: `2 Dandas (Muhurta). ${GHADI_PER_DAY} Ghadis make a day.` },
+  { n: 'Muhurta', s: fmtSpan(GHADI_S), g: 0, d: `${DANDA_PER_GHADI} Dandas. ${GHADI_PER_DAY} Muhurtas make a day.` },
   { n: 'Prahara', s: fmtSpan(PRAHARA_S), g: 0, d: `${LITA_PER_PRAHARA} Litas (${DANDA_PER_PRAHARA} Dandas); ${PRAHARA_PER_DAY} Praharas make a day-night.` },
   { n: 'Ratradibasa', s: fmtSpan(DAY_S), g: 0, d: 'Local sunrise to next sunrise: one day-night.' },
   { n: 'Tithi', s: '≈ 1 day', g: 1, d: 'The Moon gains 12° on the Sun.' },
