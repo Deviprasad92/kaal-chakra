@@ -38,7 +38,7 @@ const FOCUS = {
 };
 const fitZoom = (ring) => 1 / (0.07 + 0.93 * ring / (N - 1));
 
-export function initAstrolabe(canvas, getSnap, tip, onSelectManu) {
+export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect) {
   const ctx = canvas.getContext('2d');
   let w, h, dpr, stars = [], L = { cx: 0, cy: 0, R: 300 }, zoom = 1, zt = 1;
   let panX = 0, panY = 0, panXt = 0, panYt = 0, dragging = false, moved = false, dragStart = { x: 0, y: 0 };
@@ -155,8 +155,13 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu) {
   canvas.addEventListener('pointerleave', () => { mouse = { x: -1e4, y: -1e4 }; dragging = false; });
 
   canvas.addEventListener('click', () => {
-    if (moved) return; // ignore click if user was panning the map
-    if (hoverObj?.type === 'manu' && onSelectManu) onSelectManu(hoverObj.index);
+    if (moved) return;
+    if (hoverObj) {
+      if (hoverObj.type === 'manu' && onSelectManu) onSelectManu(hoverObj.index);
+      if (onInspect) onInspect({ kind: 'node', node: hoverObj });
+    } else if (hover >= 0) {
+      if (onInspect) onInspect({ kind: 'ring', index: hover });
+    }
     pin = hover >= 0 && hover !== pin ? hover : -1;
   });
 
@@ -219,6 +224,10 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu) {
       dot(x, st.y * h, 0.4 + st.z * 1.1, '230,230,255', (0.35 + 0.35 * Math.sin(time * (0.6 + st.z) + st.p)) * (0.25 + st.z * 0.5));
     }
 
+    const isSakshi = document.body.classList.contains('sakshi-mode');
+    if (isSakshi) {
+      mix[0] *= 0.85; mix[1] *= 0.85; mix[2] *= 0.85;
+    }
     // hover detection: nearest ring to the pointer
     const d = Math.hypot(mouse.x - cx, mouse.y - cy);
     hover = -1;
@@ -288,8 +297,13 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu) {
         const a = (i * (360 / 27) - 90) * Math.PI / 180, cur = s && i === s.nakshatraNo;
         const nx = cx + Math.cos(a) * (zr - 9), ny = cy + Math.sin(a) * (zr - 9);
         dot(nx, ny, cur ? 3.2 : 1.4, cur ? COL.at(0) : '200,200,230', (cur ? 1 : 0.5) * zv);
+        if (zoom > 1.85) {
+          ctx.font = '8px "JetBrains Mono", monospace';
+          ctx.fillStyle = cur ? `rgba(226,192,125,${0.95 * zv})` : `rgba(200,200,230,${0.45 * zv})`;
+          ctx.fillText(NAKSHATRAS.at(i), nx + 5, ny + 3);
+        }
         hitNodes.push({
-          type: 'nakshatra', x: nx, y: ny, r: 8,
+          type: 'nakshatra', index: i, x: nx, y: ny, r: 8,
           html: `<b>Nakshatra ${i + 1}/27 · ${NAKSHATRAS.at(i)}</b><br>Lunar Mansion (${(i * 13.333).toFixed(1)}°–${((i + 1) * 13.333).toFixed(1)}°)${cur ? '<br><i>Active right now (Pada ' + s.pada + ')</i>' : ''}`
         });
       }
@@ -298,7 +312,7 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu) {
         const a = (p.lon - 90) * Math.PI / 180, x = cx + Math.cos(a) * zr, y = cy + Math.sin(a) * zr;
         dot(x, y, p.name === 'Surya' ? 5.5 : 4, GRAHA[p.name], zv);
         hitNodes.push({
-          type: 'graha', x, y, r: 11,
+          type: 'graha', name: p.name, rashi: p.rashi, deg: p.deg, lon: p.lon, x, y, r: 11,
           html: `<b>Navagraha · ${p.name}</b><br>Position: <b>${p.rashi} ${p.deg.toFixed(2)}°</b><br>Sidereal Longitude: ${p.lon.toFixed(2)}°`
         });
         if (active === 11 || zoom > 2.2) {
