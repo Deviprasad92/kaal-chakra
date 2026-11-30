@@ -23,7 +23,9 @@ GitHub → Settings → Pages → Source: *Deploy from a branch* → `main` / `/
 |---|---|
 | `js/main.js` | clock bus: simulated time, engines → HUD + astrolabe |
 | `js/time-engines/geo-location.js` | timezone→coords (no popup), NOAA Suryodaya/Suryast, shared Sun maths |
-| `js/time-engines/micro-time.js` | Lita · Danda · Ghadi · Prahara from local sunrise |
+| `js/core/units.js` | the only measured constant (Lita = 24 s); Danda, Muhurta, Prahara and the day derive from it |
+| `js/core/cosmic-constants.js` | Yuga/Manvantara/Kalpa constants and the active Brahma-life scheme |
+| `js/time-engines/micro-time.js` | Lita · Danda · Muhurta · Prahara from local sunrise |
 | `js/time-engines/lunar-stellar.js` | Vaar · Tithi · Karana · Nakshatra (Lahiri sidereal) |
 | `js/time-engines/solar-divine.js` | Rashi · Ritu · Ayana · 9 Navagrahas |
 | `js/time-engines/cosmic-yugas.js` | Yugas → Manvantara → Brahma → Maha-Pralaya (BigInt) |
@@ -31,9 +33,9 @@ GitHub → Settings → Pages → Source: *Deploy from a branch* → `main` / `/
 | `js/visuals/*`, `js/audio/*` | astrolabe canvas, Pralaya sequence, 432Hz + 40Hz ambience |
 
 ## Accuracy notes
-- Sunrise/sunset: NOAA algorithm. Moon: ~0.3°. Planets: Schlyter low-precision elements, ~1–2°. Rahu/Ketu: mean node.
+- Sunrise/sunset: NOAA algorithm. Moon: Meeus ch. 47, ~0.01°. Planets: Schlyter low-precision elements, ~1–2°. Rahu/Ketu: mean node.
 - Sidereal positions use the Lahiri ayanamsa. Ritu mapping is an assumption (see `solar-divine.js`).
-- **Set `CONFIG.completedBrahmaDays` in `cosmic-yugas.js`** from your source: it decides where "now" sits inside Brahma's 1,830,000-year life.
+- **Brahma's life**: `ACTIVE_SCHEME` in `js/core/cosmic-constants.js` is `'standard'` (100 Brahma years, now in year 51) or `'brief'` (1,830,000 Brahma years, Saptakhanda Haribansha).
 - Manu data marked `verified:false` must be cross-checked with your source.
 
 ## Roadmap
