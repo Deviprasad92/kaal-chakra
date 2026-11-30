@@ -4,6 +4,7 @@ import { microTime } from './time-engines/micro-time.js';
 import { lunarState } from './time-engines/lunar-stellar.js';
 import { solarState, grahas } from './time-engines/solar-divine.js';
 import { cosmicState, fmtBig, sci, BRAHMA_LIFE } from './time-engines/cosmic-yugas.js';
+import { DANDA_S, GHADI_S, PRAHARA_S, PRAHARA_PER_DAY, LITA_PER_DANDA, LITA_PER_DAY, DANDA_PER_DAY, GHADI_PER_DAY } from './core/units.js';
 import { MANUS, LAWS, AVATARS } from './data/cosmic-codex.js';
 import { initAstrolabe } from './visuals/astrolabe-canvas.js';
 import { initCodexInspector } from './visuals/codex-inspector.js';
@@ -92,7 +93,7 @@ function compute() {
   const cos = cosmicState(jd, BigInt(Math.floor(sim.cosmicYears)));
   const sIn = micro.sinceSunrise, Lc = cos.loc, man = Lc.kind === 'manu';
   // live progress (0..1) of every time slab, Lita → Brahma's life; index 11 is the zodiac band (no progress)
-  const f = [micro.breathFrac, (sIn % 1440) / 1440, (sIn % 2880) / 2880, (sIn % 11520) / 11520, micro.dayFrac,
+  const f = [micro.breathFrac, (sIn % DANDA_S) / DANDA_S, (sIn % GHADI_S) / GHADI_S, (sIn % PRAHARA_S) / PRAHARA_S, micro.dayFrac,
     (lunar.elong % 12) / 12, (lunar.elong % 180) / 180, lunar.elong / 360, solar.rituFrac, solar.ayanaFrac, solar.varshaFrac, null,
     man ? Lc.yuga.frac : 0, man ? Lc.chaturFrac : 0, man ? Lc.manuFrac : 0, cos.kalpaFrac, cos.lifeFrac];
   snap = { ...lunar, ...solar, grahas: gr, cos, f, yugaName: man ? Lc.yuga.name : 'Kali', manuIndex: Lc.index ?? -1, lifeFrac: cos.lifeFrac };
@@ -101,8 +102,8 @@ function paintHUD() {
   if (!snap) return; const m = micro, s = snap, c = s.cos, k = c.kali;
   set('geo', fmtBadge(geo, ev));
   set('phase', m.breath); set('litaSec', `${m.breathT.toFixed(1)}s / 24s`);
-  set('lita', `${m.lita} / 60  ·  ${m.litaOfDay} / 3600`); set('danda', `${m.danda} / 60`); set('ghadi', `${m.ghadi} / 30`);
-  set('prahara', `${m.prahara.name} (${m.prahara.n}/8)`); set('praharaN', `${m.praharaNominal} / 8`);
+  set('lita', `${m.lita} / ${LITA_PER_DANDA}  ·  ${m.litaOfDay} / ${LITA_PER_DAY}`); set('danda', `${m.danda} / ${DANDA_PER_DAY}`); set('ghadi', `${m.ghadi} / ${GHADI_PER_DAY}`);
+  set('prahara', `${m.prahara.name} (${m.prahara.n}/${PRAHARA_PER_DAY})`); set('praharaN', `${m.praharaNominal} / ${PRAHARA_PER_DAY}`);
   set('rise', hm(ev.sunrise)); set('set', hm(ev.sunset));
   $('dayBar').style.width = (m.dayFrac * 100).toFixed(2) + '%'; $('breathBar').style.width = (m.breathFrac * 100).toFixed(1) + '%';
   set('vaar', s.vaar); set('tithi', `${s.paksha} ${s.tithi} (${s.tithiNo})`); set('karana', `${s.karana} (${s.karanaNo}/60)`);
