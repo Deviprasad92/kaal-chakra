@@ -3,6 +3,8 @@ import { initGeo, sunEvents, toJD, fmtBadge } from './time-engines/geo-location.
 import { microTime } from './time-engines/micro-time.js';
 import { lunarState, VAARS } from './time-engines/lunar-stellar.js';
 import { solarState, grahas } from './time-engines/solar-divine.js';
+import { moonPosition } from './time-engines/moon-orbit.js';
+import { getTides, tideNow, moonTideInfo } from './time-engines/tides.js';
 import { cosmicState, fmtBig, sci, BRAHMA_LIFE, BRAHMA_AGE_YEARS } from './time-engines/cosmic-yugas.js';
 import { DANDA_S, GHADI_S, PRAHARA_S, PRAHARA_PER_DAY, LITA_PER_DANDA, LITA_PER_DAY, DANDA_PER_DAY, GHADI_PER_DAY } from './core/units.js';
 import { MANUS, LAWS, AVATARS } from './data/cosmic-codex.js';
@@ -22,6 +24,7 @@ const hm = (ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute
 const GRAHA_RGB = { Surya: '226,192,125', Chandra: '220,230,255', Mangala: '255,120,100', Budha: '79,209,197', Brihaspati: '255,214,140', Shukra: '255,240,200', Shani: '124,92,255', Rahu: '150,150,170', Ketu: '120,120,140' };
 const sim = { ms: Date.now(), live: true, speed: 1, cosmicYears: 0 };
 let geo = null, ev = null, snap = null, micro = null, lastBreath = '', selManu = 6, busy = false;
+let tideCurve = null, tideKey = '', tideBusy = false;
 const audio = new ResonanceAudio();
 
 // ---------- geo ----------
@@ -104,6 +107,16 @@ function compute() {
   const anchor = isSci ? localMidnight(sim.ms, geo.tz) : ev.sunrise; // Vedic day starts at Suryodaya, Science day at local midnight
   micro = microTime(sim.ms, ev, anchor);
   const lunar = lunarState(jd, ev.sunrise), solar = solarState(jd), gr = grahas(jd);
+  const moonOrb = moonPosition(jd), moonTide = moonTideInfo(sim.ms);
+  const tKey = `${geo.lat.toFixed(2)},${geo.lon.toFixed(2)},${Math.floor(sim.ms / 10800000)}`;
+  if (!tideBusy && tKey !== tideKey) {
+    tideBusy = true;
+    tideKey = tKey;
+    getTides(geo.lat, geo.lon, sim.ms - 6 * 3600e3, 36, { nowMs: Date.now() })
+      .then((res) => { tideCurve = res; })
+      .finally(() => { tideBusy = false; });
+  }
+  const tideLive = tideCurve ? tideNow(tideCurve, sim.ms) : null;
   lunar.vaar = VAARS[weekdayIn(isSci ? sim.ms : ev.sunrise, geo.tz)]; // Vedic Vaar turns at sunrise, civil weekday at midnight
   const cos = cosmicState(jd, BigInt(Math.floor(sim.cosmicYears)));
   const sIn = micro.sinceSunrise, Lc = cos.loc, man = Lc.kind === 'manu';
@@ -111,7 +124,7 @@ function compute() {
   const f = [micro.breathFrac, (sIn % DANDA_S) / DANDA_S, (sIn % GHADI_S) / GHADI_S, (sIn % PRAHARA_S) / PRAHARA_S, micro.dayFrac,
     (lunar.elong % 12) / 12, (lunar.elong % 180) / 180, lunar.elong / 360, solar.rituFrac, solar.ayanaFrac, solar.varshaFrac, null,
     man ? Lc.yuga.frac : 0, man ? Lc.chaturFrac : 0, man ? Lc.manuFrac : 0, cos.kalpaFrac, cos.lifeFrac];
-  snap = { ...lunar, ...solar, grahas: gr, cos, f, yugaName: man ? Lc.yuga.name : 'Kali', manuIndex: Lc.index ?? -1, lifeFrac: cos.lifeFrac };
+  snap = { ...lunar, ...solar, grahas: gr, moonOrb, moonTide, tideLive, tideCurve, cos, f, yugaName: man ? Lc.yuga.name : 'Kali', manuIndex: Lc.index ?? -1, lifeFrac: cos.lifeFrac };
 }
 function paintHUD() {
   if (!snap) return; const m = micro, s = snap, c = s.cos, k = c.kali;
@@ -133,6 +146,22 @@ function paintHUD() {
   set('nak', `${s.nakshatra} · pada ${s.pada}`); set('rashi', `${s.rashi} ${s.deg.toFixed(1)}°`);
   set('ritu', s.ritu); set('ayana', `${s.ayana} · ${s.devaPhase}`); $('ayanaBar').style.width = (s.ayanaFrac * 100).toFixed(1) + '%';
   $('grahas').innerHTML = s.grahas.map((g) => `<li style="color:rgb(${GRAHA_RGB[g.name] || '200,200,220'})"><i style="background:currentColor"></i><span style="color:var(--dim)">${g.name}</span><b>${g.rashi} ${g.deg.toFixed(1)}°</b></li>`).join('');
+  let tideBox = $('tideTelemetry');
+  if (!tideBox && $('grahas')?.parentElement) {
+    tideBox = document.createElement('div');
+    tideBox.id = 'tideTelemetry';
+    tideBox.style.cssText = 'margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);font-size:10.5px;line-height:1.6;color:var(--dim);';
+    $('grahas').parentElement.appendChild(tideBox);
+  }
+  if (tideBox && s.moonTide) {
+    const mt = s.moonTide, tl = s.tideLive;
+    const nextStr = tl?.next ? `${tl.next.type === 'high' ? 'High' : 'Low'} @ ${hm(tl.next.ms)}` : 'Syncing...';
+    tideBox.innerHTML = `
+      <div style="display:flex;justify-content:space-between"><span>Moon Dist</span><b style="color:#dedbd0">${Math.round(mt.distKm).toLocaleString('en-US')} km (${mt.pull.toFixed(2)}×)</b></div>
+      <div style="display:flex;justify-content:space-between"><span>Tidal Cycle</span><b style="color:#4fd1c5">${mt.swing}</b></div>
+      <div style="display:flex;justify-content:space-between"><span>Ocean Tide</span><b style="color:#e2c07d">${tl ? `${tl.state} · ${nextStr}` : 'Estimating...'}</b></div>
+    `;
+  }
   set('kaliEl', `${Math.floor(k.years).toLocaleString('en-US')} yrs`); set('kaliDays', `${Math.floor(k.days).toLocaleString('en-US')} days`);
   set('kaliRem', `${Math.floor(k.remainingYears).toLocaleString('en-US')} yrs`); set('kaliSec', `${Math.floor(k.seconds).toLocaleString('en-US')} s elapsed`);
   const L = c.loc;
