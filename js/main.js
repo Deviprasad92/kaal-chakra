@@ -6,6 +6,7 @@ import { solarState, grahas } from './time-engines/solar-divine.js';
 import { cosmicState, fmtBig, sci, BRAHMA_LIFE, BRAHMA_AGE_YEARS } from './time-engines/cosmic-yugas.js';
 import { DANDA_S, GHADI_S, PRAHARA_S, PRAHARA_PER_DAY, LITA_PER_DANDA, LITA_PER_DAY, DANDA_PER_DAY, GHADI_PER_DAY } from './core/units.js';
 import { MANUS, LAWS, AVATARS } from './data/cosmic-codex.js';
+import { initMode } from './core/mode.js';
 import { initAstrolabe } from './visuals/astrolabe-canvas.js';
 import { initCodexInspector } from './visuals/codex-inspector.js';
 import { simulatePralaya } from './visuals/pralaya-fx.js';
@@ -50,6 +51,7 @@ $('sound').onclick = async () => { const on = await audio.toggle(); $('sound').t
 document.querySelectorAll('[data-zoom]').forEach((b) => b.onclick = () => astro.zoomBy(b.dataset.zoom === 'in' ? 1.5 : 1 / 1.5));
 $('dockToggle').onclick = () => { const o = $('dock').classList.toggle('open'); $('dockToggle').textContent = o ? 'Manvantaras ▴' : 'Manvantaras ▾'; };
 $('codexBtn').onclick = () => { $('codex').hidden = false; };
+initMode();
 $('codexClose').onclick = () => { $('codex').hidden = true; };
 document.querySelectorAll('[data-focus]').forEach((b) => b.onclick = () => {
   astro.setFocus(b.dataset.focus); document.querySelectorAll('[data-focus]').forEach((x) => x.classList.toggle('on', x === b));
