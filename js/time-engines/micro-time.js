@@ -5,8 +5,8 @@ export const NIGHT_PRAHARAS = ['Pradosha', 'Nishitha', 'Triyama', 'Usha'];
 export const BREATH = ['Puraka', 'Kumbhaka', 'Rechaka']; // inhale · retain · exhale, equal thirds of a Lita
 
 /** 1 Lita = 24 s · 1 Danda = 60 Litas = 24 min · 1 Ghadi = 2 Dandas = 48 min · 1 Prahara (nominal) = 1/8 day = 3 h. */
-export function microTime(ms, ev) {
-  const s = Math.min(Math.max(0, (ms - ev.sunrise) / 1000), DAY_S - 0.001);
+export function microTime(ms, ev, anchorMs = ev.sunrise) { // anchorMs: Suryodaya (Vedic) or local midnight (Science)
+  const s = Math.min(Math.max(0, (ms - anchorMs) / 1000), DAY_S - 0.001);
   const breathT = s % LITA_S;
   const isDay = ms < ev.sunset;
   const [a, b] = isDay ? [ev.sunrise, ev.sunset] : [ev.sunset, ev.nextSunrise];
