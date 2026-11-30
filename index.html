@@ -3,42 +3,93 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#04050a">
+<meta name="description" content="Kaal-Chakra: a live cosmic clock that scales one breath (Lita) up to Brahma's life and Maha-Pralaya.">
 <title>KAAL-CHAKRA — The Cosmic Pralaya Calendar &amp; Eternal Codex</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='17' fill='none' stroke='%237C5CFF' stroke-width='2'/%3E%3Ccircle cx='20' cy='20' r='10' fill='none' stroke='%23E2C07D' stroke-width='2'/%3E%3Ccircle cx='20' cy='20' r='3' fill='%23E2C07D'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/void-theme.css">
 <link rel="stylesheet" href="css/animations.css">
 </head>
 <body class="opening">
-<canvas id="astrolabe" aria-label="Orbital astrolabe"></canvas>
+<canvas id="astrolabe" aria-label="Orbital astrolabe: 17 concentric time rings"></canvas>
 <div id="mahajal" aria-hidden="true"></div>
 
-<header class="bar ui">
-  <div class="brand">Kaal-Chakra<small>The Cosmic Pralaya Calendar</small></div>
-  <div id="geo" class="badge">LAT · LON · TIMEZONE · SURYODAYA</div>
+<!-- ============ TOP BAR ============ -->
+<header class="topbar ui">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
+      <circle cx="20" cy="20" r="18" fill="none" stroke="#7C5CFF" stroke-width="1.4" opacity=".9"/>
+      <circle cx="20" cy="20" r="12.5" fill="none" stroke="#E2C07D" stroke-width="1.4" stroke-dasharray="46 33"/>
+      <circle cx="20" cy="20" r="7" fill="none" stroke="#4FD1C5" stroke-width="1.4"/>
+      <circle cx="20" cy="20" r="2.4" fill="#E2C07D"/>
+    </svg>
+    <div class="brand-text">
+      <span class="brand-name">Kaal-Chakra</span>
+      <small>The Cosmic Pralaya Calendar</small>
+    </div>
+  </div>
+  <div id="geo" class="badge" title="Location, timezone and local sunrise">LAT · LON · TIMEZONE · SURYODAYA</div>
   <div class="ctl">
-    <button id="sound" class="ghost">[ SOUND: OFF ]</button>
-    <button id="codexBtn" class="ghost">[ CODEX ]</button>
+    <button id="sound" class="btn" aria-pressed="false">Sound: Off</button>
+    <button id="codexBtn" class="btn">Codex</button>
   </div>
 </header>
 
+<!-- ============ TOOLBAR (view focus + codex modes) ============ -->
+<div id="modeBar" class="toolbar ui" role="toolbar" aria-label="Clock view and codex modes">
+  <div class="seg" role="group" aria-label="Zoom focus">
+    <span class="seg-label">View</span>
+    <button data-focus="micro" title="Micro: Breath &amp; Day">Micro</button>
+    <button data-focus="celestial" title="Celestial: Sky &amp; Seasons">Celestial</button>
+    <button data-focus="cosmic" title="Cosmic: Yugas &amp; Brahma">Cosmic</button>
+    <button data-focus="all" class="on" title="All 17 rings">All Rings</button>
+  </div>
+  <div class="seg" role="group" aria-label="Codex modes">
+    <span class="seg-label">Explore</span>
+    <button data-open="kids" title="Education guide for students">Education</button>
+    <button data-open="science" title="Science and astronomy">Science</button>
+    <button data-open="jyotish" title="Jyotish and Panchanga">Jyotish</button>
+    <button data-open="rahasya" title="Rahasya and Mukti">Rahasya</button>
+    <button id="sakshiBtn" aria-pressed="false" title="Sakshi stillness view">Sakshi</button>
+  </div>
+</div>
+
+<button id="hudMenuBtn" class="btn hudbtn" aria-pressed="true">Hide HUD</button>
+
 <main class="ui">
-  <section class="panel glass left" aria-label="Micro time">
+  <!-- ============ LEFT CARD ============ -->
+  <section class="panel left" aria-label="Micro time">
+    <div class="eyebrow">Micro time</div>
     <h2>Breath &amp; Day</h2>
-    <div class="breath"><b id="phase">Puraka</b><span id="litaSec">0.0s / 24s</span></div>
+
+    <div class="breath-card">
+      <div class="breath-top"><b id="phase">Puraka</b><span id="litaSec">0.0s / 24s</span></div>
+      <div class="breath-track"><i id="breathBar"></i></div>
+      <div class="breath-legend"><span>Puraka</span><span>Kumbhaka</span><span>Rechaka</span></div>
+    </div>
+
     <div class="row"><span>Lita</span><b id="lita">—</b></div>
     <div class="row"><span>Danda</span><b id="danda">—</b></div>
     <div class="row"><span>Ghadi</span><b id="ghadi">—</b></div>
     <div class="row"><span>Prahara</span><b id="prahara">—</b></div>
     <div class="row"><span>Nominal</span><b id="praharaN">—</b></div>
-    <div class="row"><span>Suryodaya</span><b id="rise">—</b></div>
-    <div class="row"><span>Suryast</span><b id="set">—</b></div>
+
+    <div class="sun-grid">
+      <div class="sun rise"><small>Suryodaya</small><b id="rise">—</b></div>
+      <div class="sun set"><small>Suryast</small><b id="set">—</b></div>
+    </div>
+    <div class="bar-cap"><span>Day cycle</span><span>Sunrise → Sunrise</span></div>
     <div class="bar-track"><i id="dayBar"></i></div>
   </section>
 
-  <section class="panel glass right" aria-label="Celestial">
+  <!-- ============ RIGHT CARD ============ -->
+  <section class="panel right" aria-label="Celestial">
+    <div class="eyebrow">Celestial</div>
     <h2>Sky &amp; Seasons</h2>
+
     <div class="row"><span>Vaar</span><b id="vaar">—</b></div>
     <div class="row"><span>Tithi</span><b id="tithi">—</b></div>
     <div class="row"><span>Karana</span><b id="karana">—</b></div>
@@ -46,51 +97,78 @@
     <div class="row"><span>Rashi (Sun)</span><b id="rashi">—</b></div>
     <div class="row"><span>Ritu</span><b id="ritu">—</b></div>
     <div class="row"><span>Ayana</span><b id="ayana">—</b></div>
+    <div class="bar-cap"><span>Ayana progress</span></div>
     <div class="bar-track"><i id="ayanaBar"></i></div>
+
+    <div class="sub-title">Navagraha · live sky</div>
     <ul id="grahas" class="grahas"></ul>
   </section>
 
-  <nav class="focus" aria-label="Zoom focus">
-    <button data-focus="micro" title="Micro: Breath &amp; Day">Micro</button>
-    <button data-focus="celestial" title="Celestial: Sky &amp; Seasons">Celestial</button>
-    <button data-focus="cosmic" title="Cosmic: Yugas &amp; Brahma">Cosmic</button>
-    <button data-focus="all" class="on" title="All rings">All Rings</button>
-  </nav>
-
-  <div class="zoomctl" aria-label="Zoom">
-    <button data-zoom="in" aria-label="Zoom in">+</button>
-    <button data-zoom="out" aria-label="Zoom out">−</button>
+  <!-- ============ LEGEND + ZOOM ============ -->
+  <div class="legend" aria-hidden="true">
+    <span><i class="k micro"></i>Micro · Lita → Day</span>
+    <span><i class="k sky"></i>Sky · Tithi → Year</span>
+    <span><i class="k cosmic"></i>Cosmic · Yuga → Brahma</span>
   </div>
 
-  <section id="dock" class="dock glass" aria-label="Deep time">
+  <div class="zoomctl" aria-label="Zoom">
+    <button data-zoom="in" aria-label="Zoom in" title="Zoom in">+</button>
+    <button data-zoom="out" aria-label="Zoom out" title="Zoom out">−</button>
+  </div>
+
+  <!-- ============ BOTTOM DOCK ============ -->
+  <section id="dock" class="dock" aria-label="Deep time">
     <div class="deep">
-      <div><small>Kali Yuga elapsed</small><b id="kaliEl">—</b><em id="kaliDays">—</em></div>
-      <div><small>Kali Yuga remaining</small><b id="kaliRem">—</b><em id="kaliSec">—</em></div>
-      <div><small>Manvantara</small><b id="manu">—</b><em id="chatur">—</em></div>
-      <div><small>Maha-Pralaya in</small><b id="pralayaIn">—</b><em id="brahmaYear">—</em></div>
+      <div class="stat"><small>Kali Yuga elapsed</small><b id="kaliEl">—</b><em id="kaliDays">—</em></div>
+      <div class="stat"><small>Kali Yuga remaining</small><b id="kaliRem">—</b><em id="kaliSec">—</em></div>
+      <div class="stat"><small>Manvantara</small><b id="manu">—</b><em id="chatur">—</em></div>
+      <div class="stat"><small>Maha-Pralaya in</small><b id="pralayaIn">—</b><em id="brahmaYear">—</em></div>
     </div>
-    <div class="warp">
-      <button data-warp="1" class="on">1x Live</button>
-      <button data-warp="1000">1,000x</button>
-      <button data-warp="100000">100,000x</button>
-      <button data-warp="cosmic">Cosmic Warp</button>
+    <div class="controls">
+      <div class="seg boxed" role="group" aria-label="Time warp">
+        <span class="seg-label">Time warp</span>
+        <button data-warp="1" class="on">1x Live</button>
+        <button data-warp="1000">1,000x</button>
+        <button data-warp="100000">100,000x</button>
+        <button data-warp="cosmic">Cosmic Warp</button>
+      </div>
       <input id="picker" type="datetime-local" aria-label="Jump to date and time">
-      <button id="dockToggle" class="ghost">[ MANVANTARAS ▾ ]</button>
-      <button id="pralayaBtn" class="alert">[ SIMULATE MAHA-PRALAYA ]</button>
+      <span class="spacer"></span>
+      <button id="dockToggle" class="btn">Manvantaras ▾</button>
+      <button id="pralayaBtn" class="btn alert">Simulate Maha-Pralaya</button>
     </div>
     <div id="manus" class="manus" role="list"></div>
     <div id="inspector" class="inspector">Select a Manu to inspect its reign.</div>
   </section>
 </main>
 
-<aside id="codex" class="drawer glass" hidden>
-  <button id="codexClose" class="ghost">[ CLOSE ]</button>
-  <h2>The Eternal Codex</h2>
+<!-- ============ EXPLORER MODAL ============ -->
+<div id="deepModal" role="dialog" aria-modal="true" aria-labelledby="deepTitle" hidden>
+  <div id="deepHead">
+    <div id="deepTitle">Cosmic Codex</div>
+    <button id="deepClose" class="btn" aria-label="Close">Close ✕</button>
+  </div>
+  <div id="deepTabs" role="tablist">
+    <button class="dtab active" data-tab="kids" role="tab">Education</button>
+    <button class="dtab" data-tab="science" role="tab">Science</button>
+    <button class="dtab" data-tab="jyotish" role="tab">Jyotish</button>
+    <button class="dtab" data-tab="rahasya" role="tab">Rahasya</button>
+  </div>
+  <div id="deepBody"></div>
+  <div id="deepMeta"></div>
+</div>
+
+<!-- ============ CODEX DRAWER ============ -->
+<aside id="codex" class="drawer" hidden>
+  <div class="drawer-head">
+    <h2>The Eternal Codex</h2>
+    <button id="codexClose" class="btn">Close ✕</button>
+  </div>
   <h3>Seven Cosmic Laws</h3><div id="laws"></div>
   <h3>Ten Avatars of the Brahma Day</h3><ol id="avatars"></ol>
 </aside>
 
-<div id="tip" class="tip glass" hidden></div>
+<div id="tip" class="tip" hidden></div>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

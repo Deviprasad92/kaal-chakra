@@ -54,13 +54,15 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect) {
   if (!menuBtn) {
     menuBtn = document.createElement('button');
     menuBtn.id = 'hudMenuBtn';
-    menuBtn.textContent = '[ HUD ▴ ]';
+    menuBtn.className = 'btn hudbtn';
+    menuBtn.textContent = 'Hide HUD';
     document.body.appendChild(menuBtn);
   }
   function syncHudVisibility() {
     const shouldHide = hudManual !== null ? !hudManual : (zt > 1.28 || zt < 0.82);
     document.body.classList.toggle('hud-collapsed', shouldHide);
-    menuBtn.textContent = shouldHide ? '[ MENU · HUD ▾ ]' : '[ HIDE HUD ▴ ]';
+    menuBtn.textContent = shouldHide ? 'Show HUD' : 'Hide HUD';
+    menuBtn.setAttribute('aria-pressed', String(!shouldHide));
   }
   menuBtn.onclick = () => {
     const currentlyHidden = document.body.classList.contains('hud-collapsed');
@@ -73,12 +75,20 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect) {
     if (collapsed) {
       L = { cx: w / 2 + panX, cy: h / 2 + panY, R: Math.max(150, Math.min(w, h) * 0.44) };
     } else if (w >= 1100) {
-      const dock = document.getElementById('dock')?.getBoundingClientRect();
-      const nav = document.getElementById('modeBar')?.getBoundingClientRect();
-      const left = 322, right = w - 322, top = (nav ? nav.bottom : 100) + 10, bottom = (dock ? dock.top : h - 120) - 12;
-      L = { cx: (left + right) / 2 + panX, cy: (top + bottom) / 2 + panY, R: Math.max(120, Math.min((right - left) / 2, (bottom - top) / 2) - 8) };
+      // fit the whole 17-ring wheel between the side cards, the toolbar and the dock
+      const q = (sel) => document.querySelector(sel)?.getBoundingClientRect();
+      const lp = q('.panel.left'), rp = q('.panel.right'), tb = q('#modeBar'), dk = q('#dock');
+      const left = (lp ? lp.right : 312) + 22, right = (rp ? rp.left : w - 312) - 22;
+      const top = (tb ? tb.bottom : 110) + 12, bottom = (dk ? dk.top : h - 190) - 12;
+      const labelRoom = 22; // outer ring label sits just above the ring
+      const R = Math.max(110, Math.min((right - left) / 2, (bottom - top - labelRoom) / 2) - 4);
+      L = { cx: (left + right) / 2 + panX, cy: (top + labelRoom + bottom) / 2 + panY, R };
     } else {
-      L = { cx: w / 2 + panX, cy: h * 0.36 + panY, R: Math.max(120, Math.min(w / 2 - 16, h * 0.34)) };
+      const tbEl = document.getElementById('modeBar');
+      const top = (tbEl ? tbEl.offsetTop + tbEl.offsetHeight : 140) + 30;
+      const R = Math.max(110, Math.min(w / 2 - 16, h * 0.3));
+      L = { cx: w / 2 + panX, cy: top + R + 22 + panY, R };
+      document.documentElement.style.setProperty('--stage-bottom', Math.round(top + 2 * R + 60) + 'px');
     }
   }
 
@@ -238,6 +248,26 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect) {
     }
     const active = hover >= 0 ? hover : pin;
 
+    // soft depth halo behind the whole wheel (nebula violet → void)
+    const rOut = rr(N - 1);
+    if (rOut < big) {
+      const hg = ctx.createRadialGradient(cx, cy, rOut * 0.05, cx, cy, rOut * 1.12);
+      hg.addColorStop(0, 'rgba(226,192,125,0.05)');
+      hg.addColorStop(0.55, 'rgba(124,92,255,0.045)');
+      hg.addColorStop(1, 'rgba(124,92,255,0)');
+      ctx.fillStyle = hg;
+      ctx.beginPath(); ctx.arc(cx, cy, rOut * 1.12, 0, TAU); ctx.fill();
+      // 12 fine ticks on the outermost ring: the closed loop of Brahma's life
+      for (let k = 0; k < 12; k++) {
+        const ta = k * Math.PI / 6 - Math.PI / 2;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(ta) * (rOut + 3), cy + Math.sin(ta) * (rOut + 3));
+        ctx.lineTo(cx + Math.cos(ta) * (rOut + 9), cy + Math.sin(ta) * (rOut + 9));
+        ctx.strokeStyle = `rgba(${COL.at(2)},${0.35 * reveal * mix.at(2)})`;
+        ctx.lineWidth = 1; ctx.stroke();
+      }
+    }
+
     // Pralaya loop: the end of Brahma's life folds back into the first Lita
     const rTop = rr(N - 1);
     if (rTop < big) {
@@ -378,7 +408,7 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect) {
   requestAnimationFrame(frame);
 
   return {
-    setFocus(f) { mt = FOCUS[f].mix.slice(); zt = fitZoom(FOCUS[f].ring); panXt = 0; panYt = 0; hudManual = null; syncHudVisibility(); },
+    setFocus(f) { mt = FOCUS[f].mix.slice(); zt = fitZoom(FOCUS[f].ring); panXt = 0; panYt = 0; hudManual = true; syncHudVisibility(); }, // toolbar stays visible after a focus click
     zoomBy(k) { zt = clampZ(zt * k); hudManual = null; syncHudVisibility(); },
     replay() { t0 = performance.now(); },
   };

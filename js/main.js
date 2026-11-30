@@ -15,6 +15,7 @@ const set = (id, v) => { const e = $(id); if (e && e.textContent !== v) e.textCo
 const MAX_MS = 8.64e15 - 1e9;
 const hm = (ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
 
+const GRAHA_RGB = { Surya: '226,192,125', Chandra: '220,230,255', Mangala: '255,120,100', Budha: '79,209,197', Brihaspati: '255,214,140', Shukra: '255,240,200', Shani: '124,92,255', Rahu: '150,150,170', Ketu: '120,120,140' };
 const sim = { ms: Date.now(), live: true, speed: 1, cosmicYears: 0 };
 let geo = null, ev = null, snap = null, micro = null, lastBreath = '', selManu = 6, busy = false;
 const audio = new ResonanceAudio();
@@ -33,7 +34,7 @@ const astro = initAstrolabe(
     selManu = idx;
     drawManus();
     $('dock').classList.add('open');
-    $('dockToggle').textContent = '[ MANVANTARAS ▴ ]';
+    $('dockToggle').textContent = 'Manvantaras ▴';
   },
   (target) => {
     const currentSnap = snap && micro ? { ...snap, ...micro } : null;
@@ -44,9 +45,9 @@ const astro = initAstrolabe(
 setTimeout(() => document.body.classList.remove('opening'), 2600); // singularity alone first, then the HUD fades in
 
 // ---------- UI wiring ----------
-$('sound').onclick = async () => { const on = await audio.toggle(); $('sound').textContent = `[ SOUND: ${on ? 'ON' : 'OFF'} ]`; };
+$('sound').onclick = async () => { const on = await audio.toggle(); $('sound').textContent = `Sound: ${on ? 'On' : 'Off'}`; $('sound').setAttribute('aria-pressed', String(on)); };
 document.querySelectorAll('[data-zoom]').forEach((b) => b.onclick = () => astro.zoomBy(b.dataset.zoom === 'in' ? 1.5 : 1 / 1.5));
-$('dockToggle').onclick = () => { const o = $('dock').classList.toggle('open'); $('dockToggle').textContent = o ? '[ MANVANTARAS ▴ ]' : '[ MANVANTARAS ▾ ]'; };
+$('dockToggle').onclick = () => { const o = $('dock').classList.toggle('open'); $('dockToggle').textContent = o ? 'Manvantaras ▴' : 'Manvantaras ▾'; };
 $('codexBtn').onclick = () => { $('codex').hidden = false; };
 $('codexClose').onclick = () => { $('codex').hidden = true; };
 document.querySelectorAll('[data-focus]').forEach((b) => b.onclick = () => {
@@ -103,11 +104,11 @@ function paintHUD() {
   set('lita', `${m.lita} / 60  ·  ${m.litaOfDay} / 3600`); set('danda', `${m.danda} / 60`); set('ghadi', `${m.ghadi} / 30`);
   set('prahara', `${m.prahara.name} (${m.prahara.n}/8)`); set('praharaN', `${m.praharaNominal} / 8`);
   set('rise', hm(ev.sunrise)); set('set', hm(ev.sunset));
-  $('dayBar').style.width = (m.dayFrac * 100).toFixed(2) + '%';
+  $('dayBar').style.width = (m.dayFrac * 100).toFixed(2) + '%'; $('breathBar').style.width = (m.breathFrac * 100).toFixed(1) + '%';
   set('vaar', s.vaar); set('tithi', `${s.paksha} ${s.tithi} (${s.tithiNo})`); set('karana', `${s.karana} (${s.karanaNo}/60)`);
   set('nak', `${s.nakshatra} · pada ${s.pada}`); set('rashi', `${s.rashi} ${s.deg.toFixed(1)}°`);
   set('ritu', s.ritu); set('ayana', `${s.ayana} · ${s.devaPhase}`); $('ayanaBar').style.width = (s.ayanaFrac * 100).toFixed(1) + '%';
-  $('grahas').innerHTML = s.grahas.map((g) => `<li>${g.name}<b>${g.rashi} ${g.deg.toFixed(1)}°</b></li>`).join('');
+  $('grahas').innerHTML = s.grahas.map((g) => `<li style="color:rgb(${GRAHA_RGB[g.name] || '200,200,220'})"><i style="background:currentColor"></i><span style="color:var(--dim)">${g.name}</span><b>${g.rashi} ${g.deg.toFixed(1)}°</b></li>`).join('');
   set('kaliEl', `${Math.floor(k.years).toLocaleString('en-US')} yrs`); set('kaliDays', `${Math.floor(k.days).toLocaleString('en-US')} days`);
   set('kaliRem', `${Math.floor(k.remainingYears).toLocaleString('en-US')} yrs`); set('kaliSec', `${Math.floor(k.seconds).toLocaleString('en-US')} s elapsed`);
   const L = c.loc;

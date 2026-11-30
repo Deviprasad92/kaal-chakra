@@ -38,3 +38,9 @@ GitHub → Settings → Pages → Source: *Deploy from a branch* → `main` / `/
 
 ## Roadmap
 Phase 1 (this): engines + HUD + astrolabe + Pralaya + audio. Next: planet/Manu click inspector on canvas, log-scale scrubber, the 7 Laws text, polish.
+
+## UI layout (v2)
+- `index.html`: all markup (top bar, toolbar, side cards, dock, modal, drawer).
+- `css/void-theme.css`: full design system (buttons, cards, toolbar, dock, responsive rules).
+- `js/visuals/astrolabe-canvas.js` `layout()`: fits the whole 17-ring wheel between the side cards, toolbar and dock.
+- `js/visuals/codex-inspector.js`: wires the Explore modes and the Sakshi view; no injected CSS any more.
