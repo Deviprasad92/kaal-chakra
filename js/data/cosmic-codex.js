@@ -1,38 +1,39 @@
 /* cosmic-codex.js — 4-Layer Cosmic Encyclopedia (Education · Science · Jyotish · Rahasya) */
+import { LITA_S, DANDA_S, GHADI_S, PRAHARA_S, DAY_S, LITA_PER_DANDA, DANDA_PER_DAY, LITA_PER_DAY, GHADI_PER_DAY, DANDA_PER_GHADI, LITA_PER_PRAHARA, DANDA_PER_PRAHARA, GHADI_PER_PRAHARA, PRAHARA_PER_DAY, BREATH_PHASE_S, fmtSpan, fmtInt } from '../core/units.js';
 
 export const RING_LORE = [
   {
-    n: 'Lita', span: '24 s',
-    kids: 'One slow, deep breath (8s in, 8s hold, 8s out). Counting 1 to 24 slowly equals 1 Lita; 3,600 breaths make one full day.',
-    science: '24 SI seconds (1/3,600 of a mean solar day of 86,400 s). Links human respiratory rhythm (~2.5 breaths/min) to Earth’s rotation.',
+    n: 'Lita', span: fmtSpan(LITA_S),
+    kids: `One slow, deep breath (${BREATH_PHASE_S}s in, ${BREATH_PHASE_S}s hold, ${BREATH_PHASE_S}s out). Counting 1 to ${LITA_S} slowly equals 1 Lita; ${fmtInt(LITA_PER_DAY)} breaths make one full day.`,
+    science: `${LITA_S} SI seconds (1/${fmtInt(LITA_PER_DAY)} of a mean solar day of ${fmtInt(DAY_S)} s). Links human respiratory rhythm (~${(60 / LITA_S).toFixed(1)} breaths/min) to Earth’s rotation.`,
     jyotish: 'Also called Prana. In Swara Shastra, steady Litas balance Ida and Pingala nadis and determine longevity.',
     rahasya: '[INSCRIBE YOUR ANUBHAVA: How the single breath is the bridge between the mortal body and the eternal Brahm]'
   },
   {
-    n: 'Danda', span: '24 min',
-    kids: '60 slow breaths (Litas) make 1 Danda. There are 60 Dandas in a day—just like 60 minutes in an hour.',
+    n: 'Danda', span: fmtSpan(DANDA_S),
+    kids: `${LITA_PER_DANDA} slow breaths (Litas) make 1 Danda. There are ${DANDA_PER_DAY} Dandas in a day—just like 60 minutes in an hour.`,
     science: '1,440 seconds (0.01667 solar days). Earth rotates exactly 6° on its axis during 1 Danda.',
     jyotish: 'The fundamental unit of Vedic timekeeping (Ghati/Danda), measured traditionally by a sinking water-bowl (Ghatika-yantra).',
     rahasya: '[INSCRIBE YOUR ANUBHAVA: Witnessing 60 breaths dissolve into one Danda]'
   },
   {
-    n: 'Ghadi', span: '48 min',
-    kids: '2 Dandas make 1 Ghadi (Muhurta). 30 Ghadis make one full day and night.',
+    n: 'Ghadi', span: fmtSpan(GHADI_S),
+    kids: `${DANDA_PER_GHADI} Dandas make 1 Ghadi (Muhurta). ${GHADI_PER_DAY} Ghadis make one full day and night.`,
     science: '2,880 seconds (1/30 of a day). Earth turns 12° of celestial longitude in one Muhurta.',
     jyotish: 'Known as Muhurta—the sacred window used to fix auspicious beginnings (Shubha Muhurta) like Brahma Muhurta before dawn.',
     rahasya: '[INSCRIBE YOUR ANUBHAVA: Every Muhurta as an opportunity to awaken from illusion]'
   },
   {
-    n: 'Prahara', span: '3 h 12 min',
-    kids: '4 Ghadis make 1 Prahara. The day has 4 Praharas and the night has 4 Praharas—8 watches in total.',
-    science: '1/8 of the local sunrise-to-sunrise cycle (~11,520 s on average, dynamically scaled to local daylight and night length).',
+    n: 'Prahara', span: fmtSpan(PRAHARA_S),
+    kids: `A Prahara is one eighth of a day: ${LITA_PER_PRAHARA} Litas, or ${GHADI_PER_PRAHARA} Ghadis. The day has 4 Praharas and the night has 4 Praharas—${PRAHARA_PER_DAY} watches in total.`,
+    science: `1/${PRAHARA_PER_DAY} of the sunrise-to-sunrise cycle (${fmtInt(PRAHARA_S)} s nominal). The real day and night watches are each a quarter of the local daylight or night length, so they vary with season and latitude.`,
     jyotish: 'The 8 watches (Pratah, Madhyahna, Aparahna, Sayahna; Pradosha, Nishitha, Triyama, Usha) govern shifting biological and planetary energies.',
     rahasya: '[INSCRIBE YOUR ANUBHAVA: How the mind shifts across the 8 watches while the Witness remains still]'
   },
   {
-    n: 'Ratradibasa', span: '1 day',
+    n: 'Ratradibasa', span: fmtSpan(DAY_S),
     kids: 'From today’s sunrise to tomorrow’s sunrise is 1 Ratradibasa—one complete cycle of sunlight and moonlight.',
-    science: 'One synodic solar day (~86,400 s), anchored topocentrically to local Suryodaya (solar elevation -0.833°).',
+    science: `One synodic solar day (~${fmtInt(DAY_S)} s), anchored topocentrically to local Suryodaya (solar elevation -0.833°).`,
     jyotish: 'A Vedic Savana day begins at local sunrise, assigning the planetary ruler (Vaar) of the first Hora.',
     rahasya: '[INSCRIBE YOUR ANUBHAVA: Day and night as the dual dance of Prakriti]'
   },
