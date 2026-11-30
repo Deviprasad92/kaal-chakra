@@ -29,10 +29,10 @@ export function initCodexInspector() {
     #deepBody { color: #e6e3d8; min-height: 54px; }
     #deepMeta { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 10.5px; color: #4fd1c5; }
     #sakshiBtn {
-      position: fixed; top: 12px; right: 145px; z-index: 120;
-      background: rgba(8, 10, 18, 0.82); border: 1px solid rgba(79, 209, 197, 0.35);
-      color: #4fd1c5; font: 11px "JetBrains Mono", monospace;
-      padding: 6px 11px; border-radius: 4px; cursor: pointer; backdrop-filter: blur(8px);
+      position: fixed; top: 44px; right: 16px; z-index: 120;
+      background: rgba(8, 10, 18, 0.85); border: 1px solid rgba(79, 209, 197, 0.35);
+      color: #4fd1c5; font: 10.5px "JetBrains Mono", monospace;
+      padding: 5px 10px; border-radius: 4px; cursor: pointer; backdrop-filter: blur(8px);
     }
     #sakshiBtn.on { background: rgba(79, 209, 197, 0.2); border-color: #4fd1c5; box-shadow: 0 0 14px rgba(79, 209, 197, 0.35); }
     body.sakshi-mode canvas { filter: contrast(1.15); }
