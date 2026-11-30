@@ -275,3 +275,195 @@ html,body{
 .seg button.on,.dtab.active,.row b{
   font-weight:500;
 }
+
+/* ---------- Mobile & Tablet Clean Layout Fix (Desktop Untouched) ---------- */
+@media (max-width:1100px){
+  body{
+    overflow-x:hidden;
+    overflow-y:auto;
+  }
+
+  .topbar{
+    position:relative;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:8px 10px;
+    padding:12px 14px 6px;
+  }
+
+  .badge{
+    grid-column:1 / -1;
+    grid-row:2;
+    justify-self:stretch;
+    white-space:normal;
+    font-size:10px;
+    line-height:1.4;
+    padding:6px 12px;
+    border-radius:12px;
+  }
+
+  .toolbar{
+    position:sticky;
+    top:8px;
+    width:calc(100vw - 24px);
+    max-width:calc(100vw - 24px);
+    margin:6px auto 10px;
+    padding:5px 8px;
+    border-radius:16px;
+    flex-wrap:wrap;
+    gap:6px;
+    overflow-x:visible;
+    z-index:20;
+  }
+
+  .toolbar .seg{
+    flex-wrap:wrap;
+    gap:4px;
+  }
+
+  .toolbar .seg + .seg{
+    border-left:0;
+    border-top:1px solid var(--line-soft);
+    margin-left:0;
+    padding-left:0;
+    padding-top:6px;
+    width:100%;
+  }
+
+  .seg button{
+    padding:6px 10px;
+    font-size:10px;
+  }
+
+  main.ui{
+    display:block;
+    padding-top:var(--stage-bottom,56vh);
+    padding-bottom:68px;
+  }
+
+  .panel,.dock{
+    position:relative;
+    left:auto;
+    right:auto;
+    top:auto;
+    bottom:auto;
+    width:auto;
+    max-height:none;
+    overflow:visible;
+    margin:12px 14px;
+    background:linear-gradient(180deg,rgba(14,16,28,.92),rgba(7,8,15,.94));
+  }
+
+  .panel.left,.panel.right{
+    left:auto;
+    right:auto;
+  }
+
+  .zoomctl{
+    top:34%;
+    right:10px;
+    transform:none;
+    gap:6px;
+  }
+
+  .zoomctl button{
+    width:34px;
+    height:34px;
+    font-size:17px;
+  }
+
+  .hudbtn{
+    position:fixed;
+    top:auto;
+    bottom:12px;
+    right:14px;
+    z-index:160;
+    padding:7px 12px;
+    font-size:10px;
+    background:rgba(10,12,20,.9);
+  }
+
+  .deep{
+    grid-template-columns:repeat(2,1fr);
+    gap:12px 0;
+  }
+
+  .stat{
+    padding:0 12px;
+  }
+
+  .stat:nth-child(odd){
+    padding-left:0;
+    border-left:0;
+  }
+
+  .controls{
+    gap:8px;
+  }
+
+  .controls .spacer{
+    display:none;
+  }
+
+  .brand-name{
+    font-size:21px;
+  }
+}
+
+@media (max-width:560px){
+  .logo{
+    width:32px;
+    height:32px;
+  }
+
+  .brand{
+    gap:8px;
+    min-width:0;
+  }
+
+  .brand-name{
+    font-size:18px;
+    letter-spacing:.1em;
+    white-space:nowrap;
+  }
+
+  .brand small{
+    display:none;
+  }
+
+  .ctl{
+    grid-column:1 / -1;
+    grid-row:3;
+    justify-self:stretch;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:6px;
+  }
+
+  .ctl .btn{
+    padding:7px 10px;
+    font-size:10px;
+  }
+
+  .stat b{
+    font-size:19px;
+  }
+
+  .seg.boxed{
+    max-width:100%;
+    flex-wrap:wrap;
+  }
+
+  .seg.boxed button{
+    padding:7px 9px;
+    font-size:10px;
+  }
+
+  .controls input[type="datetime-local"]{
+    width:100%;
+  }
+
+  .controls .btn.alert{
+    width:100%;
+    justify-content:center;
+  }
+}
