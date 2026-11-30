@@ -250,3 +250,28 @@ body[data-mode="science"] .mode-tag{border-color:rgba(79,209,197,.4);color:var(-
 @media (max-width:560px){
   .ctl{grid-column:1 / -1;grid-row:3;justify-self:stretch;justify-content:space-between}
 }
+
+/* ---------- Minimal Font Readability Polish (Original UI Intact) ---------- */
+:root{
+  --sans:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+}
+
+html,body{
+  font-family:var(--sans);
+  font-weight:400;
+}
+
+/* Timers, degrees, coordinates aur telemetry ke liye JetBrains Mono */
+.badge,.num,.row b,.stat b,.stat em,#litaSec,.grahas li b,.controls input,.tip{
+  font-family:var(--mono);
+  font-variant-numeric:tabular-nums;
+}
+
+/* Chhote labels aur buttons ko thoda clear aur crisp weight */
+.btn,.seg button,.dtab,.eyebrow,.sub-title,.breath-legend,.bar-cap,.legend,.stat small,.sun small,.row span{
+  font-weight:400;
+}
+
+.seg button.on,.dtab.active,.row b{
+  font-weight:500;
+}
