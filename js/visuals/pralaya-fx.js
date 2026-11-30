@@ -1,7 +1,8 @@
 /* pralaya-fx.js — Cinematic Maha-Pralaya:
    Stage 1 (0-8s): Rising Mahajal (Cosmic Ocean) engulfs planets, stars & rings.
    Stage 2 (8-12.5s): Shunya (Absolute Void & Silence).
-   Stage 3 (12.5-16s): Prana-Bindu re-ignites the first Lita. */
+Stage 3 (12.5-16s): Prana-Bindu re-ignites the first Lita. */
+import { BRAHMA_AGE_YEARS, fmtBig } from '../core/cosmic-constants.js';
 let running = false;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -57,7 +58,7 @@ export async function simulatePralaya({ onShunya, onRebirth } = {}) {
       ctx.textAlign = 'center';
       ctx.font = '12px "JetBrains Mono", monospace';
       ctx.fillStyle = `rgba(226, 192, 125, ${Math.sin(p * Math.PI) * 0.85})`;
-      ctx.fillText('1,830,000 BRAHMA YEARS COMPLETE · SURYA, CHANDRA & GRAHAS DISSOLVE INTO MAHAJAL', w / 2, h * 0.46);
+      ctx.fillText(`${fmtBig(BRAHMA_AGE_YEARS)} BRAHMA YEARS COMPLETE · SURYA, CHANDRA & GRAHAS DISSOLVE INTO MAHAJAL`, w / 2, h * 0.46);
     } else if (phase === 'shunya') {
       ctx.fillStyle = '#030305';
       ctx.fillRect(0, 0, w, h);
