@@ -6,19 +6,26 @@ export function initCodexInspector() {
   const style = document.createElement('style');
   style.textContent = `
     #modeBar {
-      position: fixed; top: 82px; left: 50%; transform: translateX(-50%);
-      display: flex; gap: 6px; z-index: 115; flex-wrap: wrap; justify-content: center;
-      background: rgba(6, 8, 15, 0.82); padding: 5px 8px; border-radius: 6px;
-      border: 1px solid rgba(226, 192, 125, 0.22); backdrop-filter: blur(10px);
+      #modeBar {
+      position: fixed; top: 74px; left: 0; right: 0; margin: 0 auto; width: max-content;
+      max-width: calc(100vw - 644px); z-index: 115;
+      display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2px;
+      padding: 4px; border-radius: 999px;
+      background: rgba(8, 10, 18, 0.72); border: 1px solid rgba(226, 192, 125, 0.22);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     }
-    .mbtn {
-      background: transparent; border: 1px solid rgba(255,255,255,0.12);
-      color: #a9a69b; font: 10px "JetBrains Mono", monospace; padding: 4px 9px;
-      border-radius: 4px; cursor: pointer; letter-spacing: 0.04em;
+    #modeBar .focus {
+      position: static; transform: none; width: auto; max-width: none; z-index: auto;
+      margin: 0 6px 0 0; padding: 0 6px 0 0; flex-wrap: nowrap; gap: 2px;
+      border-right: 1px solid rgba(226, 192, 125, 0.18);
     }
-    .mbtn:hover, .mbtn.on {
-      border-color: #e2c07d; color: #e2c07d; background: rgba(226, 192, 125, 0.14);
+    .mbtn, #modeBar .focus button {
+      background: transparent; border: 0; border-radius: 999px; padding: 7px 12px;
+      color: #9e9b90; font: 400 10.5px var(--mono); letter-spacing: 0.08em; text-transform: uppercase;
+      white-space: nowrap; cursor: pointer; transition: color .2s, background .2s, box-shadow .2s;
     }
+    .mbtn:hover, #modeBar .focus button:hover { color: #e2c07d; background: rgba(226, 192, 125, 0.12); }
+    #modeBar .focus button.on { color: #0a0a0f; background: #e2c07d; font-weight: 600; }
     #sakshiBtn {
       border-color: rgba(79, 209, 197, 0.35); color: #4fd1c5;
     }
@@ -49,7 +56,8 @@ export function initCodexInspector() {
     .encyclopedia-item { padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
     .encyclopedia-item b { color: #e2c07d; }
     #deepMeta { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 10.5px; color: #4fd1c5; }
-    body.sakshi-mode header, body.sakshi-mode .focus, body.sakshi-mode aside, body.sakshi-mode #dock, body.sakshi-mode #modeBar { opacity: 0.12 !important; }
+    body.sakshi-mode #modeBar:hover { opacity: 0.9 !important; }
+    body.sakshi-mode header, body.sakshi-mode aside, body.sakshi-mode #dock, body.sakshi-mode #modeBar { opacity: 0.12 !important; }
   `;
   document.head.appendChild(style);
 
@@ -57,13 +65,16 @@ export function initCodexInspector() {
   const bar = document.createElement('div');
   bar.id = 'modeBar';
   bar.innerHTML = `
-    <button class="mbtn" data-open="kids">[ 1. EDUCATION ]</button>
-    <button class="mbtn" data-open="science">[ 2. SCIENCE ]</button>
-    <button class="mbtn" data-open="jyotish">[ 3. JYOTISH ]</button>
-    <button class="mbtn" data-open="rahasya">[ 4. RAHASYA · MUKTI ]</button>
-    <button class="mbtn" id="sakshiBtn">[ SAKSHI VIEW ]</button>
+    <button class="mbtn" data-open="kids" title="Education guide for students">Education</button>
+    <button class="mbtn" data-open="science" title="Science and astronomy">Science</button>
+    <button class="mbtn" data-open="jyotish" title="Jyotish and Panchanga">Jyotish</button>
+    <button class="mbtn" data-open="rahasya" title="Rahasya and Mukti">Rahasya</button>
+    <button class="mbtn" id="sakshiBtn" title="Sakshi stillness view">Sakshi</button>
   `;
   document.body.appendChild(bar);
+  bar.classList.add('ui'); // fades with the rest of the HUD (opening / pralaya)
+  const focusNav = document.querySelector('.focus');
+  if (focusNav) bar.prepend(focusNav); // one unified toolbar: view focus | explore modes
 
   // Deep Modal
   const modal = document.createElement('div');
@@ -127,7 +138,7 @@ export function initCodexInspector() {
   sakshiBtn.onclick = () => {
     const on = document.body.classList.toggle('sakshi-mode');
     sakshiBtn.classList.toggle('on', on);
-    sakshiBtn.textContent = on ? '[ SAKSHI: STILLNESS ]' : '[ SAKSHI VIEW ]';
+    sakshiBtn.textContent = on ? 'Stillness' : 'Sakshi';
   };
 
   modal.querySelectorAll('.dtab').forEach((b) => {
