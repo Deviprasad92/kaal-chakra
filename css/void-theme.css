@@ -90,8 +90,8 @@ header, .focus, aside, #dock {
 
 #hudMenuBtn {
   position: fixed;
-  top: 12px;
-  right: 14px;
+  top: 44px;
+  right: 165px;
   z-index: 120;
   background: rgba(8, 10, 18, 0.82);
   border: 1px solid rgba(226, 192, 125, 0.38);
