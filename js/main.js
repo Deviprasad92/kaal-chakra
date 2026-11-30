@@ -49,6 +49,8 @@ document.querySelectorAll('[data-warp]').forEach((b) => b.onclick = () => {
 });
 $('picker').onchange = (e) => { const t = new Date(e.target.value).getTime(); if (!isNaN(t)) { sim.ms = t; sim.live = false; sim.speed = 1; document.querySelectorAll('[data-warp]').forEach((x) => x.classList.remove('on')); } };
 $('pralayaBtn').onclick = () => runPralaya();
+// keep the side panels above the dock, even when the Manvantara drawer opens
+new ResizeObserver(() => document.documentElement.style.setProperty('--dock-h', $('dock').offsetHeight + 'px')).observe($('dock'));
 
 LAWS.forEach((l, i) => $('laws').insertAdjacentHTML('beforeend', `<div class="law"><b>${i + 1}. ${l.n}</b><p>${l.body || 'To be inscribed.'}</p></div>`));
 AVATARS.forEach(([n, d]) => $('avatars').insertAdjacentHTML('beforeend', `<li><b>${n}</b> — ${d}</li>`));
