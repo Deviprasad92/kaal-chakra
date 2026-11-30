@@ -108,3 +108,22 @@ header, .focus, aside, #dock {
   background: rgba(226, 192, 125, 0.14);
 }
 
+/* ---- phase 3: layout cleanup (no overlaps, panels stay above the dock) ---- */
+.bar .ctl{margin-right:128px} /* room for the floating HUD button */
+.panel{padding:16px}
+.row{flex-wrap:wrap;padding:4px 0}
+.row b{margin-left:auto;font-size:12.5px}
+.grahas{margin-top:10px}
+.grahas li{padding:1px 0;font-size:10.5px}
+
+.zoomctl{position:fixed;right:322px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:6}
+.zoomctl button{width:36px;height:36px;border-radius:50%;background:var(--glass);border:1px solid var(--line);color:var(--gold);font-size:18px;line-height:1;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.zoomctl button:hover{border-color:var(--gold);background:rgba(226,192,125,.14)}
+
+@media (min-width:1101px){
+  .focus{width:max-content;max-width:calc(100vw - 644px)}
+  .panel{max-height:calc(100vh - 84px - var(--dock-h,200px) - 32px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(226,192,125,.3) transparent}
+}
+@media (max-width:1100px){
+  .zoomctl{top:auto;bottom:16px;right:16px;transform:none;flex-direction:row}
+}
