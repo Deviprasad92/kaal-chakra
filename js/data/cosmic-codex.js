@@ -1,4 +1,5 @@
 /* cosmic-codex.js — 4-Layer Cosmic Encyclopedia (Education · Science · Jyotish · Rahasya) */
+import { BRAHMA_LIFE, BRAHMA_AGE_YEARS, SCHEME, sci, fmtBig } from '../core/cosmic-constants.js';
 import { LITA_S, DANDA_S, GHADI_S, PRAHARA_S, DAY_S, LITA_PER_DANDA, DANDA_PER_DAY, LITA_PER_DAY, GHADI_PER_DAY, DANDA_PER_GHADI, LITA_PER_PRAHARA, DANDA_PER_PRAHARA, GHADI_PER_PRAHARA, PRAHARA_PER_DAY, BREATH_PHASE_S, fmtSpan, fmtInt } from '../core/units.js';
 
 export const RING_LORE = [
@@ -115,9 +116,9 @@ export const RING_LORE = [
     rahasya: '[INSCRIBE YOUR ANUBHAVA: Billions of years are a single daydream in Eternal Consciousness]'
   },
   {
-    n: 'Brahma’s Life', span: '5.69 × 10^18 yrs',
-    kids: '1,830,000 Brahma years (Saptakhanda Haribansha). At the end, everything melts into Mahajal and Shunya—and a new breath begins!',
-    science: '~5.692 × 10^18 human years (5.69 quintillion years), spanning deep cosmological timescales into heat death and quantum vacuum reset.',
+    n: 'Brahma’s Life', span: `${sci(BRAHMA_LIFE)} yrs`,
+    kids: `${fmtBig(BRAHMA_AGE_YEARS)} Brahma years (${SCHEME.source}). At the end, everything melts into Mahajal and Shunya—and a new breath begins!`,
+    science: `~${sci(BRAHMA_LIFE)} human years, spanning deep cosmological timescales into heat death and quantum vacuum reset.`,
     jyotish: 'Maha-Pralaya: Brahma, Suraloka, Surya, Chandra, and all 9 Grahas dissolve back into the Unmanifest (Avyakta).',
     rahasya: '[INSCRIBE YOUR ANUBHAVA: When time itself ends, what remains? You—the indestructible, eternal Brahm (Mukti)]'
   }
