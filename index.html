@@ -33,6 +33,10 @@
   </div>
   <div id="geo" class="badge" title="Location, timezone and local sunrise">LAT · LON · TIMEZONE · SURYODAYA</div>
   <div class="ctl">
+    <div class="seg boxed modeswitch" role="group" aria-label="Reckoning mode">
+      <button data-set-mode="vedic" class="on" aria-pressed="true" title="Vedic: sunrise day, sidereal sky, Puranic cosmic time">Vedic</button>
+      <button data-set-mode="science" aria-pressed="false" title="Science: SI day, tropical sky, measured cosmic time">Science</button>
+    </div>
     <button id="sound" class="btn" aria-pressed="false">Sound: Off</button>
     <button id="codexBtn" class="btn">Codex</button>
   </div>
@@ -62,7 +66,7 @@
 <main class="ui">
   <!-- ============ LEFT CARD ============ -->
   <section class="panel left" aria-label="Micro time">
-    <div class="eyebrow">Micro time</div>
+    <div class="eyebrow">Micro time<span class="mode-tag" data-mode-tag></span></div>
     <h2>Breath &amp; Day</h2>
 
     <div class="breath-card">
@@ -87,7 +91,7 @@
 
   <!-- ============ RIGHT CARD ============ -->
   <section class="panel right" aria-label="Celestial">
-    <div class="eyebrow">Celestial</div>
+    <div class="eyebrow">Celestial<span class="mode-tag" data-mode-tag></span></div>
     <h2>Sky &amp; Seasons</h2>
 
     <div class="row"><span>Vaar</span><b id="vaar">—</b></div>
