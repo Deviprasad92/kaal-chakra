@@ -6,6 +6,7 @@ import { solarState, grahas } from './time-engines/solar-divine.js';
 import { cosmicState, fmtBig, sci, BRAHMA_LIFE } from './time-engines/cosmic-yugas.js';
 import { MANUS, LAWS, AVATARS } from './data/cosmic-codex.js';
 import { initAstrolabe } from './visuals/astrolabe-canvas.js';
+import { initCodexInspector } from './visuals/codex-inspector.js';
 import { simulatePralaya } from './visuals/pralaya-fx.js';
 import { ResonanceAudio } from './audio/resonance-audio.js';
 
@@ -23,12 +24,23 @@ initGeo((p) => { geo = p; ev = null; }).then((g) => { if (geo.source === 'defaul
 geo = geo || { lat: 20.3, lon: 85.84, tz: 'UTC', source: 'default' };
 
 // ---------- astrolabe ----------
-const astro = initAstrolabe($('astrolabe'), () => snap && micro ? { ...snap, ...micro } : null, $('tip'), (idx) => {
-  selManu = idx;
-  drawManus();
-  $('dock').classList.add('open');
-  $('dockToggle').textContent = '[ MANVANTARAS ▴ ]';
-});
+const deepInspector = initCodexInspector();
+const astro = initAstrolabe(
+  $('astrolabe'),
+  () => snap && micro ? { ...snap, ...micro } : null,
+  $('tip'),
+  (idx) => {
+    selManu = idx;
+    drawManus();
+    $('dock').classList.add('open');
+    $('dockToggle').textContent = '[ MANVANTARAS ▴ ]';
+  },
+  (target) => {
+    const currentSnap = snap && micro ? { ...snap, ...micro } : null;
+    if (target.kind === 'ring') deepInspector.inspectRing(target.index, currentSnap);
+    else deepInspector.inspectNode(target.node, currentSnap);
+  }
+);
 setTimeout(() => document.body.classList.remove('opening'), 2600); // singularity alone first, then the HUD fades in
 
 // ---------- UI wiring ----------
