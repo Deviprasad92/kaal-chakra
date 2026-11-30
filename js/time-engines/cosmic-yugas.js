@@ -1,6 +1,7 @@
 /* cosmic-yugas.js — deep time with BigInt (Brahma's life ≈ 5.69×10^18 human years exceeds Number precision).
    Figures follow your Saptakhanda Haribansha brief. All spans are in human years. */
 import { MANUS } from '../data/cosmic-codex.js';
+import { DAY_S } from '../core/units.js';
 
 export const YUGAS = [['Satya',1728000n],['Treta',1296000n],['Dwapara',864000n],['Kali',432000n]];
 export const CHATUR = 4320000n, MANU = 306720000n, SANDHI = 1728000n;
@@ -24,7 +25,7 @@ export const sci = (b) => { const s = (b < 0n ? -b : b).toString(); return s.len
 
 export function kaliElapsed(jd) {
   const days = jd - KALI_EPOCH_JD, years = days / SIDEREAL_YEAR;
-  return { days, years, seconds: days * 86400, remainingYears: 432000 - years, remainingDays: 432000 * SIDEREAL_YEAR - days };
+  return { days, years, seconds: days * DAY_S, remainingYears: 432000 - years, remainingDays: 432000 * SIDEREAL_YEAR - days };
 }
 
 /** Where a position inside one Brahma Day (0..KALPA) falls: sandhi, or Manvantara → Chatur-Yuga → Yuga. */
