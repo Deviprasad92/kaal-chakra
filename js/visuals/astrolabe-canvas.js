@@ -74,7 +74,7 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect) {
       L = { cx: w / 2 + panX, cy: h / 2 + panY, R: Math.max(150, Math.min(w, h) * 0.44) };
     } else if (w >= 1100) {
       const dock = document.getElementById('dock')?.getBoundingClientRect();
-      const nav = document.querySelector('.focus')?.getBoundingClientRect();
+      const nav = document.getElementById('modeBar')?.getBoundingClientRect();
       const left = 322, right = w - 322, top = (nav ? nav.bottom : 100) + 10, bottom = (dock ? dock.top : h - 120) - 12;
       L = { cx: (left + right) / 2 + panX, cy: (top + bottom) / 2 + panY, R: Math.max(120, Math.min((right - left) / 2, (bottom - top) / 2) - 8) };
     } else {
