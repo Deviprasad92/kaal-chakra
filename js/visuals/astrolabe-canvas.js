@@ -260,8 +260,13 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu) {
       if (step > 12 && r > 14) {
         const { name, span } = ringInfo(i, s);
         ctx.font = '10px "JetBrains Mono", monospace';
+        const label = span ? `${name} · ${span}` : name;
+        ctx.lineWidth = 3;
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = `rgba(3,3,5,${0.9 * al})`; // dark halo so text stays readable over the rings
+        ctx.strokeText(label, cx + 8, cy - r - 3);
         ctx.fillStyle = on ? `rgba(226,192,125,${vis})` : `rgba(222,219,208,${0.55 * al})`;
-        ctx.fillText(span ? `${name} · ${span}` : name, cx + 8, cy - r - 3);
+        ctx.fillText(label, cx + 8, cy - r - 3);
       }
     }
 
