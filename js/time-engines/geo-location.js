@@ -102,7 +102,8 @@ export function sunEvents(ms, lat, lon) {
 }
 
 export function fmtBadge(loc, ev) {
-  const t = new Date(ev.sunrise).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+  const t = new Date(ev.sunrise).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: loc.tz });
   const f = (v, p, n) => `${Math.abs(v).toFixed(2)}°${v >= 0 ? p : n}`;
-  return `${f(loc.lat, 'N', 'S')} · ${f(loc.lon, 'E', 'W')} · ${loc.tz} · SURYODAYA ${t}`;
+  const guess = ['timezone', 'offset', 'default'].includes(loc.source) ? ' · TAP TO SET YOUR PLACE' : ''; // position is only an estimate until the user sets it
+  return `${f(loc.lat, 'N', 'S')} · ${f(loc.lon, 'E', 'W')} · ${loc.name || loc.tz} · SURYODAYA ${t}${guess}`;
 }
