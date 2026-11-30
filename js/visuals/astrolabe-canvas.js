@@ -87,10 +87,10 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect) {
       L = { cx: (left + right) / 2 + panX, cy: (top + labelRoom + bottom) / 2 + panY, R };
     } else {
       const tbEl = document.getElementById('modeBar');
-      const top = (tbEl ? tbEl.offsetTop + tbEl.offsetHeight : 140) + 30;
-      const R = Math.max(110, Math.min(w / 2 - 16, h * 0.3));
-      L = { cx: w / 2 + panX, cy: top + R + 22 + panY, R };
-      document.documentElement.style.setProperty('--stage-bottom', Math.round(top + 2 * R + 60) + 'px');
+      const top = (tbEl ? tbEl.offsetTop + tbEl.offsetHeight : 140) + 20;
+      const R = Math.max(105, Math.min(w / 2 - 22, h * 0.25));
+      L = { cx: w / 2 + panX, cy: top + R + 18 + panY, R };
+      document.documentElement.style.setProperty('--stage-bottom', Math.round(top + 2 * R + 42) + 'px');
     }
   }
 
