@@ -240,3 +240,13 @@ body.sakshi-mode .topbar:hover,body.sakshi-mode .panel:hover,body.sakshi-mode .d
   .controls .btn{padding:6px 13px}.seg button{padding:6px 11px}
   .controls input{padding:6px 12px}
 }
+
+/* ---------- Step 5a: Vedic / Science mode switch ---------- */
+.ctl{align-items:center}
+.modeswitch button{padding:7px 13px}
+body[data-mode="science"] .modeswitch button.on{background:var(--cyan);color:#04110f;box-shadow:0 0 18px rgba(79,209,197,.35)}
+.mode-tag{margin-left:auto;padding:3px 9px;border-radius:999px;border:1px solid rgba(226,192,125,.35);color:var(--gold);font:400 9px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+body[data-mode="science"] .mode-tag{border-color:rgba(79,209,197,.4);color:var(--cyan)}
+@media (max-width:560px){
+  .ctl{grid-column:1 / -1;grid-row:3;justify-self:stretch;justify-content:space-between}
+}
