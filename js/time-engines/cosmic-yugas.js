@@ -1,27 +1,16 @@
-/* cosmic-yugas.js — deep time with BigInt (Brahma's life ≈ 5.69×10^18 human years exceeds Number precision).
-   Figures follow your Saptakhanda Haribansha brief. All spans are in human years. */
+/* cosmic-yugas.js — deep time with BigInt (Brahma's life is far beyond Number precision).
+   Constants and the active Brahma-life reckoning live in core/cosmic-constants.js. All spans are in human years. */
 import { MANUS } from '../data/cosmic-codex.js';
 import { DAY_S } from '../core/units.js';
 
-export const YUGAS = [['Satya',1728000n],['Treta',1296000n],['Dwapara',864000n],['Kali',432000n]];
-export const CHATUR = 4320000n, MANU = 306720000n, SANDHI = 1728000n;
-export const KALPA = 4320000000n;                 // 1 Brahma Day = 1000 Chatur-Yugas
-export const BRAHMA_DAY_NIGHT = 2n * KALPA;       // 8.64 billion yrs
-export const BRAHMA_YEAR = 360n * BRAHMA_DAY_NIGHT;
-export const BRAHMA_AGE_YEARS = 1830000n;         // per the brief
-export const BRAHMA_LIFE = BRAHMA_YEAR * BRAHMA_AGE_YEARS;
-
-/* CONFIG — set this once from your source. 0n = "the current Kalpa is the first Brahma Day of Brahma's life".
-   (Common Puranic reckoning instead places us at Brahma's 51st year; your 1,830,000-year scheme differs.) */
-export const CONFIG = { completedBrahmaDays: 0n };
+import { YUGAS, CHATUR, MANU, SANDHI, KALPA, BRAHMA_DAY_NIGHT, BRAHMA_YEAR, BRAHMA_AGE_YEARS, BRAHMA_LIFE, SCHEME, fmtBig, sci } from '../core/cosmic-constants.js';
+export { YUGAS, CHATUR, MANU, SANDHI, KALPA, BRAHMA_DAY_NIGHT, BRAHMA_YEAR, BRAHMA_AGE_YEARS, BRAHMA_LIFE, fmtBig, sci };
 
 const KALI_EPOCH_JD = 588465.5;                   // 3102 BCE (Julian), Kali Yuga begins
 const SIDEREAL_YEAR = 365.2587565;
 // Years of the current Kalpa that passed before Kali began: 7 sandhis + 6 Manvantaras + 27 Chatur-Yugas + Satya+Treta+Dwapara
 const BASE_AT_KALI_START = 7n * SANDHI + 6n * MANU + 27n * CHATUR + 3888000n;
 
-export const fmtBig = (b) => b.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-export const sci = (b) => { const s = (b < 0n ? -b : b).toString(); return s.length < 7 ? fmtBig(b) : `${s[0]}.${s.slice(1, 4)} × 10^${s.length - 1}`; };
 
 export function kaliElapsed(jd) {
   const days = jd - KALI_EPOCH_JD, years = days / SIDEREAL_YEAR;
@@ -48,7 +37,7 @@ export function locate(p) {
 /** offsetYears (BigInt) lets the Cosmic Warp travel beyond what a JS Date can represent. */
 export function cosmicState(jd, offsetYears = 0n) {
   const kali = kaliElapsed(jd);
-  const life = CONFIG.completedBrahmaDays * BRAHMA_DAY_NIGHT + BASE_AT_KALI_START + BigInt(Math.floor(kali.years)) + offsetYears;
+  const life = SCHEME.completedDays * BRAHMA_DAY_NIGHT + BASE_AT_KALI_START + BigInt(Math.floor(kali.years)) + offsetYears;
   const remaining = BRAHMA_LIFE - life;
   const pos = ((life % BRAHMA_DAY_NIGHT) + BRAHMA_DAY_NIGHT) % BRAHMA_DAY_NIGHT;
   const isDay = pos < KALPA;
