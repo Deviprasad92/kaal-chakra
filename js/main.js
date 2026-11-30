@@ -1,12 +1,13 @@
 /* main.js — the clock bus. Holds simulated time, runs every engine, feeds the HUD and the astrolabe. */
 import { initGeo, sunEvents, toJD, fmtBadge } from './time-engines/geo-location.js';
 import { microTime } from './time-engines/micro-time.js';
-import { lunarState } from './time-engines/lunar-stellar.js';
+import { lunarState, VAARS } from './time-engines/lunar-stellar.js';
 import { solarState, grahas } from './time-engines/solar-divine.js';
 import { cosmicState, fmtBig, sci, BRAHMA_LIFE, BRAHMA_AGE_YEARS } from './time-engines/cosmic-yugas.js';
 import { DANDA_S, GHADI_S, PRAHARA_S, PRAHARA_PER_DAY, LITA_PER_DANDA, LITA_PER_DAY, DANDA_PER_DAY, GHADI_PER_DAY } from './core/units.js';
 import { MANUS, LAWS, AVATARS } from './data/cosmic-codex.js';
-import { initMode } from './core/mode.js';
+import { initMode, getMode } from './core/mode.js';
+import { localMidnight, weekdayIn } from './core/civil-time.js';
 import { initAstrolabe } from './visuals/astrolabe-canvas.js';
 import { initCodexInspector } from './visuals/codex-inspector.js';
 import { simulatePralaya } from './visuals/pralaya-fx.js';
@@ -52,6 +53,12 @@ document.querySelectorAll('[data-zoom]').forEach((b) => b.onclick = () => astro.
 $('dockToggle').onclick = () => { const o = $('dock').classList.toggle('open'); $('dockToggle').textContent = o ? 'Manvantaras ▴' : 'Manvantaras ▾'; };
 $('codexBtn').onclick = () => { $('codex').hidden = false; };
 initMode();
+const modeTitles = () => {
+  const isSci = getMode() === 'science';
+  $('prahara').parentElement.title = isSci ? 'Time between local sunrise and local sunset' : 'Day and night are each split into 4 watches by the real sunrise and sunset';
+  $('praharaN').parentElement.title = isSci ? 'Fixed 3-hour watches (450 Lita) counted from local midnight' : 'Fixed grid: 8 watches of exactly 3 hours (450 Lita) counted from sunrise';
+};
+window.addEventListener('aeonara:mode', modeTitles); modeTitles();
 $('codexClose').onclick = () => { $('codex').hidden = true; };
 document.querySelectorAll('[data-focus]').forEach((b) => b.onclick = () => {
   astro.setFocus(b.dataset.focus); document.querySelectorAll('[data-focus]').forEach((x) => x.classList.toggle('on', x === b));
@@ -90,8 +97,11 @@ async function runPralaya() {
 function compute() {
   const jd = toJD(sim.ms);
   if (!ev || sim.ms < ev.sunrise || sim.ms >= ev.nextSunrise) ev = sunEvents(sim.ms, geo.lat, geo.lon);
-  micro = microTime(sim.ms, ev);
+  const isSci = getMode() === 'science';
+  const anchor = isSci ? localMidnight(sim.ms, geo.tz) : ev.sunrise; // Vedic day starts at Suryodaya, Science day at local midnight
+  micro = microTime(sim.ms, ev, anchor);
   const lunar = lunarState(jd, ev.sunrise), solar = solarState(jd), gr = grahas(jd);
+  lunar.vaar = VAARS[weekdayIn(isSci ? sim.ms : ev.sunrise, geo.tz)]; // Vedic Vaar turns at sunrise, civil weekday at midnight
   const cos = cosmicState(jd, BigInt(Math.floor(sim.cosmicYears)));
   const sIn = micro.sinceSunrise, Lc = cos.loc, man = Lc.kind === 'manu';
   // live progress (0..1) of every time slab, Lita → Brahma's life; index 11 is the zodiac band (no progress)
@@ -105,7 +115,15 @@ function paintHUD() {
   set('geo', fmtBadge(geo, ev));
   set('phase', m.breath); set('litaSec', `${m.breathT.toFixed(1)}s / 24s`);
   set('lita', `${m.lita} / ${LITA_PER_DANDA}  ·  ${m.litaOfDay} / ${LITA_PER_DAY}`); set('danda', `${m.danda} / ${DANDA_PER_DAY}`); set('ghadi', `${m.ghadi} / ${GHADI_PER_DAY}`);
-  set('prahara', `${m.prahara.name} (${m.prahara.n}/${PRAHARA_PER_DAY})`); set('praharaN', `${m.praharaNominal} / ${PRAHARA_PER_DAY}`);
+  if (getMode() === 'science') {
+    const dl = Math.round((ev.sunset - ev.sunrise) / 60000);
+    set('lblP1', 'Daylight'); set('prahara', `${Math.floor(dl / 60)} h ${String(dl % 60).padStart(2, '0')} min`);
+    set('lblP2', '3 h watch'); set('capDayR', 'Midnight → Midnight');
+  } else {
+    set('lblP1', 'Prahara · actual'); set('prahara', `${m.prahara.name} (${m.prahara.n}/${PRAHARA_PER_DAY})`);
+    set('lblP2', 'Prahara · 3 h'); set('capDayR', 'Sunrise → Sunrise');
+  }
+  set('praharaN', `${m.praharaNominal} / ${PRAHARA_PER_DAY}`);
   set('rise', hm(ev.sunrise)); set('set', hm(ev.sunset));
   $('dayBar').style.width = (m.dayFrac * 100).toFixed(2) + '%'; $('breathBar').style.width = (m.breathFrac * 100).toFixed(1) + '%';
   set('vaar', s.vaar); set('tithi', `${s.paksha} ${s.tithi} (${s.tithiNo})`); set('karana', `${s.karana} (${s.karanaNo}/60)`);
