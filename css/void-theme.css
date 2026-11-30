@@ -276,11 +276,21 @@ html,body{
   font-weight:500;
 }
 
-/* ---------- Mobile & Tablet Clean Layout Fix (Desktop Untouched) ---------- */
+/* ---------- Professional Mobile & Tablet UI (Desktop Untouched) ---------- */
 @media (max-width:1100px){
+  html{
+    scroll-behavior:smooth;
+    -webkit-text-size-adjust:100%;
+  }
+
   body{
     overflow-x:hidden;
     overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  #astrolabe{
+    touch-action:pan-y pinch-zoom;
   }
 
   .topbar{
@@ -296,23 +306,22 @@ html,body{
     justify-self:stretch;
     white-space:normal;
     font-size:10px;
-    line-height:1.4;
+    line-height:1.35;
     padding:6px 12px;
-    border-radius:12px;
+    border-radius:10px;
   }
 
   .toolbar{
-    position:sticky;
-    top:8px;
-    width:calc(100vw - 24px);
-    max-width:calc(100vw - 24px);
-    margin:6px auto 10px;
-    padding:5px 8px;
-    border-radius:16px;
-    flex-wrap:wrap;
+    position:relative;
+    top:auto;
+    width:calc(100% - 24px);
+    max-width:calc(100% - 24px);
+    margin:6px auto 8px;
+    padding:6px 8px;
+    border-radius:14px;
+    flex-direction:column;
+    align-items:stretch;
     gap:6px;
-    overflow-x:visible;
-    z-index:20;
   }
 
   .toolbar .seg{
@@ -326,18 +335,20 @@ html,body{
     margin-left:0;
     padding-left:0;
     padding-top:6px;
-    width:100%;
   }
 
   .seg button{
-    padding:6px 10px;
+    padding:7px 10px;
     font-size:10px;
+    min-height:32px;
   }
 
   main.ui{
-    display:block;
-    padding-top:var(--stage-bottom,56vh);
-    padding-bottom:68px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    padding-top:var(--stage-bottom,54vh);
+    padding-bottom:76px;
   }
 
   .panel,.dock{
@@ -349,8 +360,10 @@ html,body{
     width:auto;
     max-height:none;
     overflow:visible;
-    margin:12px 14px;
-    background:linear-gradient(180deg,rgba(14,16,28,.92),rgba(7,8,15,.94));
+    margin:0 14px;
+    padding:16px 16px 14px;
+    border-radius:16px;
+    background:linear-gradient(180deg,rgba(14,16,28,.94),rgba(7,8,15,.96));
   }
 
   .panel.left,.panel.right{
@@ -358,17 +371,21 @@ html,body{
     right:auto;
   }
 
+  .row{
+    padding:7px 0;
+  }
+
   .zoomctl{
-    top:34%;
+    top:235px;
     right:10px;
     transform:none;
     gap:6px;
   }
 
   .zoomctl button{
-    width:34px;
-    height:34px;
-    font-size:17px;
+    width:36px;
+    height:36px;
+    font-size:18px;
   }
 
   .hudbtn{
@@ -377,14 +394,14 @@ html,body{
     bottom:12px;
     right:14px;
     z-index:160;
-    padding:7px 12px;
+    padding:8px 13px;
     font-size:10px;
-    background:rgba(10,12,20,.9);
+    background:rgba(10,12,20,.92);
   }
 
   .deep{
     grid-template-columns:repeat(2,1fr);
-    gap:12px 0;
+    gap:14px 0;
   }
 
   .stat{
@@ -449,8 +466,10 @@ html,body{
   }
 
   .seg.boxed{
+    width:100%;
     max-width:100%;
     flex-wrap:wrap;
+    justify-content:space-between;
   }
 
   .seg.boxed button{
@@ -460,10 +479,12 @@ html,body{
 
   .controls input[type="datetime-local"]{
     width:100%;
+    min-height:36px;
   }
 
   .controls .btn.alert{
     width:100%;
     justify-content:center;
+    min-height:38px;
   }
 }
