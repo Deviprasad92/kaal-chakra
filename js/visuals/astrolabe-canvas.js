@@ -3,6 +3,7 @@
    so the entire creation sits inside one loop that closes back into a single Lita. Wheel / pinch / buttons zoom; hover or click a ring or node to inspect. */
 import { MANUS } from '../data/cosmic-codex.js';
 import { NAKSHATRAS } from '../time-engines/lunar-stellar.js';
+import { BRAHMA_LIFE, BRAHMA_AGE_YEARS, sci, fmtBig } from '../core/cosmic-constants.js';
 import { LITA_S, DANDA_S, GHADI_S, PRAHARA_S, DAY_S, LITA_PER_DANDA, LITA_PER_DAY, GHADI_PER_DAY, DANDA_PER_PRAHARA, LITA_PER_PRAHARA, PRAHARA_PER_DAY, BREATH_PHASE_S, fmtSpan, fmtInt } from '../core/units.js';
 
 const TAU = Math.PI * 2, N = 17;
@@ -28,7 +29,7 @@ const RINGS = [
   { n: 'Chatur-Yuga', s: '4,320,000 yrs', g: 2, d: 'Satya, Treta, Dwapara and Kali together.' },
   { n: 'Manvantara', s: '306,720,000 yrs', g: 2, d: '71 Chatur-Yugas: the reign of one Manu, one Indra and the Saptarishis.' },
   { n: 'Brahma Day (Kalpa)', s: '4.32 billion yrs', g: 2, d: '1,000 Chatur-Yugas, holding the 14 Manus.' },
-  { n: 'Brahma’s Life', s: '5.69 × 10^18 yrs', g: 2, d: '1,830,000 Brahma years. At its end everything dissolves into Mahajal and Shunya, and a single Lita begins again.' },
+  { n: 'Brahma’s Life', s: `${sci(BRAHMA_LIFE)} yrs`, g: 2, d: `${fmtBig(BRAHMA_AGE_YEARS)} Brahma years. At its end everything dissolves into Mahajal and Shunya, and a single Lita begins again.` },
 ];
 
 const FOCUS = {
@@ -214,7 +215,7 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect) {
     const p = s?.f?.at(i);
     let extra = '';
     if (i === 15 && s?.cos?.loc?.manu) extra = `<br>Now: Manu ${s.cos.loc.index + 1}, ${s.cos.loc.manu.n}`;
-    if (i === 16 && s?.cos) extra = `<br>Now: Brahma year ${s.cos.brahmaYear} of 1,830,000`;
+    if (i === 16 && s?.cos) extra = `<br>Now: Brahma year ${s.cos.brahmaYear} of ${fmtBig(BRAHMA_AGE_YEARS)}`;
     const pct = p == null ? '' : `<br><i>${p * 100 < 0.01 ? (p * 100).toExponential(2) : (p * 100).toFixed(2)} % of this slab elapsed</i>`;
     return `<b>${name}</b>${span ? ' · ' + span : ''}<br>${R.d}${pct}${extra}`;
   }
