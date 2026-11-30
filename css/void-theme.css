@@ -128,36 +128,51 @@ header, .focus, aside, #dock {
   .zoomctl{top:auto;bottom:16px;right:16px;transform:none;flex-direction:row}
 }
 
-/* --- Symmetrical Command-Console Alignment --- */
-header {
-  padding: 12px 18px !important;
-  border-bottom: 1px solid rgba(226, 192, 125, 0.12);
-  background: linear-gradient(180deg, rgba(3, 3, 5, 0.92) 0%, rgba(3, 3, 5, 0) 100%);
+/* --- Clean Map-Style Zoom Auto-Hide HUD & Symmetrical Console --- */
+body.hud-collapsed header,
+body.hud-collapsed .focus,
+body.hud-collapsed aside,
+body.hud-collapsed #dock,
+body.hud-collapsed #modeBar {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: scale(0.98);
 }
 
-.focus {
-  margin-top: 6px !important;
-  gap: 8px !important;
+header, .focus, aside, #dock, #modeBar {
+  transition: opacity 0.35s ease, transform 0.35s ease;
 }
 
 aside {
-  top: 94px !important;
-  bottom: 118px !important;
-  width: 295px !important;
-  background: rgba(6, 8, 14, 0.76) !important;
+  background: rgba(6, 8, 14, 0.78) !important;
   border: 1px solid rgba(226, 192, 125, 0.18) !important;
   border-radius: 8px !important;
-  padding: 14px 16px !important;
   backdrop-filter: blur(12px);
-  overflow-y: auto;
 }
 
 #dock {
-  left: 16px !important;
-  right: 16px !important;
-  bottom: 12px !important;
+  background: rgba(6, 8, 14, 0.86) !important;
+  border: 1px solid rgba(226, 192, 125, 0.22) !important;
   border-radius: 8px !important;
-  background: rgba(6, 8, 14, 0.84) !important;
-  border: 1px solid rgba(226, 192, 125, 0.2) !important;
   backdrop-filter: blur(12px);
 }
+
+#hudMenuBtn {
+  position: fixed;
+  bottom: 14px;
+  right: 16px;
+  z-index: 160;
+  background: rgba(8, 10, 18, 0.9);
+  border: 1px solid rgba(226, 192, 125, 0.45);
+  color: #e2c07d;
+  font: 10.5px "JetBrains Mono", monospace;
+  padding: 6px 11px;
+  border-radius: 5px;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+}
+#hudMenuBtn:hover {
+  border-color: #e2c07d;
+  background: rgba(226, 192, 125, 0.16);
+}
+
