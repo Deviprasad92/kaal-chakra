@@ -5,10 +5,10 @@ import { ayanamsa, moonLongitude } from './lunar-stellar.js';
 const RAD = Math.PI / 180, DEG = 180 / Math.PI;
 
 export const RASHIS = ['Mesha','Vrishabha','Mithuna','Karkata','Simha','Kanya','Tula','Vrishchika','Dhanu','Makara','Kumbha','Meena'];
-export const RITUS = ['Hemanta','Shishira','Basanta','Nidagha','Barasha','Sharata'];
-// Sidereal Sun rashi → Ritu (assumption: Meena+Mesha = Basanta; confirm against your source's convention).
-const RITU_START = [210,270,330,30,90,150]; // sidereal longitude where each Ritu begins
-const RITU_OF_RASHI = [2,3,3,4,4,5,5,0,0,1,1,2];
+export const RITUS = ['Hemanta','Shishira','Vasanta','Nidagha','Varsha','Sharada'];
+// Sidereal Sun rashi → Ritu (Meena+Mesha = Vasanta; Vrishchika+Dhanu = Hemanta)
+const RITU_START =; // sidereal longitude where each Ritu begins
+const RITU_OF_RASHI =;
 
 // [N0,N1, i0,i1, w0,w1, a, e0,e1, M0,M1] — angles in deg, per day d from 2000 Jan 0.0
 const EL = {
