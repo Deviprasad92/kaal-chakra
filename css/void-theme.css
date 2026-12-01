@@ -522,3 +522,17 @@ html,body{
   .toolbar{width:calc(100% - 20px);max-width:calc(100% - 20px);margin:6px auto 0}
   .hudbtn{top:12px;bottom:auto;right:12px;padding:6px 11px}
 }
+
+
+/* ---------- Mobile v4: nav + clock stay put, only the cards scroll ---------- */
+@media (max-width:1100px){
+  html,body{height:100%;overflow:hidden}
+  main.ui{position:fixed;left:0;right:0;bottom:0;top:var(--cards-top,420px);padding:2px 0 84px;overflow-y:auto;overflow-x:hidden;
+    -webkit-overflow-scrolling:touch;overscroll-behavior:contain;pointer-events:auto}
+  body.hud-collapsed main.ui{pointer-events:none;visibility:hidden}
+  .zoomctl{flex-direction:row}
+}
+@media (max-width:560px){
+  main.ui{padding-bottom:28px}
+  .badge{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
