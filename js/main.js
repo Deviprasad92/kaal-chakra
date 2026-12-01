@@ -9,6 +9,7 @@ import { cosmicState, fmtBig, sci, BRAHMA_LIFE, BRAHMA_AGE_YEARS } from './time-
 import { DANDA_S, GHADI_S, PRAHARA_S, PRAHARA_PER_DAY, LITA_PER_DANDA, LITA_PER_DAY, DANDA_PER_DAY, GHADI_PER_DAY } from './core/units.js';
 import { MANUS, LAWS, AVATARS } from './data/cosmic-codex.js';
 import { initMode, getMode } from './core/mode.js';
+import { T, initTerms } from './core/terms.js';
 import { initPlace, loadPlace } from './core/place.js';
 import { localMidnight, weekdayIn } from './core/civil-time.js';
 import { initAstrolabe } from './visuals/astrolabe-canvas.js';
@@ -43,7 +44,7 @@ const astro = initAstrolabe(
     selManu = idx;
     drawManus();
     $('dock').classList.add('open');
-    $('dockToggle').textContent = 'Manvantaras ▴';
+    $('dockToggle').textContent = T('Manvantaras') + ' ▴';
   },
   (target) => {
     const currentSnap = snap && micro ? { ...snap, ...micro } : null;
@@ -56,15 +57,15 @@ setTimeout(() => document.body.classList.remove('opening'), 2600); // singularit
 // ---------- UI wiring ----------
 $('sound').onclick = async () => { const on = await audio.toggle(); $('sound').textContent = `Sound: ${on ? 'On' : 'Off'}`; $('sound').setAttribute('aria-pressed', String(on)); };
 document.querySelectorAll('[data-zoom]').forEach((b) => b.onclick = () => astro.zoomBy(b.dataset.zoom === 'in' ? 1.5 : 1 / 1.5));
-$('dockToggle').onclick = () => { const o = $('dock').classList.toggle('open'); $('dockToggle').textContent = o ? 'Manvantaras ▴' : 'Manvantaras ▾'; };
+$('dockToggle').onclick = () => { const o = $('dock').classList.toggle('open'); $('dockToggle').textContent = T('Manvantaras') + (o ? ' ▴' : ' ▾'); };
 $('codexBtn').onclick = () => { $('codex').hidden = false; };
-initMode();
+initMode(); initTerms();
 const modeTitles = () => {
   const isSci = getMode() === 'science';
   $('prahara').parentElement.title = isSci ? 'Time between local sunrise and local sunset' : 'Day and night are each split into 4 watches by the real sunrise and sunset';
   $('praharaN').parentElement.title = isSci ? 'Fixed 3-hour watches (450 Lita) counted from local midnight' : 'Fixed grid: 8 watches of exactly 3 hours (450 Lita) counted from sunrise';
 };
-window.addEventListener('aeonara:mode', modeTitles); modeTitles();
+const dockLabel = () => { $('dockToggle').textContent = T('Manvantaras') + ($('dock').classList.contains('open') ? ' ▴' : ' ▾'); }; window.addEventListener('aeonara:mode', () => { modeTitles(); dockLabel(); }); modeTitles(); dockLabel();
 $('codexClose').onclick = () => { $('codex').hidden = true; };
 document.querySelectorAll('[data-focus]').forEach((b) => b.onclick = () => {
   astro.setFocus(b.dataset.focus); document.querySelectorAll('[data-focus]').forEach((x) => x.classList.toggle('on', x === b));
@@ -129,7 +130,7 @@ function compute() {
 function paintHUD() {
   if (!snap) return; const m = micro, s = snap, c = s.cos, k = c.kali;
   set('geo', fmtBadge(geo, ev));
-  set('phase', m.breath); set('litaSec', `${m.breathT.toFixed(1)}s / 24s`);
+  set('phase', T(m.breath)); set('litaSec', `${m.breathT.toFixed(1)}s / 24s`);
   set('lita', `${m.lita} / ${LITA_PER_DANDA}  ·  ${m.litaOfDay} / ${LITA_PER_DAY}`); set('danda', `${m.danda} / ${DANDA_PER_DAY}`); set('ghadi', `${m.ghadi} / ${GHADI_PER_DAY}`);
   if (getMode() === 'science') {
     const dl = Math.round((ev.sunset - ev.sunrise) / 60000);
@@ -142,10 +143,10 @@ function paintHUD() {
   set('praharaN', `${m.praharaNominal} / ${PRAHARA_PER_DAY}`);
   set('rise', hm(ev.sunrise)); set('set', hm(ev.sunset));
   $('dayBar').style.width = (m.dayFrac * 100).toFixed(2) + '%'; $('breathBar').style.width = (m.breathFrac * 100).toFixed(1) + '%';
-  set('vaar', s.vaar); set('tithi', `${s.paksha} ${s.tithi} (${s.tithiNo})`); set('karana', `${s.karana} (${s.karanaNo}/60)`);
-  set('nak', `${s.nakshatra} · pada ${s.pada}`); set('rashi', `${s.rashi} ${s.deg.toFixed(1)}°`);
-  set('ritu', s.ritu); set('ayana', `${s.ayana} · ${s.devaPhase}`); $('ayanaBar').style.width = (s.ayanaFrac * 100).toFixed(1) + '%';
-  $('grahas').innerHTML = s.grahas.map((g) => `<li style="color:rgb(${GRAHA_RGB[g.name] || '200,200,220'})"><i style="background:currentColor"></i><span style="color:var(--dim)">${g.name}</span><b>${g.rashi} ${g.deg.toFixed(1)}°</b></li>`).join('');
+  set('vaar', T(s.vaar)); set('tithi', `${T(s.paksha)} ${T(s.tithi)} (${s.tithiNo})`); set('karana', getMode() === 'science' ? `${s.karanaNo} / 60` : `${s.karana} (${s.karanaNo}/60)`);
+  set('nak', `${T(s.nakshatra)} · ${getMode() === 'science' ? 'quarter' : 'pada'} ${s.pada}`); set('rashi', `${T(s.rashi)} ${s.deg.toFixed(1)}°`);
+  set('ritu', T(s.ritu)); set('ayana', `${T(s.ayana)} · ${T(s.devaPhase)}`); $('ayanaBar').style.width = (s.ayanaFrac * 100).toFixed(1) + '%';
+  $('grahas').innerHTML = s.grahas.map((g) => `<li style="color:rgb(${GRAHA_RGB[g.name] || '200,200,220'})"><i style="background:currentColor"></i><span style="color:var(--dim)">${T(g.name)}</span><b>${T(g.rashi)} ${g.deg.toFixed(1)}°</b></li>`).join('');
   let tideBox = $('tideTelemetry');
   if (!tideBox && $('grahas')?.parentElement) {
     tideBox = document.createElement('div');
@@ -165,9 +166,9 @@ function paintHUD() {
   set('kaliEl', `${Math.floor(k.years).toLocaleString('en-US')} yrs`); set('kaliDays', `${Math.floor(k.days).toLocaleString('en-US')} days`);
   set('kaliRem', `${Math.floor(k.remainingYears).toLocaleString('en-US')} yrs`); set('kaliSec', `${Math.floor(k.seconds).toLocaleString('en-US')} s elapsed`);
   const L = c.loc;
-  set('manu', L.kind === 'manu' ? `${L.index + 1}. ${L.manu.n}` : c.isDay ? 'Sandhi' : 'Brahma Night');
-  set('chatur', L.kind === 'manu' ? `Chatur-Yuga ${L.chaturInManu}/71 · ${L.yuga.name} Yuga` : '—');
-  set('pralayaIn', `${sci(c.remaining > 0n ? c.remaining : 0n)} yrs`); set('brahmaYear', `Brahma year ${fmtBig(c.brahmaYear)} of ${fmtBig(BRAHMA_AGE_YEARS)}`);
+  set('manu', L.kind === 'manu' ? (getMode() === 'science' ? `Cycle ${L.index + 1}` : `${L.index + 1}. ${L.manu.n}`) : T(c.isDay ? 'Sandhi' : 'Brahma Night'));
+  set('chatur', L.kind === 'manu' ? `${T('Chatur-Yuga')} ${L.chaturInManu}/71 · ${getMode() === 'science' ? T(L.yuga.name) : L.yuga.name + ' Yuga'}` : '—');
+  set('pralayaIn', `${sci(c.remaining > 0n ? c.remaining : 0n)} yrs`); set('brahmaYear', `${T('Brahma year')} ${fmtBig(c.brahmaYear)} of ${fmtBig(BRAHMA_AGE_YEARS)}`);
   document.querySelectorAll('#manus button').forEach((b) => b.classList.toggle('now', +b.dataset.i === s.manuIndex));
   if (c.pralaya && !busy) runPralaya();
 }
