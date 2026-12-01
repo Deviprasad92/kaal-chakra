@@ -1,5 +1,7 @@
 # KAAL-CHAKRA — The Cosmic Pralaya Calendar & Eternal Codex
 
+🌐 **Live Website:** [https://aeonara.in](https://aeonara.in) — *AEONARA: The Cosmic Time Engine*
+
 A 100% client-side clock of cosmic time: one 24-second breath (**Lita**) scaled up to Brahma's life and **Maha-Pralaya**.
 Vanilla HTML/CSS/ES-modules. No build step, no backend.
 
