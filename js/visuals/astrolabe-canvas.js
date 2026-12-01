@@ -99,7 +99,7 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect) {
     const collapsed = document.body.classList.contains('hud-collapsed');
     if (collapsed) {
       L = { cx: w / 2 + panX, cy: h / 2 + panY, R: Math.max(150, Math.min(w, h) * 0.44) };
-    } else if (w >= 1100) {
+      } else if (w > 1100) {
       // fit the whole 17-ring wheel between the side cards, the toolbar and the dock
       const q = (sel) => document.querySelector(sel)?.getBoundingClientRect();
       const lp = q('.panel.left'), rp = q('.panel.right'), tb = q('#modeBar'), dk = q('#dock');
@@ -109,12 +109,16 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect) {
       const R = Math.max(110, Math.min((right - left) / 2, (bottom - top - labelRoom) / 2) - 4);
       L = { cx: (left + right) / 2 + panX, cy: (top + labelRoom + bottom) / 2 + panY, R };
     } else {
-      const sy = window.scrollY || window.pageYOffset || 0;
-      const stageTop = 128;
-      const R = Math.max(108, Math.min(w / 2 - 24, Math.min(h * 0.24, 175)));
-      const cyBase = stageTop + R + 14 - sy;
+      // phone / tablet: the wheel sits right under the toolbar, wherever the toolbar is on the page (it scrolls with the page)
+      const tb = document.getElementById('modeBar');
+      const top = tb ? tb.getBoundingClientRect().bottom : 128;
+      const labelRoom = 24;
+      const R = Math.max(108, Math.min(w / 2 - 22, h * 0.46, 300));
+      const cyBase = top + 10 + labelRoom + R;
       L = { cx: w / 2 + panX, cy: cyBase + panY, R };
-      document.documentElement.style.setProperty('--stage-bottom', Math.round(stageTop + 2 * R + 34) + 'px');
+      const rs = document.documentElement.style;
+      rs.setProperty('--stage-bottom', Math.round(2 * R + labelRoom + 34) + 'px');
+      rs.setProperty('--zoom-top', Math.round(cyBase + R * 0.6) + 'px'); // bottom-right corner of the wheel box, where the circle leaves room
     }
   }
 
@@ -142,6 +146,7 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect) {
   }, { passive: false });
 
   canvas.addEventListener('pointerdown', (e) => {
+    mouse = { x: e.clientX, y: e.clientY }; // a finger tap has no hover, so remember where it landed
     ptrs.set(e.pointerId, e);
     if (ptrs.size === 1) {
       dragging = true;
@@ -188,7 +193,7 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect) {
   };
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
-  canvas.addEventListener('pointerleave', () => { mouse = { x: -1e4, y: -1e4 }; dragging = false; });
+  canvas.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') mouse = { x: -1e4, y: -1e4 }; dragging = false; });
 
   canvas.addEventListener('click', () => {
     if (moved) return;
@@ -331,9 +336,12 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect) {
         ctx.lineWidth = 3;
         ctx.lineJoin = 'round';
         ctx.strokeStyle = `rgba(3,3,5,${0.9 * al})`; // dark halo so text stays readable over the rings
-        ctx.strokeText(label, cx + 8, cy - r - 3);
+        const narrow = w <= 1100, lx = narrow ? cx : cx + 8; // on phones the label is centred so it never runs off the screen
+        ctx.textAlign = narrow ? 'center' : 'left';
+        ctx.strokeText(label, lx, cy - r - 3);
         ctx.fillStyle = on ? `rgba(226,192,125,${vis})` : `rgba(222,219,208,${0.55 * al})`;
-        ctx.fillText(label, cx + 8, cy - r - 3);
+        ctx.fillText(label, lx, cy - r - 3);
+        ctx.textAlign = 'left';
       }
     }
 
