@@ -1,6 +1,6 @@
 /* moon-orbit.js — the Moon's latitude, distance and equatorial position (Meeus, Astronomical Algorithms ch. 47),
    plus Greenwich sidereal time. Longitude lives in lunar-stellar.js; this file adds what the tide maths needs. */
-import { mod } from './geo-location.js';
+import { mod, sunCoords } from './geo-location.js';
 import { moonLongitudeTD, deltaT } from './lunar-stellar.js';
 const RAD = Math.PI / 180, DEG = 180 / Math.PI;
 
@@ -78,3 +78,22 @@ export function moonEquatorial(jd) {
   const { ra, dec } = eclToEq(moonLongitudeTD(jde), moonLatitude(jde), jd);
   return { ra, dec, km: moonDistanceKm(jde) };
 }
+
+
+const AU_KM = 149597870.7;
+const sunAU = (jd) => { const M = (357.52911 + 35999.05029 * (jd - 2451545) / 36525) * RAD; return 1.00014 - 0.01671 * Math.cos(M) - 0.00014 * Math.cos(2 * M); };
+
+/** Moon for a UT Julian day: ecliptic lon/lat, equatorial ra/dec (all degrees) and distance in km. */
+export function moonPosition(jd) {
+  const jde = jd + deltaT(jd) / 86400, lon = moonLongitudeTD(jde), lat = moonLatitude(jde), eq = eclToEq(lon, lat, jd);
+  return { lon, lat, ra: eq.ra, dec: eq.dec, distKm: moonDistanceKm(jde) };
+}
+
+/** Sun for a UT Julian day: ecliptic longitude, equatorial ra/dec (degrees) and distance in km. */
+export function sunPosition(jd) {
+  const sc = sunCoords(jd), eq = eclToEq(sc.lambda, 0, jd);
+  return { lon: sc.lambda, ra: eq.ra, dec: sc.decl, distKm: sunAU(jd) * AU_KM };
+}
+
+/** Hour angle in degrees (-180..180) of a body with right ascension ra, seen from east longitude lon. 0 = on the meridian. */
+export const hourAngle = (jd, lon, ra) => mod(gmstDeg(jd) + lon - ra + 180, 360) - 180;
