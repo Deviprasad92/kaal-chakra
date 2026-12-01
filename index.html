@@ -194,13 +194,43 @@
 </aside>
 
 <div id="tip" class="tip" hidden></div>
-<noscript>
-  <section>
-    <h2>AEONARA — The Cosmic Time Engine</h2>
-    <p>From One Breath to Cosmic Time: an interactive 17-ring orbital astrolabe and real-time Vedic and scientific cosmic clock.</p>
-    <p>Track micro time units (Puraka, Kumbhaka, Rechaka breath phases, Lita, Danda, Muhurta, Prahara), daily Suryodaya and Suryast, live Panchanga (Vaar, Tithi, Karana, Nakshatra, Rashi, Ritu, Ayana, Navagraha), and deep cosmic cycles including Kali Yuga elapsed and remaining time, Manvantaras, Brahma's life, and Maha-Pralaya.</p>
-  </section>
-</noscript>
+
+<!-- ============ ABOUT MODAL (SEO + POPUP) ============ -->
+<div id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle" hidden style="position:fixed;inset:0;z-index:9999;background:rgba(4,5,10,0.88);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:20px;">
+  <div style="max-width:640px;width:100%;max-height:85vh;overflow-y:auto;background:#0b0d17;border:1px solid rgba(226,192,125,0.28);border-radius:16px;padding:28px;color:#e6e8f0;font-family:'Plus Jakarta Sans',sans-serif;line-height:1.65;box-shadow:0 24px 60px rgba(0,0,0,0.75);">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:14px;margin-bottom:18px;">
+      <h2 id="aboutTitle" style="margin:0;font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:#E2C07D;">What is AEONARA?</h2>
+      <button id="aboutClose" class="btn" aria-label="Close">Close ✕</button>
+    </div>
+
+    <p style="margin-top:0;"><strong>AEONARA</strong> is a real-time 17-ring orbital astrolabe and cosmic time engine that unites ancient Indian cosmology with live sidereal astronomy. Rooted in the principle that the human body (<em>Pinda</em>) mirrors the universe (<em>Brahmanda</em>), it measures cosmic time starting from your own breath.</p>
+
+    <h3 style="font-family:'Cormorant Garamond',serif;color:#7C5CFF;font-size:1.25rem;margin:18px 0 8px;">From Yogic Breath to Maha-Pralaya</h3>
+    <p>Every cycle begins with a single conscious Yogic breath—<em>Puraka</em> (inhalation), <em>Kumbhaka</em> (retention), and <em>Rechaka</em> (exhalation)—defined as <strong>1 Lita (24 seconds)</strong>. From 60 Litas forming 1 <em>Danda</em>, the 17 concentric rings expand continuously through <em>Muhurta</em>, <em>Prahara</em>, Day &amp; Night, 7 <em>Vaars</em>, 15 <em>Tithis</em>, 27 <em>Nakshatras</em>, 12 <em>Rashis</em>, 6 <em>Ritus</em>, <em>Ayana</em>, the four <em>Yugas</em> (<em>Satya, Treta, Dwapara, Kali</em>), <em>Manvantaras</em>, Brahma’s lifespan, and <strong>Maha-Pralaya</strong> (the Great Cosmic Dissolution).</p>
+
+    <h3 style="font-family:'Cormorant Garamond',serif;color:#4FD1C5;font-size:1.25rem;margin:18px 0 8px;">Scriptural Origin: Saptakhanda Haribansha</h3>
+    <p>This unified mathematical architecture is derived from the <em>Mahapralaya Varnana</em> in <strong>Saptakhanda Haribansha</strong>, composed by the 16th-century mystic saint-poet <strong>Bhakta Kabi Achyutananda Das</strong>.</p>
+
+    <p style="margin-bottom:0;font-size:0.9rem;color:#a0a6bd;">Explore <strong>Vedic Mode</strong> for traditional Sanskrit timekeeping and live <em>Navagraha</em> positions, or switch to <strong>Science Mode</strong> for pure astronomical telemetry.</p>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const btn = document.getElementById('aboutBtn');
+    const modal = document.getElementById('aboutModal');
+    const closeBtn = document.getElementById('aboutClose');
+    if (!btn || !modal || !closeBtn) return;
+
+    const openAbout = () => { modal.hidden = false; modal.style.display = 'flex'; };
+    const closeAbout = () => { modal.hidden = true; modal.style.display = 'none'; };
+
+    btn.addEventListener('click', openAbout);
+    closeBtn.addEventListener('click', closeAbout);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeAbout(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) closeAbout(); });
+  })();
+</script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
