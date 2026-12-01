@@ -488,3 +488,37 @@ html,body{
     min-height:38px;
   }
 }
+
+
+/* ---------- Mobile v3: wheel first, then the cards (desktop untouched) ---------- */
+@media (max-width:1100px){
+  #astrolabe{touch-action:pan-y}
+  body.hud-collapsed{overflow:hidden}
+  body.hud-collapsed #astrolabe{touch-action:none}
+
+  /* one scrolling row of pills instead of a tall box that covered the wheel */
+  .toolbar{flex-direction:row;align-items:center;gap:4px;overflow-x:auto;overflow-y:hidden;border-radius:999px;padding:4px 30px 4px 6px;
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+  .toolbar .seg{flex:none;flex-wrap:nowrap}
+  .toolbar .seg + .seg{border-top:0;padding-top:0;border-left:1px solid var(--line);margin-left:6px;padding-left:6px}
+  .seg-label{display:none}
+
+  /* the wheel area is transparent and must let taps through to the canvas */
+  main.ui{pointer-events:none;padding-top:var(--stage-bottom,380px);padding-bottom:84px;gap:12px}
+  .panel,.dock{pointer-events:auto;margin:0 12px}
+  .zoomctl{top:var(--zoom-top,260px);right:10px;transform:none}
+
+  /* planets in two columns */
+  .grahas{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+  .grahas li{flex-wrap:wrap;row-gap:0;padding:3px 0;min-width:0}
+  .grahas li b{flex:0 0 100%;margin:0 0 0 15px;text-align:left}
+}
+@media (max-width:560px){
+  .topbar{padding:10px 12px 2px}
+  .ctl{grid-row:2;flex-wrap:nowrap;gap:6px}
+  .ctl .seg.boxed.modeswitch{width:auto;max-width:none;flex:none;flex-wrap:nowrap}
+  .ctl .btn{padding:7px 11px}
+  .badge{grid-row:3;font-size:9.5px;padding:5px 10px;text-align:center}
+  .toolbar{width:calc(100% - 20px);max-width:calc(100% - 20px);margin:6px auto 0}
+  .hudbtn{top:12px;bottom:auto;right:12px;padding:6px 11px}
+}
