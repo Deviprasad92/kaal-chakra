@@ -3,6 +3,7 @@
    so the entire creation sits inside one loop that closes back into a single Lita. Wheel / pinch / buttons zoom; hover or click a ring or node to inspect. */
 import { MANUS } from '../data/cosmic-codex.js';
 import { NAKSHATRAS } from '../time-engines/lunar-stellar.js';
+import { RASHIS } from '../time-engines/solar-divine.js';
 import { BRAHMA_LIFE, BRAHMA_AGE_YEARS, sci, fmtBig } from '../core/cosmic-constants.js';
 import { T } from '../core/terms.js';
 import { isVedic } from '../core/mode.js';
@@ -335,7 +336,7 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect) {
       const isMajor = (i === 0 || i === 4 || i === 11 || i === 16);
       if ((on || (isMajor && step > 10) || step > 22) && r > 14) {
         const { name, span } = ringInfo(i, s);
-        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.font = `${Math.min(15, 10 + Math.max(0, zoom - 1) * 1.1).toFixed(1)}px "JetBrains Mono", monospace`;
         const label = span ? `${name} · ${span}` : name;
         ctx.lineWidth = 3;
         ctx.lineJoin = 'round';
@@ -363,14 +364,28 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect) {
         ctx.lineWidth = 1;
         ctx.stroke();
       }
+      if (zoom > 1.2) { // Rashi names sit just outside the zodiac ring and grow with the zoom
+        const fs = Math.min(16, 8 + zoom * 1.5);
+        ctx.font = `${fs.toFixed(1)}px "JetBrains Mono", monospace`;
+        ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+        for (let i = 0; i < 12; i++) {
+          const a = (i * 30 + 15 - 90) * Math.PI / 180, tx = cx + Math.cos(a) * (zr + 6 + fs), ty = cy + Math.sin(a) * (zr + 6 + fs) + fs * 0.35;
+          ctx.strokeStyle = `rgba(3,3,5,${0.9 * zv})`; ctx.strokeText(T(RASHIS.at(i)), tx, ty);
+          ctx.fillStyle = `rgba(226,192,125,${0.9 * zv})`; ctx.fillText(T(RASHIS.at(i)), tx, ty);
+        }
+        ctx.textAlign = 'left';
+      }
             for (let i = 0; i < 27; i++) {
         const a = (i * (360 / 27) - 90) * Math.PI / 180, cur = s && i === s.nakshatraNo;
         const nx = cx + Math.cos(a) * (zr - 9), ny = cy + Math.sin(a) * (zr - 9);
         dot(nx, ny, cur ? 3.2 : 1.4, cur ? COL.at(0) : '200,200,230', (cur ? 1 : 0.5) * zv);
-        if (zoom > 1.85) {
-          ctx.font = '8px "JetBrains Mono", monospace';
-          ctx.fillStyle = cur ? `rgba(226,192,125,${0.95 * zv})` : `rgba(200,200,230,${0.45 * zv})`;
-          ctx.fillText(T(NAKSHATRAS.at(i)), nx + 5, ny + 3);
+        if (zoom > 1.5) {
+          const fs = Math.min(13, 7 + zoom * 1.1), right = Math.cos(a) > 0, tx = nx + (right ? -6 : 6), ty = ny + fs * 0.35, label = T(NAKSHATRAS.at(i));
+          ctx.font = `${fs.toFixed(1)}px "JetBrains Mono", monospace`;
+          ctx.textAlign = right ? 'right' : 'left'; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+          ctx.strokeStyle = `rgba(3,3,5,${0.9 * zv})`; ctx.strokeText(label, tx, ty);
+          ctx.fillStyle = cur ? `rgba(226,192,125,${zv})` : `rgba(214,220,245,${0.85 * zv})`; ctx.fillText(label, tx, ty);
+          ctx.textAlign = 'left';
         }
         hitNodes.push({
           type: 'nakshatra', index: i, x: nx, y: ny, r: 8,
@@ -385,9 +400,11 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect) {
           type: 'graha', name: p.name, rashi: p.rashi, deg: p.deg, lon: p.lon, x, y, r: 11,
           html: `<b>${T('Navagraha')} · ${T(p.name)}</b><br>Position: <b>${T(p.rashi)} ${p.deg.toFixed(2)}°</b><br>Sidereal Longitude: ${p.lon.toFixed(2)}°`
         });
-        if (active === 11 || zoom > 2.2) {
-          ctx.fillStyle = `rgba(${GRAHA[p.name]},${0.9 * zv})`;
-          ctx.fillText(T(p.name), x + 7, y - 5);
+        if (active === 11 || zoom > 1.5) {
+          const fs = Math.min(17, 9 + zoom * 1.4), label = `${T(p.name)} ${p.deg.toFixed(1)}°`;
+          ctx.font = `${fs.toFixed(1)}px "JetBrains Mono", monospace`;
+          ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeStyle = `rgba(3,3,5,${0.9 * zv})`; ctx.strokeText(label, x + 8, y - 6);
+          ctx.fillStyle = `rgba(${GRAHA[p.name]},${zv})`; ctx.fillText(label, x + 8, y - 6);
         }
       }
     }
@@ -452,4 +469,3 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect) {
     replay() { t0 = performance.now(); },
   };
 }
-
