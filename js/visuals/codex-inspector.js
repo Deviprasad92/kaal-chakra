@@ -10,7 +10,7 @@ export function initCodexInspector() {
 
   let mode = 'single'; // 'single' or 'all'
   let currentData = null;
-  let activeTab = 'kids';
+  let activeTab = 'science';
 
   function render() {
     modal.querySelectorAll('.dtab').forEach((b) => b.classList.toggle('active', b.dataset.tab === activeTab));
