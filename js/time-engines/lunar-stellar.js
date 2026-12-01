@@ -3,10 +3,10 @@
 import { sunCoords, mod } from './geo-location.js';
 const RAD = Math.PI / 180;
 
-export const VAARS = ['Ravivara','Somavara','Mangalavara','Budhavara','Brihaspativara','Shukravara','Shanivara'];
+export const VAARS = ['Ravivara','Somavara','Mangalavara','Budhavara','Brihaspativara','Shukravara','Shanishcharavara'];
 export const TITHIS = ['Pratipada','Dwitiya','Tritiya','Chaturthi','Panchami','Shashthi','Saptami','Ashtami','Navami','Dashami','Ekadashi','Dwadashi','Trayodashi','Chaturdashi'];
 export const KARANAS = ['Bava','Balava','Kaulava','Taitila','Gara','Vanija','Vishti'];
-export const NAKSHATRAS = ['Ashwini','Bharani','Krittika','Rohini','Mrigashira','Ardra','Punarvasu','Pushya','Ashlesha','Magha','Purva Phalguni','Uttara Phalguni','Hasta','Chitra','Swati','Vishakha','Anuradha','Jyeshtha','Mula','Purva Ashadha','Uttara Ashadha','Shravana','Dhanishtha','Shatabhisha','Purva Bhadrapada','Uttara Bhadrapada','Revati'];
+export const NAKSHATRAS = ['Ashwini','Bharani (Dwija)','Krittika','Rohini','Mrigashira','Ardra','Punarvasu','Pushya','Ashlesha','Magha','Purva Phalguni','Uttara Phalguni','Hasta','Chitra','Swati','Vishakha','Anuradha','Jyeshtha','Mula','Purva Ashadha','Uttara Ashadha','Shravana','Dhanishtha','Shatabhisha','Purva Bhadrapada','Uttara Bhadrapada','Revati'];
 
 export const ayanamsa = (jd) => 23.853 + 0.013969 * (jd - 2451545) / 365.25; // Lahiri
 
