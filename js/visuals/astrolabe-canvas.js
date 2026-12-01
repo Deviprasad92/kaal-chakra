@@ -4,6 +4,8 @@
 import { MANUS } from '../data/cosmic-codex.js';
 import { NAKSHATRAS } from '../time-engines/lunar-stellar.js';
 import { BRAHMA_LIFE, BRAHMA_AGE_YEARS, sci, fmtBig } from '../core/cosmic-constants.js';
+import { T } from '../core/terms.js';
+import { isVedic } from '../core/mode.js';
 import { LITA_S, DANDA_S, GHADI_S, PRAHARA_S, DAY_S, LITA_PER_DANDA, LITA_PER_DAY, GHADI_PER_DAY, DANDA_PER_GHADI, DANDA_PER_PRAHARA, LITA_PER_PRAHARA, PRAHARA_PER_DAY, BREATH_PHASE_S, fmtSpan, fmtInt } from '../core/units.js';
 
 const TAU = Math.PI * 2, N = 17;
@@ -30,6 +32,27 @@ const RINGS = [
   { n: 'Manvantara', s: '306,720,000 yrs', g: 2, d: '71 Chatur-Yugas: the reign of one Manu, one Indra and the Saptarishis.' },
   { n: 'Brahma Day (Kalpa)', s: '4.32 billion yrs', g: 2, d: '1,000 Chatur-Yugas, holding the 14 Manus.' },
   { n: 'Brahma’s Life', s: `${sci(BRAHMA_LIFE)} yrs`, g: 2, d: `${fmtBig(BRAHMA_AGE_YEARS)} Brahma years. At its end everything dissolves into Mahajal and Shunya, and a single Lita begins again.` },
+];
+
+// Science-mode wording for the ring descriptions (same numbers, plain English names).
+const RING_SCI = [
+  `One slow breath: inhale, hold, exhale, ${BREATH_PHASE_S} s each. ${fmtInt(LITA_PER_DAY)} breaths make a day.`,
+  `${LITA_PER_DANDA} breaths.`,
+  `${DANDA_PER_GHADI} blocks of 24 min. ${GHADI_PER_DAY} blocks of 48 min make a day.`,
+  `${LITA_PER_PRAHARA} breaths (${DANDA_PER_PRAHARA} blocks of 24 min); ${PRAHARA_PER_DAY} watches make a day-night.`,
+  'Local midnight to next midnight: one day-night.',
+  'The Moon gains 12° on the Sun.',
+  '15 lunar days: waxing or waning.',
+  'One full Moon cycle, 30 lunar days.',
+  'One of the six seasons.',
+  'The Sun’s northward or southward half: Sun in the north or Sun in the south.',
+  '12 zodiac signs, 6 seasons, 2 solstice halves = 1 year.',
+  '12 zodiac signs, 27 lunar mansions and the 9 planets at their live positions.',
+  'The Age now running inside the current age cycle.',
+  'Age I, Age II, Age III and Age IV together.',
+  '71 age cycles make one Cycle: the reign of one Manu, with one Indra and seven sages.',
+  '1,000 age cycles, holding the 14 Cycles.',
+  `${fmtBig(BRAHMA_AGE_YEARS)} Creator years. At its end everything dissolves, and a single breath begins again.`,
 ];
 
 const FOCUS = {
@@ -205,7 +228,8 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect) {
 
   function ringInfo(i, s) {
     const R = RINGS.at(i);
-    const name = i === 12 ? `${s?.yugaName || 'Kali'} Yuga` : R.n;
+    const yn = s?.yugaName || 'Kali';
+    const name = i === 12 ? (isVedic() ? `${yn} Yuga` : T(yn)) : T(R.n);
     const span = i === 12 ? YSPAN[s?.yugaName || 'Kali'] : R.s;
     return { name, span };
   }
@@ -215,10 +239,10 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect) {
     const R = RINGS.at(i);
     const p = s?.f?.at(i);
     let extra = '';
-    if (i === 15 && s?.cos?.loc?.manu) extra = `<br>Now: Manu ${s.cos.loc.index + 1}, ${s.cos.loc.manu.n}`;
-    if (i === 16 && s?.cos) extra = `<br>Now: Brahma year ${s.cos.brahmaYear} of ${fmtBig(BRAHMA_AGE_YEARS)}`;
+    if (i === 15 && s?.cos?.loc?.manu) extra = isVedic() ? `<br>Now: Manu ${s.cos.loc.index + 1}, ${s.cos.loc.manu.n}` : `<br>Now: ${T('Manvantara')} ${s.cos.loc.index + 1} (${s.cos.loc.manu.n})`;
+    if (i === 16 && s?.cos) extra = `<br>Now: ${T('Brahma year')} ${s.cos.brahmaYear} of ${fmtBig(BRAHMA_AGE_YEARS)}`;
     const pct = p == null ? '' : `<br><i>${p * 100 < 0.01 ? (p * 100).toExponential(2) : (p * 100).toFixed(2)} % of this slab elapsed</i>`;
-    return `<b>${name}</b>${span ? ' · ' + span : ''}<br>${R.d}${pct}${extra}`;
+    return `<b>${name}</b>${span ? ' · ' + span : ''}<br>${isVedic() ? R.d : RING_SCI.at(i)}${pct}${extra}`;
   }
 
   function frame(now) {
@@ -334,11 +358,11 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect) {
         if (zoom > 1.85) {
           ctx.font = '8px "JetBrains Mono", monospace';
           ctx.fillStyle = cur ? `rgba(226,192,125,${0.95 * zv})` : `rgba(200,200,230,${0.45 * zv})`;
-          ctx.fillText(NAKSHATRAS.at(i), nx + 5, ny + 3);
+          ctx.fillText(T(NAKSHATRAS.at(i)), nx + 5, ny + 3);
         }
         hitNodes.push({
           type: 'nakshatra', index: i, x: nx, y: ny, r: 8,
-          html: `<b>Nakshatra ${i + 1}/27 · ${NAKSHATRAS.at(i)}</b><br>Lunar Mansion (${(i * 13.333).toFixed(1)}°–${((i + 1) * 13.333).toFixed(1)}°)${cur ? '<br><i>Active right now (Pada ' + s.pada + ')</i>' : ''}`
+          html: `<b>${T('Nakshatra')} ${i + 1}/27${isVedic() ? ' · ' + NAKSHATRAS.at(i) : ''}</b><br>Lunar Mansion (${(i * 13.333).toFixed(1)}°–${((i + 1) * 13.333).toFixed(1)}°)${cur ? '<br><i>Active right now (' + (isVedic() ? 'Pada' : 'quarter') + ' ' + s.pada + ')</i>' : ''}`
         });
       }
       ctx.font = '9px "JetBrains Mono", monospace';
@@ -347,11 +371,11 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect) {
         dot(x, y, p.name === 'Surya' ? 5.5 : 4, GRAHA[p.name], zv);
         hitNodes.push({
           type: 'graha', name: p.name, rashi: p.rashi, deg: p.deg, lon: p.lon, x, y, r: 11,
-          html: `<b>Navagraha · ${p.name}</b><br>Position: <b>${p.rashi} ${p.deg.toFixed(2)}°</b><br>Sidereal Longitude: ${p.lon.toFixed(2)}°`
+          html: `<b>${T('Navagraha')} · ${T(p.name)}</b><br>Position: <b>${T(p.rashi)} ${p.deg.toFixed(2)}°</b><br>Sidereal Longitude: ${p.lon.toFixed(2)}°`
         });
         if (active === 11 || zoom > 2.2) {
           ctx.fillStyle = `rgba(${GRAHA[p.name]},${0.9 * zv})`;
-          ctx.fillText(p.name, x + 7, y - 5);
+          ctx.fillText(T(p.name), x + 7, y - 5);
         }
       }
     }
@@ -365,7 +389,7 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect) {
         dot(mx, my, cur ? 5.5 : 3, cur ? COL.at(1) : COL.at(2), (cur ? 1 : 0.8) * mv);
         hitNodes.push({
           type: 'manu', index: i, x: mx, y: my, r: 11,
-          html: `<b>Manvantara ${i + 1}/14 · ${mInfo.n} Manu</b>${cur ? ' <i>(CURRENT)</i>' : ''}<br>Indra: <b>${mInfo.indra}</b><br>Saptarishis: ${mInfo.rishis.join(', ')}<br><i>Click to lock in bottom drawer</i>`
+          html: `<b>${T('Manvantara')} ${i + 1}/14 · ${mInfo.n} Manu</b>${cur ? ' <i>(CURRENT)</i>' : ''}<br>Indra: <b>${mInfo.indra}</b><br>${T('Saptarishis')}: ${mInfo.rishis.join(', ')}<br><i>Click to lock in bottom drawer</i>`
         });
       }
     }
