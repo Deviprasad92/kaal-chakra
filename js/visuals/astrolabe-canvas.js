@@ -113,12 +113,13 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect) {
       const tb = document.getElementById('modeBar');
       const top = tb ? tb.getBoundingClientRect().bottom : 128;
       const labelRoom = 24;
-      const R = Math.max(108, Math.min(w / 2 - 22, h * 0.46, 300));
+      const maxR = (h * 0.6 - top - 44) / 2; // keep at least ~40% of the screen for the scrolling cards
+      const R = Math.max(70, Math.min(w / 2 - 22, h * (w > 700 ? 0.22 : 0.17), 300, maxR));
       const cyBase = top + 10 + labelRoom + R;
       L = { cx: w / 2 + panX, cy: cyBase + panY, R };
       const rs = document.documentElement.style;
-      rs.setProperty('--stage-bottom', Math.round(2 * R + labelRoom + 34) + 'px');
-      rs.setProperty('--zoom-top', Math.round(cyBase + R * 0.6) + 'px'); // bottom-right corner of the wheel box, where the circle leaves room
+      rs.setProperty('--cards-top', Math.round(cyBase + R + 14) + 'px'); // the cards scroll in the space below the wheel
+      rs.setProperty('--zoom-top', Math.round(cyBase + R * 0.75) + 'px'); // bottom-right corner of the wheel box, where the circle leaves room
     }
   }
 
