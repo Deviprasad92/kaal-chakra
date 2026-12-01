@@ -251,7 +251,10 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect) {
     return `<b>${name}</b>${span ? ' · ' + span : ''}<br>${isVedic() ? R.d : RING_SCI.at(i)}${pct}${extra}`;
   }
 
+  let lastDraw = 0;
   function frame(now) {
+    if (now - lastDraw < 30) { requestAnimationFrame(frame); return; } // draw at most ~30 times a second
+    lastDraw = now;
     const s = getSnap(), time = now / 1000, reveal = Math.min(1, Math.max(0, (now - t0 - 1200) / 9000));
     for (let k = 0; k < 3; k++) mix[k] += (mt.at(k) - mix.at(k)) * 0.06;
     zoom += (zt - zoom) * 0.12;
