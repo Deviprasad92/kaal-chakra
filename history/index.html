@@ -397,7 +397,7 @@ function openCard(nd) {
     h('p', 'c-soon', 'This story card is still being written. It will open here with its full story, science and spiritual sides, in a later step.', body);
   } else {
     const ch = h('div', 'c-sec', null, body);
-    h('h3', '', 'The People Behind It', ch);
+    h('h3', '', nd.character.heading || 'The People Behind It', ch);
     h('p', '', nd.character.name, ch).style.fontWeight = '700';
     h('div', 'role', nd.character.role, ch);
     h('p', '', nd.character.bio, ch);
@@ -406,9 +406,11 @@ function openCard(nd) {
     const sci = h('div', 'lens sci', null, two);
     h('h4', '', 'Science says', sci); h('strong', '', nd.science.title, sci); h('p', '', nd.science.text, sci);
     if (nd.science.evidence && nd.science.evidence.length) { const ul = h('ul', '', null, sci); nd.science.evidence.forEach((t) => h('li', '', t, ul)); }
+    if (nd.spiritual) {
     const spi = h('div', 'lens spi', null, two);
     h('h4', '', 'Tradition says', spi); h('strong', '', nd.spiritual.title, spi); h('p', '', nd.spiritual.text, spi);
     if (nd.spiritual.source) h('div', 'src', `Source: ${nd.spiritual.source}`, spi);
+    } else { two.style.gridTemplateColumns = '1fr'; }
 
     const tt = h('div', 'c-sec', null, body);
     h('h3', '', 'Time taken', tt);
