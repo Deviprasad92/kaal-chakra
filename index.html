@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='17' fill='none' stroke='%237C5CFF' stroke-width='2'/%3E%3Ccircle cx='20' cy='20' r='10' fill='none' stroke='%23E2C07D' stroke-width='2'/%3E%3Ccircle cx='20' cy='20' r='3' fill='%23E2C07D'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="canonical" href="https://aeonara.in/">
 <meta name="robots" content="index, follow">
 <meta property="og:type" content="website">
@@ -36,6 +36,7 @@
 </script>
 <link rel="stylesheet" href="css/void-theme.css">
 <link rel="stylesheet" href="css/animations.css">
+<link rel="stylesheet" href="css/history-view.css">
 </head>
 <body class="opening">
 <canvas id="astrolabe" aria-label="Orbital astrolabe: 17 concentric time rings"></canvas>
@@ -81,7 +82,7 @@
     <button data-open="jyotish" title="Jyotish and Panchanga">Jyotish</button>
     <button id="sakshiBtn" aria-pressed="false" title="Sakshi stillness view">Sakshi</button>
     <button id="codexBtn" title="Cosmic Codex: laws and avatars">Codex</button>
-<button onclick="location.href='history/'" title="History: the human story on a wheel">History</button>
+<button id="historyBtn" aria-pressed="false" title="History: the human story on this wheel">History</button>
   </div>
 </div>
 
@@ -195,6 +196,12 @@
 </aside>
 
 <div id="tip" class="tip" hidden></div>
+
+<!-- ============ HISTORY STORY CARD (opens only in History view) ============ -->
+<aside id="histCard" class="hcard" aria-live="polite" aria-label="History story card">
+  <button class="c-close" id="histCardClose" aria-label="Close story card">Close ✕</button>
+  <div id="histCardBody"></div>
+</aside>
 
 <!-- ============ ABOUT MODAL (SEO + POPUP) ============ -->
 <div id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle" hidden style="position:fixed;inset:0;z-index:9999;background:rgba(4,5,10,0.88);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:20px;">
