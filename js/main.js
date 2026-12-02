@@ -14,6 +14,7 @@ import { initPlace, loadPlace } from './core/place.js';
 import { localMidnight, weekdayIn } from './core/civil-time.js';
 import { initAstrolabe } from './visuals/astrolabe-canvas.js';
 import { initCodexInspector } from './visuals/codex-inspector.js';
+import { initHistoryView } from './visuals/history-view.js';
 import { simulatePralaya } from './visuals/pralaya-fx.js';
 import { ResonanceAudio } from './audio/resonance-audio.js';
 
@@ -36,6 +37,7 @@ initPlace({ getGeo: () => geo, setGeo: (p) => { geo = p; ev = null; } });
 
 // ---------- astrolabe ----------
 const deepInspector = initCodexInspector();
+let historyView = null; // created right after the astrolabe, the wheel calls it when a history node is clicked
 const astro = initAstrolabe(
   $('astrolabe'),
   () => snap && micro ? { ...snap, ...micro } : null,
@@ -49,9 +51,11 @@ const astro = initAstrolabe(
   (target) => {
     const currentSnap = snap && micro ? { ...snap, ...micro } : null;
     if (target.kind === 'ring') deepInspector.inspectRing(target.index, currentSnap);
-    else deepInspector.inspectNode(target.node, currentSnap);
-  }
+    lse deepInspector.inspectNode(target.node, currentSnap);
+  },
+  (node, inHistory) => { if (historyView) historyView.onNode(node, inHistory); }
 );
+historyView = initHistoryView(astro);
 setTimeout(() => document.body.classList.remove('opening'), 2600); // singularity alone first, then the HUD fades in
 
 // ---------- UI wiring ----------
