@@ -37,10 +37,9 @@ export function renderStoryCard(body, nd, onOpen) {
 
     const img = document.createElement('img');
     img.alt = nd.visual.caption || nd.name;
-    img.loading = 'lazy';
-    img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;z-index:1;';
+    img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s ease;z-index:1;';
     img.onload = () => {
-      img.style.display = 'block';
+      img.style.opacity = '1';
       sub.style.display = 'none';
       cap.style.cssText = 'position:relative;z-index:2;background:rgba(12,10,8,0.72);color:#f5ebd6;padding:3px 8px;border-radius:4px;font-size:11px;backdrop-filter:blur(2px);';
     };
