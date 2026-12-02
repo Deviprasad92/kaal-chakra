@@ -72,7 +72,7 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
   let hudManual = null; // null = auto based on zoom, true = force open, false = force hidden
   let mix = new Array(3).fill(1), mt = new Array(3).fill(1);
   const hist = createHistoryLayer(); // History nodes on the wheel's own rings (ghost in clock views)
-  let hv = 0, hvt = new URLSearchParams(location.search).get('view') === 'history' ? 1 : 0; // hv: 0 = clock, 1 = History. TEMP ?view=history test switch, the toolbar replaces it in Step 3
+  let hvt = 0, hp = 0, hv = 0, hLast = performance.now(); // History view: target, linear progress, eased value (0 = clock, 1 = History)
   let hover = -1, pin = -1, hoverObj = null, hitNodes = [], mouse = { x: 0, y: 0 }, t0 = performance.now(), lastTip = '';
   const ptrs = new Map();
   let pinch = 0;
@@ -263,7 +263,9 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
     const s = getSnap(), time = now / 1000, reveal = Math.min(1, Math.max(0, (now - t0 - 1200) / 9000));
     for (let k = 0; k < 3; k++) mix[k] += (mt.at(k) - mix.at(k)) * 0.06;
     zoom += (zt - zoom) * 0.12;
-    hv += (hvt - hv) * 0.04; // slow dissolve between clock and History view
+    const hdt = Math.min(0.1, (now - hLast) / 1000); hLast = now; // seconds since the last frame
+    hp += Math.sign(hvt - hp) * Math.min(Math.abs(hvt - hp), hdt / 2.2); // 2.2 s dissolve, same speed on every screen
+    hv = hp * hp * (3 - 2 * hp); // smoothstep: soft start, soft finish
     panX += (panXt - panX) * 0.18;
     panY += (panYt - panY) * 0.18;
     layout();
