@@ -45,7 +45,7 @@ a{color:inherit}
 .node:focus-visible .core{stroke:#fff;stroke-width:2}
 .node.dim{opacity:.13;pointer-events:none}
 .node .lbl{font:500 11px 'Plus Jakarta Sans',sans-serif;fill:#fff;paint-order:stroke;stroke:#04050a;stroke-width:3px;opacity:0;pointer-events:none;transition:opacity .2s}
-#wheel.zoomed .node .lbl,.node.sel .lbl,.node:hover .lbl{opacity:1}
+#wheel.zoomed .node .lbl,.node.sel .lbl{opacity:1}
 .node .story{animation:spin 18s linear infinite;transform-origin:center;transform-box:fill-box}
 @keyframes spin{to{transform:rotate(360deg)}}
 .ring.hl .glow{stroke-width:30;opacity:.35}
@@ -77,7 +77,7 @@ a{color:inherit}
 .keys i{width:9px;height:9px;border-radius:50%}
 
 /* ---------- zoom + hint ---------- */
-.zoom{position:fixed;left:22px;bottom:112px;z-index:4;display:flex;flex-direction:column;gap:8px}
+.zoom{position:fixed;left:22px;bottom:112px;z-index:4;display:flex;flex-direction:row;gap:8px}
 .zoom button{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(10px);font-size:20px;line-height:1}
 .zoom button:hover{border-color:var(--gold)}
 .hint{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:3;font:400 11px 'JetBrains Mono',monospace;letter-spacing:.1em;color:var(--mute);text-align:center;pointer-events:none;transition:opacity .8s}
@@ -315,7 +315,7 @@ RINGS.forEach((rg) => {
   b.onclick = () => { const g = ringG[rg.r]; g.classList.add('hl'); setTimeout(() => g.classList.remove('hl'), 1700); };
 });
 const keys = h('div', 'keys', null, legend);
-[['evidence', 'Evidence'], ['tradition', 'Tradition'], ['both', 'Both lenses']].forEach(([k, label]) => {
+[['evidence', 'Evidence'], ['tradition', 'Tradition'], ['both', 'Both']].forEach(([k, label]) => {
   const s = h('span', '', null, keys); const i = h('i', '', null, s); i.style.background = `rgb(${TAGC[k]})`; s.append(label);
 });
 
