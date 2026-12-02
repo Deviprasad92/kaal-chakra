@@ -51,7 +51,7 @@ const astro = initAstrolabe(
   (target) => {
     const currentSnap = snap && micro ? { ...snap, ...micro } : null;
     if (target.kind === 'ring') deepInspector.inspectRing(target.index, currentSnap);
-    lse deepInspector.inspectNode(target.node, currentSnap);
+    else deepInspector.inspectNode(target.node, currentSnap);
   },
   (node, inHistory) => { if (historyView) historyView.onNode(node, inHistory); }
 );
