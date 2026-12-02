@@ -45,7 +45,7 @@ export function renderStoryCard(body, nd, onOpen) {
       cap.style.cssText = 'position:relative;z-index:2;background:rgba(12,10,8,0.72);color:#f5ebd6;padding:3px 8px;border-radius:4px;font-size:11px;backdrop-filter:blur(2px);';
     };
     img.onerror = () => { img.remove(); };
-    img.src = new URL(`../../assets/history/${nd.id}.webp.png`, import.meta.url).href;
+    img.src = new URL(`../../assets/history/${nd.id}.png`, import.meta.url).href;
     sc.appendChild(img);
   }
   h('h2', 'c-name', nd.name, body);
