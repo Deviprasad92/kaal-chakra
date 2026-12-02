@@ -30,8 +30,23 @@ export function renderStoryCard(body, nd, onOpen) {
     const [a, b, c] = nd.visual.palette;
     const sc = h('div', 'scene', null, body);
     sc.style.background = `radial-gradient(circle at 50% 80%, ${c}cc 0, ${c}00 48%), linear-gradient(180deg, ${a}, ${b})`;
-    h('b', '', nd.visual.caption, sc);
-    h('small', '', `Illustration placeholder: ${nd.visual.scene}`, sc);
+    sc.style.position = 'relative';
+    sc.style.overflow = 'hidden';
+    const cap = h('b', '', nd.visual.caption, sc);
+    const sub = h('small', '', `Illustration placeholder: ${nd.visual.scene}`, sc);
+
+    const img = document.createElement('img');
+    img.alt = nd.visual.caption || nd.name;
+    img.loading = 'lazy';
+    img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;z-index:1;';
+    img.onload = () => {
+      img.style.display = 'block';
+      sub.style.display = 'none';
+      cap.style.cssText = 'position:relative;z-index:2;background:rgba(12,10,8,0.72);color:#f5ebd6;padding:3px 8px;border-radius:4px;font-size:11px;backdrop-filter:blur(2px);';
+    };
+    img.onerror = () => { img.remove(); };
+    img.src = new URL(`../../assets/history/${nd.id}.webp`, import.meta.url).href;
+    sc.appendChild(img);
   }
   h('h2', 'c-name', nd.name, body);
   if (nd.subtitle) h('div', 'c-sub', nd.subtitle, body);
