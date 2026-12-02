@@ -7,6 +7,7 @@ import { RASHIS } from '../time-engines/solar-divine.js';
 import { BRAHMA_LIFE, BRAHMA_AGE_YEARS, sci, fmtBig } from '../core/cosmic-constants.js';
 import { T } from '../core/terms.js';
 import { isVedic } from '../core/mode.js';
+import { createHistoryLayer } from './history-layer.js';
 import { LITA_S, DANDA_S, GHADI_S, PRAHARA_S, DAY_S, LITA_PER_DANDA, LITA_PER_DAY, GHADI_PER_DAY, DANDA_PER_GHADI, DANDA_PER_PRAHARA, LITA_PER_PRAHARA, PRAHARA_PER_DAY, BREATH_PHASE_S, fmtSpan, fmtInt } from '../core/units.js';
 
 const TAU = Math.PI * 2, N = 17;
@@ -64,12 +65,14 @@ const FOCUS = {
 };
 const fitZoom = (ring) => 1 / (0.07 + 0.93 * ring / (N - 1));
 
-export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect) {
+export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onHistoryNode) {
   const ctx = canvas.getContext('2d');
   let w, h, dpr, stars = [], L = { cx: 0, cy: 0, R: 300 }, zoom = 1, zt = 1;
   let panX = 0, panY = 0, panXt = 0, panYt = 0, dragging = false, moved = false, dragStart = { x: 0, y: 0 };
   let hudManual = null; // null = auto based on zoom, true = force open, false = force hidden
   let mix = new Array(3).fill(1), mt = new Array(3).fill(1);
+  const hist = createHistoryLayer(); // History nodes on the wheel's own rings (ghost in clock views)
+  let hv = 0, hvt = new URLSearchParams(location.search).get('view') === 'history' ? 1 : 0; // hv: 0 = clock, 1 = History. TEMP ?view=history test switch, the toolbar replaces it in Step 3
   let hover = -1, pin = -1, hoverObj = null, hitNodes = [], mouse = { x: 0, y: 0 }, t0 = performance.now(), lastTip = '';
   const ptrs = new Map();
   let pinch = 0;
@@ -199,6 +202,7 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect) {
 
   canvas.addEventListener('click', () => {
     if (moved) return;
+    if (hoverObj && hoverObj.type === 'history') { if (onHistoryNode) onHistoryNode(hoverObj.node, hv > 0.5); return; }
     if (hoverObj) {
       if (hoverObj.type === 'manu' && onSelectManu) onSelectManu(hoverObj.index);
       if (onInspect) onInspect({ kind: 'node', node: hoverObj });
@@ -259,6 +263,7 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect) {
     const s = getSnap(), time = now / 1000, reveal = Math.min(1, Math.max(0, (now - t0 - 1200) / 9000));
     for (let k = 0; k < 3; k++) mix[k] += (mt.at(k) - mix.at(k)) * 0.06;
     zoom += (zt - zoom) * 0.12;
+    hv += (hvt - hv) * 0.04; // slow dissolve between clock and History view
     panX += (panXt - panX) * 0.18;
     panY += (panYt - panY) * 0.18;
     layout();
@@ -271,6 +276,7 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect) {
       dot(x, st.y * h, 0.4 + st.z * 1.1, '230,230,255', (0.35 + 0.35 * Math.sin(time * (0.6 + st.z) + st.p)) * (0.25 + st.z * 0.5));
     }
 
+    ctx.globalAlpha = 1 - 0.88 * hv; // the clock fades to a faint shadow in History view (stars and centre stay)
     const isSakshi = document.body.classList.contains('sakshi-mode');
     if (isSakshi) {
       mix[0] *= 0.85; mix[1] *= 0.85; mix[2] *= 0.85;
@@ -283,6 +289,7 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect) {
       const g = Math.abs(d - rr(i));
       if (g < best) { best = g; hover = i; }
     }
+    if (hv > 0.5) { hover = -1; pin = -1; } // History view: clock rings are not inspectable
     const active = hover >= 0 ? hover : pin;
 
     // soft depth halo behind the whole wheel (nebula violet → void)
@@ -423,6 +430,11 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect) {
       }
     }
 
+    // History layer: ghost nodes in clock views, full nodes in History view
+    ctx.globalAlpha = 1;
+    if (hv > 0.5) hitNodes = []; // clock nodes are not clickable behind the History view
+    hitNodes.push(...hist.draw(ctx, { cx, cy, rr, time, zoom, big, view: hv }));
+
     // Detect hover over specific Planet, Nakshatra, or Manu node first
     hoverObj = null;
     for (const node of hitNodes) {
@@ -466,6 +478,8 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect) {
   return {
     setFocus(f) { mt = FOCUS[f].mix.slice(); zt = fitZoom(FOCUS[f].ring); panXt = 0; panYt = 0; hudManual = true; syncHudVisibility(); }, // toolbar stays visible after a focus click
     zoomBy(k) { zt = clampZ(zt * k); hudManual = null; syncHudVisibility(); },
-    replay() { t0 = performance.now(); },
+        replay() { t0 = performance.now(); },
+    setHistoryView(on) { hvt = on ? 1 : 0; },
+    history: hist, // setLens / setWarp / setSelected for the History UI
   };
 }
