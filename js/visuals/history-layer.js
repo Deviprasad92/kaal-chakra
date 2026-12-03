@@ -38,6 +38,7 @@ export function createHistoryLayer() {
   let warpYa = 0;     // nodes older than this stay lit; 0 = everything lit
   let selected = null;
   let group = 'story'; // story | phil | all
+  let hop = null; // the diya: { from, to, at } while a flame flies between two cards
   let selAt = -1;      // clock time when the open card was selected: starts the Indra's Net threads growing
   // "Evidence" and "Tradition" lenses also keep the "both" nodes; the "Both lenses" lens keeps only those.
   const lensOk = (tag) => lens === 'all' || tag === lens || (tag === 'both' && lens !== 'both');
@@ -138,6 +139,38 @@ export function createHistoryLayer() {
         ctx.restore();
       }
     }
+    // Diya: a small flame flies from the previous card's node to the new one, then rests above it
+    if (view > 0.5) {
+      const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const dest = selNode && pos.get(selNode.id);
+      let fx = null, fy = null;
+      if (dest) { fx = dest.x; fy = dest.y - size * 3.8; }
+      if (hop && !still) {
+        if (hop.at < 0) hop.at = time;
+        const from = pos.get(hop.from), u = Math.min(1, (time - hop.at) / 0.9);
+        if (from && dest && u < 1) {
+          const e = u * u * (3 - 2 * u);
+          const qx = lerp((from.x + dest.x) / 2, cx, 0.3), qy = lerp((from.y + dest.y) / 2, cy, 0.3) - 24 * Math.sin(Math.PI * u);
+          fx = (1 - e) * (1 - e) * from.x + 2 * (1 - e) * e * qx + e * e * dest.x;
+          fy = (1 - e) * (1 - e) * from.y + 2 * (1 - e) * e * qy + e * e * (dest.y - size * 3.8);
+        } else if (u >= 1) hop = null;
+      }
+      if (fx !== null) {
+        const flick = 1 + (still ? 0 : 0.12 * Math.sin(time * 9) + 0.07 * Math.sin(time * 13.7));
+        const fr = size * 1.5 * flick, sway = still ? 0 : Math.sin(time * 7) * fr * 0.18;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const gl = ctx.createRadialGradient(fx, fy, 0, fx, fy, fr * 4);
+        gl.addColorStop(0, `rgba(255,214,140,${0.55 * view})`); gl.addColorStop(1, 'rgba(255,160,60,0)');
+        ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(fx, fy, fr * 4, 0, TAU); ctx.fill();
+        ctx.beginPath(); // teardrop flame
+        ctx.moveTo(fx + sway, fy - fr * 1.9);
+        ctx.bezierCurveTo(fx + fr * 1.1, fy - fr * 0.4, fx + fr * 0.8, fy + fr * 0.9, fx, fy + fr * 0.9);
+        ctx.bezierCurveTo(fx - fr * 0.8, fy + fr * 0.9, fx - fr * 1.1, fy - fr * 0.4, fx + sway, fy - fr * 1.9);
+        ctx.fillStyle = `rgba(255,236,190,${0.95 * view})`; ctx.fill();
+        ctx.restore();
+      }
+    }
     ctx.restore();
     return hits;
   }
@@ -146,7 +179,10 @@ export function createHistoryLayer() {
     draw,
     setLens(v) { lens = v; },
     setWarp(ya) { warpYa = ya; },
-    setSelected(id) { if (id !== selected) selAt = -1; selected = id; },
+    setSelected(id) {
+      if (id !== selected) { selAt = -1; hop = (selected && id) ? { from: selected, to: id, at: -1 } : null; }
+      selected = id;
+    },
     setGroup(v) { group = v; },
     count() { return PLACED.filter((p) => groupOk(p.nd) && isOn(p.nd)).length; },
   };
