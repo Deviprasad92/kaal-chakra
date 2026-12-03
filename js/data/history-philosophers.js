@@ -1144,7 +1144,7 @@ export const PHILOSOPHERS = [
   },
   {
     id: 'CARD-77', ring: 4, key: 'epictetus-marcus-aurelius', status: 'full',
-    name: 'Epictetus aur Marcus Aurelius', subtitle: 'Stoic practice from enslavement to empire',
+    name: 'Epictetus and Marcus Aurelius', subtitle: 'Stoic practice from enslavement to empire',
     kind: 'Philosopher', tag: 'both', confidence: 'estimated',
     when: { label: '50 to 135 CE / 121 to 180 CE', ya: 1900, fromYa: 1976, toYa: 1846 },
     character: {
@@ -2956,7 +2956,7 @@ export const PHILOSOPHERS = [
   },
   {
     id: 'CARD-125', ring: 4, key: 'abhinavagupta', status: 'full',
-    name: 'Abhinavagupta', subtitle: 'Kashmir Shaivism (Trika), Pratabhijna and rasa aesthetics',
+    name: 'Abhinavagupta', subtitle: 'Kashmir Shaivism (Trika), Pratyabhijna and rasa aesthetics',
     kind: 'Philosopher', tag: 'both', confidence: 'estimated',
     when: { label: 'c. 950 to 1020 CE (dates estimated)', ya: 1041, fromYa: 1076, toYa: 1006 },
     character: {
