@@ -61,6 +61,8 @@ body.history-mode .hcard.open{
 .hcard .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .hcard .links button{border:1px solid #9b7a45;background:rgba(255,255,255,.35);border-radius:999px;padding:5px 12px;font:500 11px 'JetBrains Mono',monospace;color:#4a2f12}
 .hcard .links button:hover{background:#b8893a;color:#fff}
+.hcard .c-sec ul{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.55}
+.hcard .c-sec li{margin:3px 0}
 .hcard .c-soon{margin-top:16px;padding:14px;border:1px dashed #9b7a45;border-radius:12px;font-style:italic;line-height:1.55;color:#5a3a12}
 
 /* ---------- Story / Philosophers / All control: shown only inside History view ---------- */
