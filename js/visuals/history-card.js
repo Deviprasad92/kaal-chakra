@@ -65,13 +65,26 @@ export function renderStoryCard(body, nd, onOpen) {
 
   const two = h('div', 'two', null, body);
   const sci = h('div', 'lens sci', null, two);
-  h('h4', '', 'Science says', sci); h('strong', '', nd.science.title, sci); h('p', '', nd.science.text, sci);
+  h('h4', '', nd.kind === 'Philosopher' ? 'History says' : 'Science says', sci); h('strong', '', nd.science.title, sci); h('p', '', nd.science.text, sci);
   if (nd.science.evidence && nd.science.evidence.length) { const ul = h('ul', '', null, sci); nd.science.evidence.forEach((t) => h('li', '', t, ul)); }
   if (nd.spiritual) {
     const spi = h('div', 'lens spi', null, two);
     h('h4', '', 'Tradition says', spi); h('strong', '', nd.spiritual.title, spi); h('p', '', nd.spiritual.text, spi);
     if (nd.spiritual.source) h('div', 'src', `Source: ${nd.spiritual.source}`, spi);
   } else { two.style.gridTemplateColumns = '1fr'; }
+
+  if (nd.teachings && nd.teachings.length) {
+    const te = h('div', 'c-sec', null, body);
+    h('h3', '', 'Teachings', te);
+    const ul = h('ul', '', null, te);
+    nd.teachings.forEach((t) => h('li', '', t, ul));
+  }
+  if (nd.works && nd.works.length) {
+    const wk = h('div', 'c-sec', null, body);
+    h('h3', '', 'Works', wk);
+    const ul = h('ul', '', null, wk);
+    nd.works.forEach((t) => h('li', '', t, ul));
+  }
 
   const tt = h('div', 'c-sec', null, body);
   h('h3', '', 'Time taken', tt);
