@@ -15,6 +15,26 @@ const h = (tag, cls, text, parent) => {
 // Short nodes keep `when` as a string, full cards keep an object with a label.
 export const whenText = (n) => (typeof n.when === 'string' ? n.when : n.when.label);
 
+// Time machine: the "years ago" number runs from the last card opened to this one, then settles on the card's own label.
+let lastYa = 13.8e9;
+const fmtYa = (v) => Math.round(v).toLocaleString('en-US');
+function timeMachine(el, nd) {
+  const to = nd.ya != null ? nd.ya : (nd.when && nd.when.ya);
+  if (!(to > 0)) return;
+  const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const a = Math.log(Math.max(1, lastYa)), b = Math.log(to);
+  lastYa = to;
+  if (calm || Math.abs(a - b) < 0.05) return;
+  const label = whenText(nd), t0 = performance.now(), dur = Math.min(1600, 500 + Math.abs(a - b) * 120);
+  const tick = (now) => {
+    if (!el.isConnected) return;
+    const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    if (p < 1) { el.textContent = `${fmtYa(Math.exp(a + (b - a) * e))} years ago`; requestAnimationFrame(tick); }
+    else el.textContent = label;
+  };
+  requestAnimationFrame(tick);
+}
+
 /* Fill `body` with the story card for node `nd`.
    onOpen(node) is called when a "Connected stories" button is pressed. */
 export function renderStoryCard(body, nd, onOpen) {
@@ -37,9 +57,15 @@ export function renderStoryCard(body, nd, onOpen) {
 
     const img = document.createElement('img');
     img.alt = nd.visual.caption || nd.name;
-    img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s ease;z-index:1;';
+    const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    img.style.cssText = calm
+      ? 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s ease;z-index:1;'
+      : 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;filter:blur(16px) saturate(1.5);transform:scale(1.08);clip-path:circle(0% at 50% 62%);transition:opacity .5s ease,filter 1.1s ease,transform 1.4s cubic-bezier(.2,.7,.2,1),clip-path 1.1s cubic-bezier(.2,.7,.2,1);z-index:1;';
     img.onload = () => {
-      img.style.opacity = '1';
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        img.style.opacity = '1';
+        if (!calm) { img.style.filter = 'none'; img.style.transform = 'scale(1)'; img.style.clipPath = 'circle(90% at 50% 62%)'; }
+      }));
       sub.style.display = 'none';
       cap.style.cssText = 'position:relative;z-index:2;background:rgba(12,10,8,0.72);color:#f5ebd6;padding:3px 8px;border-radius:4px;font-size:11px;backdrop-filter:blur(2px);';
     };
@@ -50,7 +76,8 @@ export function renderStoryCard(body, nd, onOpen) {
   h('h2', 'c-name', nd.name, body);
   if (nd.subtitle) h('div', 'c-sub', nd.subtitle, body);
   if (nd.tagline) h('p', 'c-tag', nd.tagline, body);
-  h('div', 'c-when', whenText(nd), body);
+  const whenEl = h('div', 'c-when', whenText(nd), body);
+  timeMachine(whenEl, nd);
 
   if (nd.status !== 'full') {
     h('p', 'c-soon', 'This story card is still being written. It will open here with its full story, science and spiritual sides, in a later step.', body);
