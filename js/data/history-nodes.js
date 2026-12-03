@@ -575,12 +575,12 @@ export const NODES = [
   {
     id: 'CARD-22', ring: 3, key: 'vedic-oral', status: 'full',
     name: 'Vedic oral tradition', subtitle: 'Knowledge Kept by Voice', kind: 'Tradition',
-    tag: 'tradition', confidence: 'debated',
+    tag: 'both', confidence: 'debated',
     when: { label: 'Scholars: about 1500 BCE. Tradition: far older', ya: 3500, fromYa: 3500, toYa: 3200 },
     character: {
       heading: 'The Keepers',
       name: 'The Rishis and their reciters', role: 'Seers who heard the hymns, and families who kept them',
-      bio: 'In the tradition, seers such as the Angirasas, Vasishtha and Vishvamitra received the hymns, and families memorised and handed them down by voice, from teacher to student, for many generations.',
+      bio: 'In the tradition, seers such as the Angirasas, Vasishtha and Vishvamitra received the hymns, and families memorised and handed them down by voice, from teacher to student, for many generations. Scholars see the same picture from the other side: the Rigveda is a collection of hymns by many priestly families, and its family books are named after them.',
     },
     tagline: 'A library carried in memory, kept word for word.',
     science: {
