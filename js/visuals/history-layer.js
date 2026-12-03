@@ -50,6 +50,8 @@ export function createHistoryLayer() {
     const hits = [];
     const pos = new Map(); // id -> screen position of every lit node drawn this frame (for the Indra's Net threads)
     let selNode = null;
+    const far = new Map(); // same, for nodes of the hidden group (Story or Philosophers): threads still reach them
+    const tags = []; // names of far-end nodes, drawn after the threads
     const size = Math.min(6.5, Math.max(2.8, 3 + zoom * 0.7)); // node core radius in screen px
     ctx.save();
     ctx.lineCap = 'round';
@@ -75,7 +77,14 @@ export function createHistoryLayer() {
     for (const p of PLACED) {
       const nd = p.nd, rg = ERAS[p.era], r = rr(HISTORY_RING_IDX[p.era]);
       if (r > big || r < 8) continue;
-      if (!groupOk(nd)) continue; // hidden group: not drawn, not hit-tested
+      if (!groupOk(nd)) { // hidden group: not drawn, not hit-tested, but its place is remembered so threads can still reach it
+        if (selected && isOn(nd)) {
+          const ha = p.a0 + SPIN[p.era] * time, hx = cx + r * Math.cos(ha), hy = cy + r * Math.sin(ha);
+          far.set(nd.id, { x: hx, y: hy, name: nd.name });
+          if (nd.id === selected) { selNode = nd; pos.set(nd.id, { x: hx, y: hy }); tags.push({ x: hx, y: hy, name: nd.name, sel: true }); }
+        }
+        continue;
+      }
       const a = p.a0 + SPIN[p.era] * time, x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
       const on = isOn(nd), sel = nd.id === selected;
       if (on) pos.set(nd.id, { x, y });
@@ -112,7 +121,7 @@ export function createHistoryLayer() {
         ctx.lineCap = 'round';
         let k = 0;
         for (const cid of selNode.connections) {
-          const to = pos.get(cid);
+          const to = pos.get(cid) || far.get(cid);
           if (!to) continue;
           const grow = calm ? 1 : Math.min(1, Math.max(0, (age - k * 0.14) / 1.1));
           k++;
@@ -134,10 +143,18 @@ export function createHistoryLayer() {
             ctx.beginPath(); ctx.arc(sp.x, sp.y, 2.2, 0, TAU); ctx.fillStyle = `rgba(255,243,214,${0.9 * view})`; ctx.fill();
             ctx.beginPath(); ctx.arc(to.x, to.y, size * (3 + (calm ? 0 : Math.sin(time * 2.4 + k))), 0, TAU);
             ctx.strokeStyle = `rgba(226,192,125,${0.55 * view})`; ctx.lineWidth = 1; ctx.stroke();
+            if (!pos.has(cid)) tags.push({ x: to.x, y: to.y, name: to.name });
           }
         }
         ctx.restore();
       }
+    }
+    for (const tg of tags) { // far-end names and a soft marker for nodes of the hidden group
+      ctx.beginPath(); ctx.arc(tg.x, tg.y, size * (tg.sel ? 1.4 : 1), 0, TAU); ctx.fillStyle = `rgba(226,192,125,${(tg.sel ? 1 : 0.85) * view})`; ctx.fill();
+      ctx.font = '11px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+      ctx.strokeStyle = `rgba(4,5,10,${0.9 * view})`; ctx.strokeText(tg.name, tg.x, tg.y - size * 3.2);
+      ctx.fillStyle = `rgba(255,255,255,${view})`; ctx.fillText(tg.name, tg.x, tg.y - size * 3.2);
+      ctx.textAlign = 'left';
     }
     // Diya: a small flame flies from the previous card's node to the new one, then rests above it
     if (view > 0.5) {
