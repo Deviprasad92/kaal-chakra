@@ -1366,5 +1366,8 @@ export const NODES = [
   },
 ];
 
+import { PHILOSOPHERS } from './history-philosophers.js';
+NODES.push(...PHILOSOPHERS); // philosopher cards (CARD-48 onward) join the same wheel
+
 export const nodesOfRing = (r) => NODES.filter((n) => n.ring === r);
 export const nodeById = (id) => NODES.find((n) => n.id === id);
