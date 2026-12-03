@@ -520,7 +520,9 @@ export const PHILOSOPHERS = [
       'Shunyatasaptati (Seventy Stanzas on Emptiness)',
       'Yuktishashtika (Sixty Stanzas on Reasoning)'
     ],
-    {
+    connections: ['CARD-24', 'CARD-48', 'CARD-53']
+  },
+  {
     id: 'CARD-61', ring: 4, key: 'asanga-vasubandhu', status: 'full',
     name: 'Asanga and Vasubandhu', subtitle: 'Masters of Yogachara and Abhidharma',
     kind: 'Philosopher', tag: 'both', confidence: 'debated',
