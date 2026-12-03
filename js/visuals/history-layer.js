@@ -33,6 +33,27 @@ ERAS.forEach((rg, i) => {
   });
 });
 
+// Places names on the outer side of their node. Important names go first; a name that would overlap
+// an already placed one is skipped (hover or zoom in to see it).
+function drawLabels(ctx, labels, cx, cy, size) {
+  const boxes = [];
+  ctx.save();
+  ctx.font = '11px "Plus Jakarta Sans", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+  for (const l of labels.slice().sort((a, b) => a.rank - b.rank)) {
+    const d = Math.hypot(l.x - cx, l.y - cy) || 1, ux = (l.x - cx) / d, uy = (l.y - cy) / d;
+    const w = ctx.measureText(l.name).width, gap = size * 2.6;
+    const tx = l.x + ux * (gap + w / 2), ty = l.y + uy * (gap + 7);
+    const box = { l: tx - w / 2 - 3, r: tx + w / 2 + 3, t: ty - 8, b: ty + 8 };
+    if (l.rank > 0 && boxes.some((o) => box.l < o.r && box.r > o.l && box.t < o.b && box.b > o.t)) continue;
+    boxes.push(box);
+    ctx.strokeStyle = `rgba(4,5,10,${0.9 * l.alpha})`; ctx.strokeText(l.name, tx, ty);
+    ctx.fillStyle = l.rank === 0 ? `rgba(255,236,190,${l.alpha})` : `rgba(255,255,255,${l.alpha})`;
+    ctx.fillText(l.name, tx, ty);
+  }
+  ctx.restore();
+}
+
 export function createHistoryLayer() {
   let lens = 'all';   // all | evidence | tradition | both
   let warpYa = 0;     // nodes older than this stay lit; 0 = everything lit
@@ -41,6 +62,8 @@ export function createHistoryLayer() {
   let hop = null; // the diya: { from, to, at } while a flame flies between two cards
   let selAt = -1;      // clock time when the open card was selected: starts the Indra's Net threads growing
   // "Evidence" and "Tradition" lenses also keep the "both" nodes; the "Both lenses" lens keeps only those.
+  let dim = 0;       // 0..1: how far the unconnected nodes have faded while a card is open
+  let lastT = null;
   const lensOk = (tag) => lens === 'all' || tag === lens || (tag === 'both' && lens !== 'both');
   const groupOk = (nd) => group === 'all' || (group === 'phil') === isPhil(nd);
   const isOn = (nd) => lensOk(nd.tag) && yaOf(nd) >= warpYa * 0.9999;
@@ -51,7 +74,14 @@ export function createHistoryLayer() {
     const pos = new Map(); // id -> screen position of every lit node drawn this frame (for the Indra's Net threads)
     let selNode = null;
     const far = new Map(); // same, for nodes of the hidden group (Story or Philosophers): threads still reach them
-    const tags = []; // names of far-end nodes, drawn after the threads
+    const labels = []; // node names: collected first, placed after the threads so they never overlap
+    const farTags = []; // far-end nodes of the hidden group
+    const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const open = selected && view > 0.5 ? PLACED.find((p) => p.nd.id === selected) : null;
+    const linked = new Set(open ? [selected, ...(open.nd.connections || [])] : []);
+    const dt = lastT === null ? 0 : Math.min(0.1, Math.max(0, time - lastT));
+    lastT = time;
+    dim = calm ? (open ? 1 : 0) : dim + ((open ? 1 : 0) - dim) * Math.min(1, dt * 5);
     const size = Math.min(6.5, Math.max(2.8, 3 + zoom * 0.7)); // node core radius in screen px
     ctx.save();
     ctx.lineCap = 'round';
@@ -81,7 +111,7 @@ export function createHistoryLayer() {
         if (selected && isOn(nd)) {
           const ha = p.a0 + SPIN[p.era] * time, hx = cx + r * Math.cos(ha), hy = cy + r * Math.sin(ha);
           far.set(nd.id, { x: hx, y: hy, name: nd.name });
-          if (nd.id === selected) { selNode = nd; pos.set(nd.id, { x: hx, y: hy }); tags.push({ x: hx, y: hy, name: nd.name, sel: true }); }
+          if (nd.id === selected) { selNode = nd; pos.set(nd.id, { x: hx, y: hy }); farTags.push({ x: hx, y: hy, name: nd.name, sel: true }); }
         }
         continue;
       }
@@ -89,7 +119,8 @@ export function createHistoryLayer() {
       const on = isOn(nd), sel = nd.id === selected;
       if (on) pos.set(nd.id, { x, y });
       if (sel) selNode = nd;
-      const al = lerp(0.38, 1, view) * (on ? 1 : lerp(1, 0.13, view));
+      const fade = open && !linked.has(nd.id) ? lerp(1, 0.3, dim) : 1;
+      const al = lerp(0.38, 1, view) * (on ? 1 : lerp(1, 0.13, view)) * fade;
       const col = mixRgb(rg.glow, TAGC[nd.tag], view); // ghost: era colour, History view: Evidence / Tradition / Both colour
       ctx.beginPath(); ctx.arc(x, y, size * (sel ? 3.6 : 2.6), 0, TAU); ctx.fillStyle = `rgba(${col},${0.18 * al})`; ctx.fill();
       ctx.beginPath(); ctx.arc(x, y, size, 0, TAU); ctx.fillStyle = `rgba(${col},${al})`; ctx.fill();
@@ -100,10 +131,7 @@ export function createHistoryLayer() {
         ctx.setLineDash([]);
       }
       if (view > 0.5 && on && (sel || zoom > 1.7)) {
-        ctx.font = '11px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.lineJoin = 'round';
-        ctx.strokeStyle = `rgba(4,5,10,${0.9 * view})`; ctx.strokeText(nd.name, x, y - size * 3.2);
-        ctx.fillStyle = `rgba(255,255,255,${view})`; ctx.fillText(nd.name, x, y - size * 3.2);
-        ctx.textAlign = 'left';
+        labels.push({ x, y, name: nd.name, rank: sel ? 0 : linked.has(nd.id) ? 1 : 3, alpha: view * fade });
       }
       if (on || view < 0.5) {
         hits.push({ type: 'history', node: nd, x, y, r: Math.max(12, size * 2.4), html: `<b>${nd.name}</b><br>${whenText(nd)} · ${TAG_LABELS[nd.tag]}` });
@@ -114,7 +142,6 @@ export function createHistoryLayer() {
       if (selAt < 0) selAt = time;
       const me = pos.get(selNode.id);
       if (me) {
-        const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
         const age = time - selAt;
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
@@ -143,38 +170,40 @@ export function createHistoryLayer() {
             ctx.beginPath(); ctx.arc(sp.x, sp.y, 2.2, 0, TAU); ctx.fillStyle = `rgba(255,243,214,${0.9 * view})`; ctx.fill();
             ctx.beginPath(); ctx.arc(to.x, to.y, size * (3 + (calm ? 0 : Math.sin(time * 2.4 + k))), 0, TAU);
             ctx.strokeStyle = `rgba(226,192,125,${0.55 * view})`; ctx.lineWidth = 1; ctx.stroke();
-            if (!pos.has(cid)) tags.push({ x: to.x, y: to.y, name: to.name });
+            if (!pos.has(cid)) farTags.push({ x: to.x, y: to.y, name: to.name });
           }
         }
         ctx.restore();
       }
     }
-    for (const tg of tags) { // far-end names and a soft marker for nodes of the hidden group
+    for (const tg of farTags) { // a soft marker for nodes of the hidden group
       ctx.beginPath(); ctx.arc(tg.x, tg.y, size * (tg.sel ? 1.4 : 1), 0, TAU); ctx.fillStyle = `rgba(226,192,125,${(tg.sel ? 1 : 0.85) * view})`; ctx.fill();
-      ctx.font = '11px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.lineJoin = 'round';
-      ctx.strokeStyle = `rgba(4,5,10,${0.9 * view})`; ctx.strokeText(tg.name, tg.x, tg.y - size * 3.2);
-      ctx.fillStyle = `rgba(255,255,255,${view})`; ctx.fillText(tg.name, tg.x, tg.y - size * 3.2);
-      ctx.textAlign = 'left';
+      labels.push({ x: tg.x, y: tg.y, name: tg.name, rank: tg.sel ? 0 : 2, alpha: view });
     }
-    // Diya: a small flame flies from the previous card's node to the new one, then rests above it
+    drawLabels(ctx, labels, cx, cy, size);
+    // Diya: a small flame flies from the previous card's node to the new one, then rests on the inner side of it
+    // (names sit on the outer side, so the flame never covers them)
     if (view > 0.5) {
-      const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
       const dest = selNode && pos.get(selNode.id);
+      const inner = (p) => {
+        const d = Math.hypot(cx - p.x, cy - p.y) || 1, k = (size * 5) / d;
+        return { x: p.x + (cx - p.x) * k, y: p.y + (cy - p.y) * k };
+      };
       let fx = null, fy = null;
-      if (dest) { fx = dest.x; fy = dest.y - size * 3.8; }
-      if (hop && !still) {
+      if (dest) ({ x: fx, y: fy } = inner(dest));
+      if (hop && !calm) {
         if (hop.at < 0) hop.at = time;
         const from = pos.get(hop.from), u = Math.min(1, (time - hop.at) / 0.9);
         if (from && dest && u < 1) {
-          const e = u * u * (3 - 2 * u);
-          const qx = lerp((from.x + dest.x) / 2, cx, 0.3), qy = lerp((from.y + dest.y) / 2, cy, 0.3) - 24 * Math.sin(Math.PI * u);
-          fx = (1 - e) * (1 - e) * from.x + 2 * (1 - e) * e * qx + e * e * dest.x;
-          fy = (1 - e) * (1 - e) * from.y + 2 * (1 - e) * e * qy + e * e * (dest.y - size * 3.8);
+          const ease = u * u * (3 - 2 * u), s0 = inner(from), s1 = inner(dest);
+          const qx = lerp((s0.x + s1.x) / 2, cx, 0.3), qy = lerp((s0.y + s1.y) / 2, cy, 0.3) - 24 * Math.sin(Math.PI * u);
+          fx = (1 - ease) * (1 - ease) * s0.x + 2 * (1 - ease) * ease * qx + ease * ease * s1.x;
+          fy = (1 - ease) * (1 - ease) * s0.y + 2 * (1 - ease) * ease * qy + ease * ease * s1.y;
         } else if (u >= 1) hop = null;
       }
       if (fx !== null) {
-        const flick = 1 + (still ? 0 : 0.12 * Math.sin(time * 9) + 0.07 * Math.sin(time * 13.7));
-        const fr = size * 1.5 * flick, sway = still ? 0 : Math.sin(time * 7) * fr * 0.18;
+        const flick = 1 + (calm ? 0 : 0.12 * Math.sin(time * 9) + 0.07 * Math.sin(time * 13.7));
+        const fr = size * 1.5 * flick, sway = calm ? 0 : Math.sin(time * 7) * fr * 0.18;
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
         const gl = ctx.createRadialGradient(fx, fy, 0, fx, fy, fr * 4);
