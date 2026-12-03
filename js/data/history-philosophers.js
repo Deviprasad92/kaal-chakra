@@ -520,6 +520,160 @@ export const PHILOSOPHERS = [
       'Shunyatasaptati (Seventy Stanzas on Emptiness)',
       'Yuktishashtika (Sixty Stanzas on Reasoning)'
     ],
-    connections: ['CARD-24', 'CARD-48', 'CARD-53']
+    {
+    id: 'CARD-61', ring: 4, key: 'asanga-vasubandhu', status: 'full',
+    name: 'Asanga and Vasubandhu', subtitle: 'Masters of Yogachara and Abhidharma',
+    kind: 'Philosopher', tag: 'both', confidence: 'debated',
+    when: { label: 'c. 4th to 5th century CE (debated)', ya: 1600, fromYa: 1726, toYa: 1526 },
+    character: {
+      heading: 'The philosopher', name: 'Asanga and Vasubandhu', role: 'Brothers and major Buddhist philosophers of Gandhara',
+      bio: 'Tradition remembers them as brothers from Purushapura (Peshawar). Asanga shaped Yogachara thought, and Vasubandhu authored key Abhidharma and Yogachara treatises.'
+    },
+    tagline: 'Experience is shaped through perception and mind.',
+    science: {
+      title: 'History lens',
+      text: 'Scholars debate whether there was one Vasubandhu or two, and place the brothers roughly in the 4th to 5th century CE. Paramartha\'s 6th-century Chinese biography links them with the Gupta era, while some scholars place them slightly earlier or later depending on text chronology and commentaries.',
+      evidence: [
+        'Chinese biography by Paramartha (6th century CE) and later Sanskrit and Tibetan accounts',
+        'Abhidharmakosha and its auto-commentary (Bhashya), preserved in Sanskrit, Tibetan and Chinese',
+        'Yogacharabhumi and Vimshatika / Trimshika texts central to Yogachara philosophy'
+      ]
+    },
+    spiritual: {
+      title: 'Tradition lens',
+      text: 'Buddhist tradition holds that Asanga received teachings from Maitreya in Tushita heaven and later guided his brother Vasubandhu from Sarvastivada/Vaibhashika scholasticism toward Mahayana Yogachara.',
+      source: 'Paramartha\'s biography; Yogachara and Abhidharma tradition'
+    },
+    timeTaken: { label: 'From Abhidharma analysis to Yogachara', text: 'Built on centuries of Abhidharma classification and Madhyamaka debate, shaping East Asian and Tibetan Buddhist philosophy.' },
+    thoughtShift: { from: 'External objects stand apart as fixed things', to: 'Mental construction and consciousness-only (vijnaptimatra) come to the fore' },
+    visual: { scene: 'Two scholars writing on palm leaves in a courtyard monastery with mountains beyond', palette: ['#c8962e', '#5a7a6a', '#f2e3b9'], caption: 'Masters of Mind and Abhidharma' },
+    teachings: [
+      'Eight consciousnesses (ashtavijnana), including storehouse consciousness (alayavijnana)',
+      'Three natures (trisvabhava): imagined, dependent and perfected',
+      'Detailed analysis of mental factors (caittas) and karmic seeds (bija)',
+      'Path of insight and awakening in the Yogachara tradition'
+    ],
+    works: [
+      'Yogacharabhumi-shastra and Mahayanasamgraha (associated with Asanga)',
+      'Abhidharmakosha and Abhidharmakosha-bhashya (Vasubandhu)',
+      'Vimshatika (Twenty Verses) and Trimshika (Thirty Verses) (Vasubandhu)'
+    ],
+    connections: ['CARD-48', 'CARD-60', 'CARD-63']
+  },
+  {
+    id: 'CARD-62', ring: 4, key: 'bhartrihari', status: 'full',
+    name: 'Bhartrihari', subtitle: 'Philosopher of language and the Vakyapadiya',
+    kind: 'Philosopher', tag: 'both', confidence: 'debated',
+    when: { label: 'c. 5th to 6th century CE (debated)', ya: 1550, fromYa: 1626, toYa: 1476 },
+    character: {
+      heading: 'The philosopher', name: 'Bhartrihari', role: 'Grammarian and darshnik of the word principle',
+      bio: 'A master of Sanskrit grammar and philosophy of language. Historical records distinguish him from later legends that blended him with a king or poet of the same name.'
+    },
+    tagline: 'Meaning lives whole in the sentence and word.',
+    science: {
+      title: 'History lens',
+      text: 'Scholars generally place the author of the Vakyapadiya around the 5th to early 6th century CE, as Buddhist logicians such as Dignaga and Dharmakirti engage with his ideas on language and meaning. Later folklore merged several figures named Bhartrihari into one story.',
+      evidence: [
+        'Vakyapadiya (Trika), divided into Brahma-kanda, Vakya-kanda and Pada-kanda',
+        'Engagement by Buddhist thinkers from the 6th century CE onward',
+        'Commentary traditions including Vritti and Punyaraja\'s gloss'
+      ]
+    },
+    spiritual: {
+      title: 'Tradition lens',
+      text: 'In the Indian grammatical and philosophical tradition, speech is not mere sound; it reflects Shabda-Brahman, the cosmic word-principle through which awareness and world-order take form.',
+      source: 'Vakyapadiya, opening verses on Shabda-Brahman'
+    },
+    timeTaken: { label: 'From technical grammar to philosophy of language', text: 'Grounded in Panini\'s grammar, Bhartrihari turned grammatical analysis into a full metaphysics of speech and cognition.' },
+    thoughtShift: { from: 'Sentences are just strings of separate words', to: 'The sentence and sphota carry unified meaning prior to parts' },
+    visual: { scene: 'A scholar seated under a flowering tree at dusk, a brass lamp and palm-leaf bundle nearby', palette: ['#b8602a', '#6b8f4e', '#f4e4b8'], caption: 'Philosophy of Word and Meaning' },
+    teachings: [
+      'Sphota and vakya: meaning is grasped as a whole flash (pratibha) in the sentence',
+      'Shabda-Brahman: reality and language are deeply linked',
+      'Critique of conventional word-by-word models of meaning',
+      'Role of grammar as a discipline of clarity and discernment'
+    ],
+    works: [
+      'Vakyapadiya (On Words and Sentences)',
+      'Commentary on Patanjali\'s Mahabhashya (fragmentary/associated tradition)'
+    ],
+    connections: ['CARD-54', 'CARD-56', 'CARD-63']
+  },
+  {
+    id: 'CARD-63', ring: 4, key: 'dignaga', status: 'full',
+    name: 'Dignaga', subtitle: 'Architect of Buddhist logic and epistemology',
+    kind: 'Philosopher', tag: 'both', confidence: 'debated',
+    when: { label: 'c. 480 to 540 CE (debated)', ya: 1500, fromYa: 1546, toYa: 1426 },
+    character: {
+      heading: 'The philosopher', name: 'Dignaga', role: 'Founder of the Buddhist pramana (epistemology) tradition',
+      bio: 'Born near Kanchipuram in South India and trained in Buddhist philosophy, he reshaped Indian logic and theory of knowledge through rigorous debate.'
+    },
+    tagline: 'Perception and inference are the two gates of valid knowledge.',
+    science: {
+      title: 'History lens',
+      text: 'Historians generally place Dignaga around the late 5th to mid-6th century CE, after Vasubandhu and before Dharmakirti. Many of his Sanskrit originals survive through Tibetan and Chinese translations and later Sanskrit fragments.',
+      evidence: [
+        'Pramanasamuccaya (Compendium of Valid Cognition) and Nyayapravesha tradition',
+        'Preservation in Tibetan and Chinese translations and cited Sanskrit fragments',
+        'Direct influence on Dharmakirti and later Nyaya-Buddhist debates'
+      ]
+    },
+    spiritual: {
+      title: 'Tradition lens',
+      text: 'Buddhist tradition sees sharp logical inquiry not as dry dispute, but as a way to clear away conceptual error and delusion on the path to awakening.',
+      source: 'Pramanasamuccaya; Tibetan and Chinese Buddhist histories'
+    },
+    timeTaken: { label: 'From earlier debate rules to formal pramana theory', text: 'Dignaga narrowed valid cognition (pramana) to perception and inference, setting the terms for centuries of Indian logic.' },
+    thoughtShift: { from: 'Long lists of valid cognitions and debate tricks', to: 'Two pramanas—direct perception (pratyaksha) and inference (anumana)' },
+    visual: { scene: 'A quiet courtyard in a southern monastery with stone pillars and manuscripts in hand', palette: ['#c8962e', '#4a7a82', '#f3e2b5'], caption: 'Logic and Valid Cognition' },
+    teachings: [
+      'Only two pramanas (means of valid knowledge): perception and inference',
+      'Perception is free from conceptual construction (kalpanapodham)',
+      'Apoha theory: words refer by exclusion of what a thing is not, rather than a positive universal',
+      'Rules of valid inference, sign (hetu) and fallacies'
+    ],
+    works: [
+      'Pramanasamuccaya',
+      'Hetucakradamaru (Wheel of Reasons)',
+      'Alambanapariksha (Examination of the Object of Cognition)'
+    ],
+    connections: ['CARD-53', 'CARD-60', 'CARD-61']
+  },
+  {
+    id: 'CARD-64', ring: 4, key: 'gaudapada', status: 'full',
+    name: 'Gaudapada', subtitle: 'Author of the Mandukya Karika',
+    kind: 'Philosopher', tag: 'both', confidence: 'debated',
+    when: { label: 'c. 6th to 7th century CE (debated)', ya: 1426, fromYa: 1526, toYa: 1326 },
+    character: {
+      heading: 'The philosopher', name: 'Gaudapada', role: 'Early Advaita darshnik and teacher in Govinda\'s lineage',
+      bio: 'Known chiefly through the Mandukya Karika, a foundational text of non-dual Vedanta that bridges Upanishadic states of consciousness and non-origination.'
+    },
+    tagline: 'What is never born does not change or perish.',
+    science: {
+      title: 'History lens',
+      text: 'Scholars place Gaudapada roughly between the 6th and 7th century CE, as his karikas show familiarity with Mahayana Madhyamaka and Yogachara arguments while interpreting the Mandukya Upanishad. Later Advaita tradition names him the teacher of Govinda Bhagavatpada, Adi Shankara\'s guru.',
+      evidence: [
+        'Mandukya Karika (also called Gaudapada Karika), four chapters including Alatasanti',
+        'Philosophical parallels with Madhyamaka and Yogachara terminology and arguments',
+        'Commentary tradition linked with Adi Shankara'
+      ]
+    },
+    spiritual: {
+      title: 'Tradition lens',
+      text: 'Advaita Vedanta honours Gaudapada as an early master of non-duality (advaita) and ajatavada (non-origination), seeing waking, dream and deep sleep as appearances over non-dual awareness (turiya).',
+      source: 'Mandukya Karika; Advaita guru-parampara'
+    },
+    timeTaken: { label: 'From Upanishadic verse to non-dual karikas', text: 'Gaudapada systematized non-dual readings of the Mandukya Upanishad and prepared the ground for classical Advaita Vedanta.' },
+    thoughtShift: { from: 'Explaining how the world came to be created', to: 'Ajatavada: questioning whether origination truly happens at the highest level' },
+    visual: { scene: 'A calm hilltop hermitage at sunrise looking over mist and trees', palette: ['#d9a441', '#5a7a3a', '#f6e6c0'], caption: 'Non-Duality and the Karika' },
+    teachings: [
+      'Analysis of waking (vishva/jagrat), dream (taijasa/svapna), deep sleep (prajna/sushupti) and turiya',
+      'Ajatavada: doctrine of non-origination',
+      'Dream and waking analogies for examining perceived reality',
+      'Asparsha-yoga: non-contact yoga leading to peace'
+    ],
+    works: [
+      'Mandukya Karika (Gaudapada Karika), four prakaranas'
+    ],
+    connections: ['CARD-24', 'CARD-56', 'CARD-60']
   }
-];
