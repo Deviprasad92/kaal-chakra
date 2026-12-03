@@ -38,6 +38,7 @@ export function createHistoryLayer() {
   let warpYa = 0;     // nodes older than this stay lit; 0 = everything lit
   let selected = null;
   let group = 'story'; // story | phil | all
+  let selAt = -1;      // clock time when the open card was selected: starts the Indra's Net threads growing
   // "Evidence" and "Tradition" lenses also keep the "both" nodes; the "Both lenses" lens keeps only those.
   const lensOk = (tag) => lens === 'all' || tag === lens || (tag === 'both' && lens !== 'both');
   const groupOk = (nd) => group === 'all' || (group === 'phil') === isPhil(nd);
@@ -46,6 +47,8 @@ export function createHistoryLayer() {
   function draw(ctx, e) {
     const { cx, cy, rr, time, zoom, big, view } = e;
     const hits = [];
+    const pos = new Map(); // id -> screen position of every lit node drawn this frame (for the Indra's Net threads)
+    let selNode = null;
     const size = Math.min(6.5, Math.max(2.8, 3 + zoom * 0.7)); // node core radius in screen px
     ctx.save();
     ctx.lineCap = 'round';
@@ -74,6 +77,8 @@ export function createHistoryLayer() {
       if (!groupOk(nd)) continue; // hidden group: not drawn, not hit-tested
       const a = p.a0 + SPIN[p.era] * time, x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
       const on = isOn(nd), sel = nd.id === selected;
+      if (on) pos.set(nd.id, { x, y });
+      if (sel) selNode = nd;
       const al = lerp(0.38, 1, view) * (on ? 1 : lerp(1, 0.13, view));
       const col = mixRgb(rg.glow, TAGC[nd.tag], view); // ghost: era colour, History view: Evidence / Tradition / Both colour
       ctx.beginPath(); ctx.arc(x, y, size * (sel ? 3.6 : 2.6), 0, TAU); ctx.fillStyle = `rgba(${col},${0.18 * al})`; ctx.fill();
@@ -94,6 +99,45 @@ export function createHistoryLayer() {
         hits.push({ type: 'history', node: nd, x, y, r: Math.max(12, size * 2.4), html: `<b>${nd.name}</b><br>${whenText(nd)} · ${TAG_LABELS[nd.tag]}` });
       }
     }
+    // Indra's Net: when a card is open, golden threads grow from its node to every connected node
+    if (selected && selNode && view > 0.5 && selNode.connections) {
+      if (selAt < 0) selAt = time;
+      const me = pos.get(selNode.id);
+      if (me) {
+        const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const age = time - selAt;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.lineCap = 'round';
+        let k = 0;
+        for (const cid of selNode.connections) {
+          const to = pos.get(cid);
+          if (!to) continue;
+          const grow = calm ? 1 : Math.min(1, Math.max(0, (age - k * 0.14) / 1.1));
+          k++;
+          if (grow <= 0) continue;
+          const t = grow * grow * (3 - 2 * grow);
+          // the thread bends gently toward the centre (the Bindu)
+          const qx = lerp((me.x + to.x) / 2, cx, 0.3), qy = lerp((me.y + to.y) / 2, cy, 0.3);
+          const at = (u) => ({
+            x: (1 - u) * (1 - u) * me.x + 2 * (1 - u) * u * qx + u * u * to.x,
+            y: (1 - u) * (1 - u) * me.y + 2 * (1 - u) * u * qy + u * u * to.y,
+          });
+          ctx.beginPath();
+          for (let s = 0; s <= 28; s++) { const q = at(t * s / 28); if (s) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y); }
+          ctx.strokeStyle = `rgba(226,192,125,${0.16 * view})`; ctx.lineWidth = 5; ctx.stroke();
+          ctx.strokeStyle = `rgba(255,236,190,${0.7 * view})`; ctx.lineWidth = 1.1; ctx.stroke();
+          if (t >= 1) {
+            // a spark travels along the finished thread, and the far node breathes a soft ring
+            const sp = at(calm ? 0.5 : (age * 0.3 + k * 0.23) % 1);
+            ctx.beginPath(); ctx.arc(sp.x, sp.y, 2.2, 0, TAU); ctx.fillStyle = `rgba(255,243,214,${0.9 * view})`; ctx.fill();
+            ctx.beginPath(); ctx.arc(to.x, to.y, size * (3 + (calm ? 0 : Math.sin(time * 2.4 + k))), 0, TAU);
+            ctx.strokeStyle = `rgba(226,192,125,${0.55 * view})`; ctx.lineWidth = 1; ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+    }
     ctx.restore();
     return hits;
   }
@@ -102,7 +146,7 @@ export function createHistoryLayer() {
     draw,
     setLens(v) { lens = v; },
     setWarp(ya) { warpYa = ya; },
-    setSelected(id) { selected = id; },
+    setSelected(id) { if (id !== selected) selAt = -1; selected = id; },
     setGroup(v) { group = v; },
     count() { return PLACED.filter((p) => groupOk(p.nd) && isOn(p.nd)).length; },
   };
