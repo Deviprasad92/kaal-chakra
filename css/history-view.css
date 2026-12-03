@@ -66,6 +66,10 @@ body.history-mode .hcard.open{
 /* ---------- Story / Philosophers / All control: shown only inside History view ---------- */
 body:not(.history-mode) .hgroup{display:none}
 .hgroup[hidden]{display:none !important}
+@media (min-width:1101px){
+  .toolbar .seg.hgroup{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);margin:0;padding:4px 6px;
+    border:1px solid var(--line);border-radius:999px;background:var(--glass)}
+}
 
 @media (max-width:1100px){ /* phone and tablet: bottom sheet (full mobile pass comes in Step 6) */
   .hcard{left:0;right:0;top:auto;bottom:0;width:auto;max-height:70vh;border-radius:18px 18px 0 0;padding:20px 16px 28px}
