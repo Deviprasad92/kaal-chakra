@@ -53,7 +53,6 @@ export function renderStoryCard(body, nd, onOpen) {
     sc.style.position = 'relative';
     sc.style.overflow = 'hidden';
     const cap = h('b', '', nd.visual.caption, sc);
-    const sub = h('small', '', `Illustration placeholder: ${nd.visual.scene}`, sc);
 
     const img = document.createElement('img');
     img.alt = nd.visual.caption || nd.name;
@@ -66,7 +65,7 @@ export function renderStoryCard(body, nd, onOpen) {
         img.style.opacity = '1';
         if (!calm) { img.style.filter = 'none'; img.style.transform = 'scale(1)'; img.style.clipPath = 'circle(90% at 50% 62%)'; }
       }));
-      sub.style.display = 'none';
+       
       cap.style.cssText = 'position:relative;z-index:2;background:rgba(12,10,8,0.72);color:#f5ebd6;padding:3px 8px;border-radius:4px;font-size:11px;backdrop-filter:blur(2px);';
     };
     img.onerror = () => { img.remove(); };
