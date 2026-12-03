@@ -20,12 +20,16 @@ const mixRgb = (a, b, t) => rgb(a).map((v, i) => Math.round(lerp(v, rgb(b)[i], t
 const SPIN = ERAS.map((_, i) => (i % 2 ? -1 : 1) * TAU / (900 - i * 60));
 
 // every node gets a fixed starting angle: oldest first, clockwise from the top (same as the /history/ page)
+const isPhil = (n) => n.kind === 'Philosopher';
 const PLACED = [];
 ERAS.forEach((rg, i) => {
   const off = (i * 19) % 360;
-  const list = nodesOfRing(rg.r).slice().sort((a, b) => yaOf(b) - yaOf(a));
-  list.forEach((nd, j) => {
-    PLACED.push({ nd, era: i, a0: (-90 + off + 360 * (j + 0.5) / list.length) * Math.PI / 180 });
+  const all = nodesOfRing(rg.r).slice().sort((a, b) => yaOf(b) - yaOf(a));
+  // story cards keep exactly the angles they always had; philosophers are placed on their own, half a step apart
+  [all.filter((n) => !isPhil(n)), all.filter(isPhil)].forEach((list, g) => {
+    list.forEach((nd, j) => {
+      PLACED.push({ nd, era: i, a0: (-90 + off + 360 * (j + 0.5 + g * 0.5) / list.length) * Math.PI / 180 });
+    });
   });
 });
 
@@ -33,8 +37,10 @@ export function createHistoryLayer() {
   let lens = 'all';   // all | evidence | tradition | both
   let warpYa = 0;     // nodes older than this stay lit; 0 = everything lit
   let selected = null;
+  let group = 'story'; // story | phil | all
   // "Evidence" and "Tradition" lenses also keep the "both" nodes; the "Both lenses" lens keeps only those.
   const lensOk = (tag) => lens === 'all' || tag === lens || (tag === 'both' && lens !== 'both');
+  const groupOk = (nd) => group === 'all' || (group === 'phil') === isPhil(nd);
   const isOn = (nd) => lensOk(nd.tag) && yaOf(nd) >= warpYa * 0.9999;
 
   function draw(ctx, e) {
@@ -65,6 +71,7 @@ export function createHistoryLayer() {
     for (const p of PLACED) {
       const nd = p.nd, rg = ERAS[p.era], r = rr(HISTORY_RING_IDX[p.era]);
       if (r > big || r < 8) continue;
+      if (!groupOk(nd)) continue; // hidden group: not drawn, not hit-tested
       const a = p.a0 + SPIN[p.era] * time, x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
       const on = isOn(nd), sel = nd.id === selected;
       const al = lerp(0.38, 1, view) * (on ? 1 : lerp(1, 0.13, view));
@@ -96,6 +103,7 @@ export function createHistoryLayer() {
     setLens(v) { lens = v; },
     setWarp(ya) { warpYa = ya; },
     setSelected(id) { selected = id; },
-    count() { return PLACED.filter((p) => isOn(p.nd)).length; },
+    setGroup(v) { group = v; },
+    count() { return PLACED.filter((p) => groupOk(p.nd) && isOn(p.nd)).length; },
   };
 }
