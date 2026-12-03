@@ -76,6 +76,12 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
   let hover = -1, pin = -1, hoverObj = null, hitNodes = [], mouse = { x: 0, y: 0 }, t0 = performance.now(), lastTip = '';
   const ptrs = new Map();
   let pinch = 0;
+  // Opening journey: the camera starts deep inside the first breath and pulls out to the whole wheel (once per tab, skipped for reduced motion)
+  const calmMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let seen = false;
+  try { seen = sessionStorage.getItem('aeonara-intro') === '1'; sessionStorage.setItem('aeonara-intro', '1'); } catch (e) { seen = false; }
+  let introAt = (calmMotion || seen) ? -1 : performance.now() + 1200;
+  let introStart = introAt - 1200;
   const rr = (i) => L.R * (0.07 + 0.93 * i / (N - 1)) * zoom;
 
   // Floating HUD Menu Button
@@ -151,7 +157,7 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
   }, { passive: false });
 
   canvas.addEventListener('pointerdown', (e) => {
-    mouse = { x: e.clientX, y: e.clientY }; // a finger tap has no hover, so remember where it landed
+    introAt = -1; // a touch or click ends the opening journey     mouse = { x: e.clientX, y: e.clientY }; // a finger tap has no hover, so remember where it landed
     ptrs.set(e.pointerId, e);
     if (ptrs.size === 1) {
       dragging = true;
@@ -263,6 +269,12 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
     const s = getSnap(), time = now / 1000, reveal = Math.min(1, Math.max(0, (now - t0 - 1200) / 9000));
     for (let k = 0; k < 3; k++) mix[k] += (mt.at(k) - mix.at(k)) * 0.06;
     zoom += (zt - zoom) * 0.12;
+    if (introAt >= 0 && (Math.abs(zt - 1) > 0.001 || Math.abs(panXt) + Math.abs(panYt) > 1)) introAt = -1; // any zoom or pan input ends the journey at once
+    if (introAt >= 0) {
+      const ip = Math.min(1, Math.max(0, (now - introAt) / 9000)), ie = 1 - Math.pow(1 - ip, 3);
+      zoom = zt * (1 + 9 * (1 - ie) * (1 - ie));
+      if (ip >= 1) introAt = -1;
+    }
     const hdt = Math.min(0.1, (now - hLast) / 1000); hLast = now; // seconds since the last frame
     hp += Math.sign(hvt - hp) * Math.min(Math.abs(hvt - hp), hdt / 2.2); // 2.2 s dissolve, same speed on every screen
     hv = hp * hp * (3 - 2 * hp); // smoothstep: soft start, soft finish
@@ -291,7 +303,7 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
       const g = Math.abs(d - rr(i));
       if (g < best) { best = g; hover = i; }
     }
-    if (hv > 0.5) { hover = -1; pin = -1; } // History view: clock rings are not inspectable
+    if (hv > 0.5 || introAt >= 0) { hover = -1; pin = -1; } // History view and the opening journey: clock rings are not inspectable
     const active = hover >= 0 ? hover : pin;
 
     // soft depth halo behind the whole wheel (nebula violet → void)
@@ -447,6 +459,18 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
     }
     canvas.style.cursor = (hoverObj || hover >= 0) ? 'pointer' : 'default';
 
+    // opening journey caption
+    if (introAt >= 0) {
+      const age = (now - introStart) / 1000, a = Math.max(0, Math.min(1, age / 1.4, (8.2 - age) / 1.6));
+      if (a > 0) {
+        const msg = 'Every moment you live in has a place on this wheel.', ty = cy + Math.min(w, h) * 0.2;
+        ctx.font = 'italic 22px "Cormorant Garamond", serif';
+        ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.lineJoin = 'round';
+        ctx.strokeStyle = `rgba(3,3,5,${0.85 * a})`; ctx.strokeText(msg, cx, ty);
+        ctx.fillStyle = `rgba(226,192,125,${0.9 * a})`; ctx.fillText(msg, cx, ty);
+        ctx.textAlign = 'left';
+      }
+    }
     // singularity: the breath itself
     const gr = (20 + 26 * lvl) * Math.min(Math.max(zoom, 1), 2.5);
     const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, gr);
@@ -480,7 +504,7 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
   return {
     setFocus(f) { mt = FOCUS[f].mix.slice(); zt = fitZoom(FOCUS[f].ring); panXt = 0; panYt = 0; hudManual = true; syncHudVisibility(); }, // toolbar stays visible after a focus click
     zoomBy(k) { zt = clampZ(zt * k); hudManual = null; syncHudVisibility(); },
-        replay() { t0 = performance.now(); },
+        replay() { t0 = performance.now(); if (!calmMotion) { introAt = performance.now() + 400; introStart = introAt - 400; } },
     setHistoryView(on) { hvt = on ? 1 : 0; },
     history: hist, // setLens / setWarp / setSelected for the History UI
   };
