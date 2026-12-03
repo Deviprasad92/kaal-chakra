@@ -150,7 +150,8 @@ function paintHUD() {
   set('vaar', T(s.vaar)); set('tithi', `${T(s.paksha)} ${T(s.tithi)} (${s.tithiNo})`); set('karana', getMode() === 'science' ? `${s.karanaNo} / 60` : `${s.karana} (${s.karanaNo}/60)`);
   set('nak', `${T(s.nakshatra)} · ${getMode() === 'science' ? 'quarter' : 'pada'} ${s.pada}`); set('rashi', `${T(s.rashi)} ${s.deg.toFixed(1)}°`);
   set('ritu', T(s.ritu)); set('ayana', `${T(s.ayana)} · ${T(s.devaPhase)}`); $('ayanaBar').style.width = (s.ayanaFrac * 100).toFixed(1) + '%';
-  $('grahas').innerHTML = s.grahas.map((g) => `<li style="color:rgb(${GRAHA_RGB[g.name] || '200,200,220'})"><i style="background:currentColor"></i><span style="color:var(--dim)">${T(g.name)}</span><b>${T(g.rashi)} ${g.deg.toFixed(1)}°</b></li>`).join('');
+  onst nextGrahasHtml = s.grahas.map((g) => `<li style="color:rgb(${GRAHA_RGB[g.name] || '200,200,220'})"><i style="background:currentColor"></i><span style="color:var(--dim)">${T(g.name)}</span><b>${T(g.rashi)} ${g.deg.toFixed(1)}°</b></li>`).join('');
+  if ($('grahas') && $('grahas').innerHTML !== nextGrahasHtml) $('grahas').innerHTML = nextGrahasHtml;
   let tideBox = $('tideTelemetry');
   if (!tideBox && $('grahas')?.parentElement) {
     tideBox = document.createElement('div');
@@ -161,11 +162,12 @@ function paintHUD() {
   if (tideBox && s.moonTide) {
     const mt = s.moonTide, tl = s.tideLive;
     const nextStr = tl?.next ? `${tl.next.type === 'high' ? 'High' : 'Low'} @ ${hm(tl.next.ms)}` : 'Syncing...';
-    tideBox.innerHTML = `
+    const nextTideHtml = `
       <div style="display:flex;justify-content:space-between"><span>Moon Dist</span><b style="color:#dedbd0">${Math.round(mt.distKm).toLocaleString('en-US')} km (${mt.pull.toFixed(2)}×)</b></div>
       <div style="display:flex;justify-content:space-between"><span>Tidal Cycle</span><b style="color:#4fd1c5">${mt.swing}</b></div>
       <div style="display:flex;justify-content:space-between"><span>Ocean Tide</span><b style="color:#e2c07d">${tl ? `${tl.state} · ${nextStr}` : 'Estimating...'}</b></div>
     `;
+    if (tideBox.innerHTML !== nextTideHtml) tideBox.innerHTML = nextTideHtml;
   }
   set('kaliEl', `${Math.floor(k.years).toLocaleString('en-US')} yrs`); set('kaliDays', `${Math.floor(k.days).toLocaleString('en-US')} days`);
   set('kaliRem', `${Math.floor(k.remainingYears).toLocaleString('en-US')} yrs`); set('kaliSec', `${Math.floor(k.seconds).toLocaleString('en-US')} s elapsed`);
@@ -188,7 +190,10 @@ function loop(t) {
   document.documentElement.style.setProperty('--breath', micro.breathLevel.toFixed(3));
   if (micro.breath === 'Puraka' && lastBreath !== 'Puraka') audio.chime();
   lastBreath = micro.breath;
-  if (t - hudAt > 120) { hudAt = t; paintHUD(); }
-  requestAnimationFrame(loop);
+  if (t - hudAt > 150) { hudAt = t; paintHUD(); }
+  if (!document.hidden) requestAnimationFrame(loop);
 }
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) { last = performance.now(); requestAnimationFrame(loop); }
+});
 requestAnimationFrame(loop);
