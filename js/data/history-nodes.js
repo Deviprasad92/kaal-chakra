@@ -844,7 +844,7 @@ export const NODES = [
     kind: 'Invention',
     tag: 'both',
     confidence: 'solid',
-    when: { label: 'About 1300 CE', ya: 726, fromYa: 1275, toYa: 1350 },
+    when: { label: 'About 1300 CE', ya: 726, fromYa: 751, toYa: 676 },
     character: {
       name: 'Su Song & European Cathedral Clockmakers',
       role: 'Architects of Equal Hours',
@@ -877,7 +877,7 @@ export const NODES = [
     kind: 'Invention',
     tag: 'evidence',
     confidence: 'solid',
-    when: { label: 'About 1450 CE', ya: 576, fromYa: 1440, toYa: 1455 },
+    when: { label: 'About 1450 CE', ya: 576, fromYa: 586, toYa: 571 },
     character: {
       name: 'Johannes Gutenberg (building on Bi Sheng & Jikji)',
       role: 'Goldsmith of Mainz',
@@ -910,7 +910,7 @@ export const NODES = [
     kind: 'Instrument',
     tag: 'evidence',
     confidence: 'solid',
-    when: { label: '1609 CE', ya: 417, fromYa: 1608, toYa: 1610 },
+    when: { label: '1609 CE', ya: 417, fromYa: 418, toYa: 416 },
     character: {
       name: 'Galileo Galilei & Hans Lippershey',
       role: 'Observers of New Worlds',
@@ -919,7 +919,7 @@ export const NODES = [
     tagline: 'A tube of two glass lenses shattered the ancient ceiling of the cosmos.',
     science: {
       title: 'Refracting light to reveal hidden worlds',
-      text: 'Through his telescope, Galileo saw mountains on the Moon, phases of Venus, and four moons orbiting Jupiter. This proved directly that not everything revolved around Earth, confirming the Sun-centered model proposed by Aryabhata centuries earlier and formulated mathematically by Copernicus.',
+      text: 'Through his telescope, Galileo saw mountains on the Moon, phases of Venus, and four moons orbiting Jupiter. This showed that not everything revolved around Earth, and gave strong support to the Sun-centred model that Copernicus had set out in 1543.',
       evidence: [
         'Galileo’s Sidereus Nuncius (Starry Messenger) with ink drawings of lunar craters and Jupiter’s moons (1610 CE)',
         'Original surviving Galilean telescopes preserved at Museo Galileo, Florence',
@@ -943,7 +943,7 @@ export const NODES = [
     kind: 'Theory',
     tag: 'evidence',
     confidence: 'solid',
-    when: { label: '1687 CE', ya: 339, fromYa: 1665, toYa: 1687 },
+    when: { label: '1687 CE', ya: 339, fromYa: 361, toYa: 339 },
     character: {
       name: 'Isaac Newton',
       role: 'Unifier of Heaven and Earth',
@@ -975,7 +975,7 @@ export const NODES = [
     kind: 'Invention',
     tag: 'evidence',
     confidence: 'solid',
-    when: { label: '1769 CE (Watt)', ya: 257, fromYa: 1712, toYa: 1785 },
+    when: { label: '1769 CE (Watt)', ya: 257, fromYa: 314, toYa: 241 },
     character: {
       name: 'James Watt & Thomas Newcomen',
       role: 'Harnessers of Heat and Pressure',
@@ -1008,7 +1008,7 @@ export const NODES = [
     kind: 'Discovery',
     tag: 'both',
     confidence: 'solid',
-    when: { label: '1796 CE', ya: 230, fromYa: 1721, toYa: 1798 },
+    when: { label: '1796 CE', ya: 230, fromYa: 305, toYa: 228 },
     character: {
       name: 'Edward Jenner (following Asian & Ottoman variolation)',
       role: 'Pioneer of Preventive Immunity',
@@ -1041,7 +1041,7 @@ export const NODES = [
     kind: 'Invention',
     tag: 'evidence',
     confidence: 'solid',
-    when: { label: '1837 CE', ya: 189, fromYa: 1837, toYa: 1866 },
+    when: { label: '1837 CE', ya: 189, fromYa: 189, toYa: 160 },
     character: {
       name: 'Samuel Morse, Alfred Vail & William Cooke',
       role: 'Weavers of the Electric Nerve',
@@ -1074,7 +1074,7 @@ export const NODES = [
     kind: 'Invention',
     tag: 'evidence',
     confidence: 'solid',
-    when: { label: '1879 CE', ya: 147, fromYa: 1879, toYa: 1882 },
+    when: { label: '1879 CE', ya: 147, fromYa: 147, toYa: 144 },
     character: {
       name: 'Thomas Edison, Joseph Swan & Nikola Tesla',
       role: 'Illuminators of the Modern Night',
@@ -1109,7 +1109,7 @@ export const NODES = [
     kind: 'Theory',
     tag: 'both',
     confidence: 'solid',
-    when: { label: '1905 CE', ya: 121, fromYa: 1900, toYa: 1927 },
+    when: { label: '1905 CE', ya: 121, fromYa: 126, toYa: 99 },
     character: {
       name: 'Albert Einstein, Max Planck, Niels Bohr & Satyendra Nath Bose',
       role: 'Explorers of the Deep Fabric',
@@ -1142,7 +1142,7 @@ export const NODES = [
     kind: 'Discovery',
     tag: 'evidence',
     confidence: 'solid',
-    when: { label: '1928 CE', ya: 98, fromYa: 1928, toYa: 1945 },
+    when: { label: '1928 CE', ya: 98, fromYa: 98, toYa: 81 },
     character: {
       name: 'Alexander Fleming, Howard Florey & Ernst Chain',
       role: 'Tamers of Microscopic Warfare',
@@ -1175,7 +1175,7 @@ export const NODES = [
     kind: 'Invention',
     tag: 'evidence',
     confidence: 'solid',
-    when: { label: '1945 CE', ya: 81, fromYa: 1936, toYa: 1946 },
+    when: { label: '1945 CE', ya: 81, fromYa: 90, toYa: 80 },
     character: {
       name: 'Alan Turing, John von Neumann, Grace Hopper & ENIAC Pioneers',
       role: 'Architects of Programmable Logic',
@@ -1208,7 +1208,7 @@ export const NODES = [
     kind: 'Invention',
     tag: 'evidence',
     confidence: 'solid',
-    when: { label: '1947 CE', ya: 79, fromYa: 1947, toYa: 1959 },
+    when: { label: '1947 CE', ya: 79, fromYa: 79, toYa: 67 },
     character: {
       name: 'John Bardeen, Walter Brattain & William Shockley',
       role: 'Sculptors of Silicon',
@@ -1240,7 +1240,7 @@ export const NODES = [
     kind: 'Discovery',
     tag: 'evidence',
     confidence: 'solid',
-    when: { label: '1953 CE', ya: 73, fromYa: 1951, toYa: 2003 },
+    when: { label: '1953 CE', ya: 73, fromYa: 75, toYa: 23 },
     character: {
       name: 'Rosalind Franklin, James Watson, Francis Crick & Maurice Wilkins',
       role: 'Readers of Life’s Code',
@@ -1273,7 +1273,7 @@ export const NODES = [
     kind: 'Milestone',
     tag: 'both',
     confidence: 'solid',
-    when: { label: '1957 to 1961 CE', ya: 67, fromYa: 1957, toYa: 1969 },
+    when: { label: '1957 to 1961 CE', ya: 67, fromYa: 69, toYa: 57 },
     character: {
       name: 'Sergei Korolev, Yuri Gagarin, Katherine Johnson & Apollo Pioneers',
       role: 'Voyagers Beyond the Sky',
@@ -1306,7 +1306,7 @@ export const NODES = [
     kind: 'Invention',
     tag: 'evidence',
     confidence: 'solid',
-    when: { label: '1991 CE', ya: 35, fromYa: 1969, toYa: 1993 },
+    when: { label: '1991 CE', ya: 35, fromYa: 57, toYa: 33 },
     character: {
       name: 'Tim Berners-Lee & Robert Cailliau (building on ARPANET)',
       role: 'Weavers of the Global Hypertext',
@@ -1339,7 +1339,7 @@ export const NODES = [
     kind: 'Milestone',
     tag: 'both',
     confidence: 'solid',
-    when: { label: '2012 CE to today', ya: 14, fromYa: 1956, toYa: 2026 },
+    when: { label: '2012 CE to today', ya: 14, fromYa: 70, toYa: 0 },
     character: {
       name: 'Geoffrey Hinton, Yann LeCun, Yoshua Bengio, Fei-Fei Li & Transformer Pioneers',
       role: 'Builders of Neural Machines',
