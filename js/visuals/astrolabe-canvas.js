@@ -144,8 +144,11 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
     layout();
   }
   addEventListener('resize', resize);
+  const modeBarEl = document.getElementById('modeBar');
+  if (modeBarEl && typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(layout).observe(modeBarEl);
+  }
   resize();
-  setInterval(layout, 400);
 
     // ---- input: map-style pan, wheel zoom, pinch, hover, click ----
   const clampZ = (z) => Math.min(16, Math.max(0.45, z));
@@ -497,8 +500,11 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
       }
     }
 
-    requestAnimationFrame(frame);
+    if (!document.hidden) requestAnimationFrame(frame);
   }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) { lastDraw = 0; hLast = performance.now(); requestAnimationFrame(frame); }
+  });
   requestAnimationFrame(frame);
 
   return {
