@@ -202,6 +202,324 @@ export const PHILOSOPHERS = [
       'Padartha Dharma Sangraha by Prashastapada, the earliest known commentary',
       'Dashapadarthashastra by Candra (648 CE), preserved only in Chinese translation'
     ],
-    connections: ['CARD-24', 'CARD-50']
+        connections: ['CARD-24', 'CARD-50']
+  },
+  {
+    id: 'CARD-53', ring: 4, key: 'gautama-nyaya', status: 'full',
+    name: 'Gautama Akshapada', subtitle: 'Teacher of Nyaya, the science of reasoning',
+    kind: 'Philosopher', tag: 'both', confidence: 'debated',
+    when: { label: 'c. 6th century BCE to 2nd century CE (debated)', ya: 2176, fromYa: 2626, toYa: 1826 },
+    character: {
+      heading: 'The philosopher', name: 'Gautama (Akshapada)', role: 'Traditional author of the Nyaya Sutras',
+      bio: 'Almost nothing is known about his life. The Nyaya Sutras may have been composed by more than one author over a period of time.'
+    },
+    tagline: 'Sound knowledge needs sound reasoning.',
+    science: {
+      title: 'History lens',
+      text: 'The Nyaya Sutras are attributed to Gautama (Akshapada), but the author and the date are unknown. Estimates range from the 6th century BCE to the 2nd century CE; Britannica suggests about the 2nd century BCE, with later sutras added over time. The surviving text was finished before about the 2nd century CE, since Buddhist works of that age refer to it.',
+      evidence: [
+        'Five books with 528 sutras, by the count of Vachaspati Mishra',
+        'Sutra 4.2.25 argues against the Madhyamika school of Buddhism',
+        'Earliest surviving commentary: Vatsyayana, 5th to 6th century CE'
+      ]
+    },
+    spiritual: {
+      title: 'Tradition lens',
+      text: 'Tradition names the sage Gautama, also called Akshapada and Dirghatapas, as the founder of Nyaya. The Sutras hold that liberation, freedom from pain, comes through true knowledge of sixteen categories, the first of which is the means of valid knowledge (pramana).',
+      source: 'Nyaya Sutras, opening aphorism'
+    },
+    timeTaken: { label: 'From sutra to commentary', text: 'The Nyaya Sutras took shape over centuries, with later sutras added. The earliest surviving commentary, by Vatsyayana, comes some centuries after the text was finished.' },
+    thoughtShift: { from: 'Claims rest on authority or intuition alone', to: 'Claims are tested by valid means of knowledge and rules of debate' },
+    visual: { scene: 'Two scholars debating under a banyan tree, one counting points on his fingers while a crowd listens', palette: ['#c8962e', '#5a6e8a', '#f2e3b9'], caption: 'The Science of Reasoning' },
+    teachings: [
+      'Four valid means of knowledge: perception, inference, comparison and testimony',
+      'Sixteen categories (padarthas) for studying knowledge, reality and debate',
+      'A five-step argument: claim, reason, example, application and conclusion',
+      'Liberation comes from true knowledge, which ends pain'
+    ],
+    works: [
+      'Nyaya Sutras, five books',
+      'Nyaya Bhashya by Vatsyayana, the earliest surviving commentary',
+      'Nyayavarttika by Uddyotakara, 6th to 7th century CE'
+    ],
+    connections: ['CARD-24', 'CARD-52']
+  },
+  {
+    id: 'CARD-54', ring: 4, key: 'jaimini', status: 'full',
+    name: 'Jaimini', subtitle: 'Teacher of Purva Mimamsa',
+    kind: 'Philosopher', tag: 'both', confidence: 'debated',
+    when: { label: 'c. 4th to 2nd century BCE (debated)', ya: 2276, fromYa: 2426, toYa: 2126 },
+    character: {
+      heading: 'The philosopher', name: 'Jaimini', role: 'Traditional author of the Mimamsa Sutras',
+      bio: 'Tradition calls him a pupil of Badarayana, and the two quote each other. No reliable biography survives.'
+    },
+    tagline: 'Dharma is what the Vedas direct us to do.',
+    science: {
+      title: 'History lens',
+      text: 'The Mimamsa Sutras attributed to Jaimini contain about 3,000 sutras. Scholars date them from around the 4th century BCE to the 2nd century BCE. One scholarly view holds that they are the earliest of the six darshana texts to survive. The main surviving commentary, by Shabara, comes around the 4th century CE.',
+      evidence: [
+        'Jaimini and Badarayana quote each other in their sutras',
+        'Commentary by Shabara, c. 4th century CE',
+        'Later defenders: Kumarila and Prabhakara, 7th to 8th century CE'
+      ]
+    },
+    spiritual: {
+      title: 'Tradition lens',
+      text: 'Tradition names Jaimini as the author of the Purva Mimamsa Sutras, the inquiry into the ritual part of the Vedas. Its central question is dharma, what ought to be done, which it holds is known through the injunctions of the Vedas.',
+      source: 'Mimamsa Sutras (Purva Mimamsa)'
+    },
+    timeTaken: { label: 'From sutra to commentary', text: 'The sutras date to the last centuries BCE. Shabara wrote the key surviving commentary around the 4th century CE, and Kumarila and Prabhakara carried the school on in the 7th to 8th centuries.' },
+    thoughtShift: { from: 'Vedic texts are read loosely', to: 'Vedic sentences are interpreted by strict rules' },
+    visual: { scene: 'A priest beside a small sacred fire, an open palm-leaf manuscript on his knee', palette: ['#b8602a', '#6b5a3a', '#f3dfae'], caption: 'The Inquiry into Dharma' },
+    teachings: [
+      'Dharma is what the Vedic injunctions direct a person to do',
+      'The focus is the ritual part of the Vedas and the right action it describes',
+      'Rules for interpreting Vedic sentences (hermeneutics)',
+      'Knowledge is taken as valid in itself unless a defect is found (developed by Shabara)'
+    ],
+    works: [
+      'Mimamsa Sutras, about 3,000 sutras',
+      'Commentary by Shabara, c. 4th century CE',
+      'Later works of Kumarila and Prabhakara, 7th to 8th century CE'
+    ],
+    connections: ['CARD-24', 'CARD-56']
+  },
+  {
+    id: 'CARD-55', ring: 4, key: 'patanjali', status: 'full',
+    name: 'Patanjali', subtitle: 'Compiler of the Yoga Sutras',
+    kind: 'Philosopher', tag: 'both', confidence: 'debated',
+    when: { label: 'c. 2nd century BCE to 4th century CE (debated)', ya: 1926, fromYa: 2176, toYa: 1626 },
+    character: {
+      heading: 'The philosopher', name: 'Patanjali', role: 'Traditional compiler of the Yoga Sutras',
+      bio: 'Tradition names Patanjali as the compiler of the Yoga Sutras. Scholars debate whether he is the same person as the grammarian Patanjali, who wrote the Mahabhashya in the 2nd century BCE.'
+    },
+    tagline: 'Yoga is the stilling of the mind.',
+    science: {
+      title: 'History lens',
+      text: 'The Yoga Sutras are dated anywhere from the 2nd century BCE to the 4th or 5th century CE. Many scholars narrow this to the 2nd to 4th century CE, and Maas estimates about 400 CE. The grammarian Patanjali is firmly datable to the 2nd century BCE, but the link to the Yoga author is first made in a 10th-century commentary, and many scholars, including Louis Renou, see two different authors. The text may be a synthesis of Samkhya, Yoga and Buddhist Abhidharma ideas.',
+      evidence: [
+        'Yoga Sutras preserved in more than 120 manuscripts',
+        'The Mahabhashya of the grammarian is firmly dated to the 2nd century BCE',
+        'The same-author claim first appears in Bhojadeva\'s Rajamartanda, 10th century CE'
+      ]
+    },
+    spiritual: {
+      title: 'Tradition lens',
+      text: 'Tradition identifies Patanjali with the grammarian and regards him as an avatar of the serpent Adi Shesha. It credits the sage Vyasa with the Yogabhashya, the commentary. The Yoga Sutras define yoga as the stilling of the fluctuations of the mind, leading to samadhi and to kaivalya, isolation or liberation.',
+      source: 'Yoga Sutras, chapter 1, sutra 2'
+    },
+    timeTaken: { label: 'From scattered practice to a written system', text: 'Yoga ideas appear in older texts such as the epics and Upanishads. The Yoga Sutras gather them into one system in the early centuries CE, and Yoga is named a separate school only toward the end of the first millennium CE.' },
+    thoughtShift: { from: 'The restless mind is simply who we are', to: 'The mind can be stilled, and the seer revealed' },
+    visual: { scene: 'A sage seated in meditation by a still lake at dawn, a coiled serpent resting beside him', palette: ['#7a6ab8', '#4a8a7a', '#f1e2c0'], caption: 'The Stilling of the Mind' },
+    teachings: [
+      'Yoga is the stilling of the fluctuations of the mind (chitta vritti nirodha)',
+      'Eight limbs (ashtanga) of practice, from ethical rules and posture to samadhi',
+      'Kriya yoga: discipline, recitation and devotion',
+      'Four chapters: Samadhi, Sadhana, Vibhuti and Kaivalya'
+    ],
+    works: [
+      'Yoga Sutras, 195 or 196 sutras depending on the tradition, in four chapters',
+      'Yogabhashya, traditionally credited to Vyasa; some scholars date it to the 4th or 5th century CE',
+      'Mahabhashya on Panini\'s grammar, by the grammarian Patanjali, whose link to the same author is debated'
+    ],
+    connections: ['CARD-24', 'CARD-48', 'CARD-50']
+  },
+  {
+    id: 'CARD-56', ring: 4, key: 'badarayana', status: 'full',
+    name: 'Badarayana', subtitle: 'Teacher of Vedanta',
+    kind: 'Philosopher', tag: 'both', confidence: 'debated',
+    when: { label: 'c. 2nd century BCE to 2nd century CE (debated)', ya: 2026, fromYa: 2226, toYa: 1826 },
+    character: {
+      heading: 'The philosopher', name: 'Badarayana', role: 'Traditional author of the Brahma Sutras',
+      bio: 'In some texts he is also called Vyasa, "the one who arranges". Tradition calls him the teacher of Jaimini. Nothing certain is known about his life.'
+    },
+    tagline: 'The inquiry into Brahman begins here.',
+    science: {
+      title: 'History lens',
+      text: 'The Brahma Sutras, attributed to Badarayana, have been dated in several ways. Their oldest layer may lie between 500 and 200 BCE, with 200 BCE the most likely date. Isaeva notes that most scholars favour a date between the 2nd century BCE and the 2nd century CE, and Deussen places them between 200 BCE and 400 CE. One scholar holds that the present text took shape as late as the 5th century CE.',
+      evidence: [
+        'Badarayana and Jaimini name each other in their sutras',
+        'Four books, each of four chapters',
+        'The sutras are very brief, so they are read through later commentaries'
+      ]
+    },
+    spiritual: {
+      title: 'Tradition lens',
+      text: 'Tradition holds that Badarayana, sometimes called Vyasa, set the teaching of the Upanishads into the Brahma Sutras. The first sutra opens the inquiry into Brahman. Later teachers of Vedanta, including Adi Shankara, wrote commentaries on it.',
+      source: 'Brahma Sutras, chapter 1, sutra 1'
+    },
+    timeTaken: { label: 'From sutra to schools', text: 'The sutras reached something like their present form between the 2nd century BCE and a few centuries CE. Vedanta then grew through commentaries by later teachers.' },
+    thoughtShift: { from: 'Ritual action is the heart of the Vedas', to: 'The Upanishads and the inquiry into Brahman are the heart' },
+    visual: { scene: 'A sage at the edge of a forest at sunrise, pointing to the sky as students gather around him', palette: ['#d9a441', '#6a8a9a', '#f6e8c4'], caption: 'The Inquiry into Brahman' },
+    teachings: [
+      'The central theme is Brahman, the Absolute Reality',
+      'The first book reconciles (samanvaya) the statements of the Upanishads',
+      'Stress falls on the Upanishads, the philosophical part of the Vedas',
+      'One scholarly reading holds that liberation comes from knowing that the self is identical with Brahman'
+    ],
+    works: [
+      'Brahma Sutras, also called the Vedanta Sutras or Uttara Mimamsa Sutras',
+      'Brahma Sutra Bhashya by Adi Shankara, a later commentary'
+    ],
+        connections: ['CARD-24', 'CARD-54']
+  },
+  {
+    id: 'CARD-57', ring: 4, key: 'chanakya', status: 'full',
+    name: 'Chanakya', subtitle: 'Kautilya, minister and author of the Arthashastra',
+    kind: 'Philosopher', tag: 'both', confidence: 'debated',
+    when: { label: 'Tradition c. 350 to 275 BCE; text c. 2nd century BCE to 3rd century CE', ya: 2338, fromYa: 2376, toYa: 1726 },
+    character: {
+      heading: 'The philosopher', name: 'Chanakya (Kautilya, Vishnugupta)', role: 'Minister of Chandragupta Maurya in tradition',
+      bio: 'In later legends he is a Brahmin scholar of Taxila who helped Chandragupta Maurya take the throne and then served as his minister. The old sources use the names Chanakya, Kautilya and Vishnugupta, and scholars debate whether they are one person.'
+    },
+    tagline: 'Statecraft written as a manual.',
+    science: {
+      title: 'History lens',
+      text: 'The author and date of the Arthashastra are unknown. The surviving text was composed, expanded and revised between about the 2nd century BCE and the 3rd century CE, probably by several hands; Olivelle and McClish suggest a compilation in the 1st century CE and a major expansion in the 2nd or 3rd. Whether the minister Chanakya wrote it is debated: Kangle accepted it, while Olivelle and Trautmann see the identification as a later addition. The stories about the minister come from later legends.',
+      evidence: [
+        'A manuscript was found in 1905 by R. Shamasastry; he published it in 1909 and translated it in 1915',
+        'The closing verse credits the person who rescued the land from the Nandas without naming him',
+        'Fragments of a north Indian version were found in Patan, Gujarat, in the 1950s'
+      ]
+    },
+    spiritual: {
+      title: 'Tradition lens',
+      text: 'Tradition remembers Chanakya as the Brahmin of Taxila who helped Chandragupta overthrow the last Nanda king, around 321 BCE, and then served as his prime minister. The Arthashastra is called the manual with which he trained the new king.',
+      source: 'Buddhist (Mahavamsa), Jain (Parishishtaparvan) and Kashmiri (Kathasaritsagara) accounts, and the play Mudrarakshasa'
+    },
+    timeTaken: { label: 'From the minister to the text', text: 'The minister is placed in the late 4th century BCE, but the surviving text took shape over several centuries. It faded from use by the 12th century and was found again in 1905.' },
+    thoughtShift: { from: 'Rule depends on birth and good fortune', to: 'Rule is a craft that can be taught' },
+    visual: { scene: 'An old scholar with a palm-leaf scroll beside a young king in a stone palace courtyard', palette: ['#b8602a', '#5a6a7a', '#f1dfae'], caption: 'The Manual of Statecraft' },
+    teachings: [
+      'Politics, economics, military strategy and the work of the state in one treatise',
+      'The state as a whole body served best by a strong ruler',
+      'Fifteen books covering the ruler, officials, law, the treasury and war',
+      'Names Samkhya, Yoga and Lokayata as the three systems of reasoned inquiry'
+    ],
+    works: [
+      'Arthashastra, composed over several centuries',
+      'English translation by R. Shamasastry, 1915'
+    ],
+    connections: ['CARD-24', 'CARD-51', 'CARD-58']
+  },
+  {
+    id: 'CARD-58', ring: 4, key: 'ashoka', status: 'full',
+    name: 'Ashoka', subtitle: 'Emperor of the Mauryas, voice of Dhamma',
+    kind: 'Philosopher', tag: 'both', confidence: 'estimated',
+    when: { label: 'c. 268 to 232 BCE (reign)', ya: 2276, fromYa: 2294, toYa: 2258 },
+    character: {
+      heading: 'The philosopher', name: 'Ashoka', role: 'Third king of the Mauryan Empire',
+      bio: 'Grandson of Chandragupta Maurya. His own inscriptions on rocks and pillars record his remorse over the Kalinga war and his idea of dhamma.'
+    },
+    tagline: 'Conquest by dhamma, not by the sword.',
+    science: {
+      title: 'History lens',
+      text: 'In Rock Edict 13 Ashoka himself says he conquered Kalinga, ancient Odisha, in the eighth year after his anointing, about 261 BCE. He records 150,000 deported, 100,000 killed and many more dead from other causes. Odia legends hold that these figures were greatly exaggerated. At Dhauli and Jaugada, the two edict sites inside Kalinga, Edicts 11 to 13 are left out and two Separate Kalinga Edicts stand in their place. That he turned to Buddhism after the war is an interpretation of the edicts and of Buddhist tradition.',
+      evidence: [
+        'Major Rock Edict 13: his own account of the Kalinga war and his remorse',
+        'Separate Kalinga Edicts at Dhauli and Jaugada, Odisha',
+        'Lumbini pillar inscription, set up in his 20th year, c. 249 BCE'
+      ]
+    },
+    spiritual: {
+      title: 'Tradition lens',
+      text: 'Buddhist tradition remembers Ashoka as the king who gave up war after Kalinga and became a patron of Buddhism, encouraging its spread. His edicts speak of dhamma as pious social conduct and ask for tolerance among the different sects.',
+      source: 'Buddhist tradition; Rock Edict 12; Lumbini pillar inscription'
+    },
+    timeTaken: { label: 'From war to edicts', text: 'The Kalinga war ended about 261 BCE. The Major Rock Edicts that speak of it were carved a few years later, about 256 to 255 BCE.' },
+    thoughtShift: { from: 'Greatness means conquest by force', to: 'Greatness means conquest by dhamma' },
+    visual: { scene: 'A king in simple robes standing before a tall stone pillar covered with writing, a quiet river valley behind him', palette: ['#c8962e', '#5a7a6a', '#f4e4b8'], caption: 'The Emperor of Dhamma' },
+    teachings: [
+      'Dhamma: pious social conduct',
+      'Dhamma-vijaya: victory by dhamma rather than by war',
+      'Respect and tolerance among all sects (Rock Edict 12)',
+      'Remorse over the dead of the Kalinga war (Rock Edict 13)'
+    ],
+    works: [
+      'Edicts of Ashoka: 33 inscriptions on rocks, pillars and cave walls',
+      'Fourteen Major Rock Edicts',
+      'Separate Kalinga Edicts at Dhauli and Jaugada'
+    ],
+    connections: ['CARD-24', 'CARD-48', 'CARD-57']
+  },
+  {
+    id: 'CARD-59', ring: 4, key: 'thiruvalluvar', status: 'full',
+    name: 'Thiruvalluvar', subtitle: 'Valluvar, author of the Tirukkural',
+    kind: 'Philosopher', tag: 'both', confidence: 'debated',
+    when: { label: 'c. 1st century BCE to 6th century CE (debated)', ya: 1526, fromYa: 2057, toYa: 1426 },
+    character: {
+      heading: 'The philosopher', name: 'Thiruvalluvar', role: 'Traditional author of the Tirukkural',
+      bio: 'Very little is known about him. Later accounts place him in Mylapore, now part of Chennai.'
+    },
+    tagline: 'Virtue, wealth and love in 1,330 couplets.',
+    science: {
+      title: 'History lens',
+      text: 'The Tirukkural has been dated anywhere from 300 BCE to the 7th century CE. Stuart Blackburn calls about 500 CE the current scholarly consensus, and Kamil Zvelebil places it between 450 and 600 CE. Other scholars favour the 1st century BCE or the early 1st century CE. Zvelebil finds the early dates unsupported by the text itself.',
+      evidence: [
+        '1,330 couplets in 133 chapters of 10 couplets each, in the kural venba metre',
+        'The books on aram and porul resemble Sanskrit works on dharma and artha',
+        'Language studies point to a date after the Sangam period'
+      ]
+    },
+    spiritual: {
+      title: 'Tradition lens',
+      text: 'Traditional accounts call the Tirukkural the last work of the third Sangam. In 1921 the Tamil Nadu government declared 31 BCE the year of Valluvar, and from 1935 the Valluvar Year was added to the calendar.',
+      source: 'Traditional Sangam accounts; Tamil Nadu government declaration, 1921'
+    },
+    timeTaken: { label: 'From couplets to the calendar', text: 'The date is still argued. A government declaration in 1921 fixed 31 BCE as the Valluvar year, and the Valluvar Year entered the calendar in 1935.' },
+    thoughtShift: { from: 'Moral teaching is for monks and sages', to: 'Moral teaching covers rulers, households and lovers' },
+    visual: { scene: 'A poet at a palm-leaf desk by the sea, a lamp beside him and the sails of boats beyond', palette: ['#d9a441', '#4a7a8a', '#f5e6bd'], caption: 'The Couplets of Thiruvalluvar' },
+    teachings: [
+      'Aram (virtue): 38 chapters on moral and cosmic order',
+      'Porul (wealth): 70 chapters on politics, economy and public life',
+      'Inbam (love): 25 chapters on love between man and woman',
+      'The opening chapters praise God, rain, renunciation and a life of virtue'
+    ],
+    works: [
+      'Tirukkural (Kural), 1,330 couplets in 133 chapters',
+      'Traditionally grouped with the Eighteen Lesser Texts of the late Sangam works'
+    ],
+    connections: ['CARD-24', 'CARD-57']
+  },
+  {
+    id: 'CARD-60', ring: 4, key: 'nagarjuna', status: 'full',
+    name: 'Nagarjuna', subtitle: 'Teacher of the Middle Way',
+    kind: 'Philosopher', tag: 'both', confidence: 'debated',
+    when: { label: 'c. 150 to 250 CE (dates disputed)', ya: 1826, fromYa: 1876, toYa: 1776 },
+    character: {
+      heading: 'The philosopher', name: 'Nagarjuna', role: 'Founder of the Madhyamaka school',
+      bio: 'A Mahayana Buddhist monk who probably lived mainly in southern India. Very little is reliably known about his life. The two long biographies, in Chinese and Tibetan, were written many centuries later.'
+    },
+    tagline: 'Nothing exists on its own.',
+    science: {
+      title: 'History lens',
+      text: 'Modern historians do not agree on a specific date, between the 1st and 3rd century CE, or on a place. He is placed around 150 to 250 CE mainly because of letters addressed to a Satavahana king. Many later texts carry his name, and scholars are divided on how many writers called Nagarjuna there were.',
+      evidence: [
+        'Letters to a Satavahana king give the main clue to his date',
+        'Earliest surviving life accounts are in Chinese, written long after him',
+        'Many later works are attributed to Nagarjuna'
+      ]
+    },
+    spiritual: {
+      title: 'Tradition lens',
+      text: 'Tradition says he found the Prajnaparamita sutras, the perfection of wisdom, and brought them back to the world, and was called Nagarjuna after this. Tibetan accounts say he travelled from Andhra to study at Nalanda.',
+      source: 'Chinese and Tibetan biographies of Nagarjuna'
+    },
+    timeTaken: { label: 'From the Buddha to the Middle Way school', text: 'Several centuries after the Buddha, Nagarjuna built a school on the idea of emptiness. It shaped Indian philosophical debate for about a thousand years.' },
+    thoughtShift: { from: 'Things have a fixed inherent essence', to: 'Things exist only in dependence; they are empty of inherent essence' },
+    visual: { scene: 'A monk reading by lamplight in a hill monastery, mist in the valley below', palette: ['#8a6a3a', '#5a7a8a', '#efe0b6'], caption: 'The Middle Way' },
+    teachings: [
+      'Emptiness (shunyata): things lack inherent essence (svabhava), which is not the same as non-existence',
+      'Dependent origination is identified with emptiness',
+      'Two levels of truth: conventional and ultimate',
+      'Emptiness is itself empty'
+    ],
+    works: [
+      'Mulamadhyamakakarika (Root Verses on the Middle Way)',
+      'Vigrahavyavartani (Dispeller of Disputes)',
+      'Shunyatasaptati (Seventy Stanzas on Emptiness)',
+      'Yuktishashtika (Sixty Stanzas on Reasoning)'
+    ],
+    connections: ['CARD-24', 'CARD-48', 'CARD-53']
   }
 ];
