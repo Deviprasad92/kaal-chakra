@@ -150,8 +150,13 @@ function paintHUD() {
   set('vaar', T(s.vaar)); set('tithi', `${T(s.paksha)} ${T(s.tithi)} (${s.tithiNo})`); set('karana', getMode() === 'science' ? `${s.karanaNo} / 60` : `${s.karana} (${s.karanaNo}/60)`);
   set('nak', `${T(s.nakshatra)} · ${getMode() === 'science' ? 'quarter' : 'pada'} ${s.pada}`); set('rashi', `${T(s.rashi)} ${s.deg.toFixed(1)}°`);
   set('ritu', T(s.ritu)); set('ayana', `${T(s.ayana)} · ${T(s.devaPhase)}`); $('ayanaBar').style.width = (s.ayanaFrac * 100).toFixed(1) + '%';
-  onst nextGrahasHtml = s.grahas.map((g) => `<li style="color:rgb(${GRAHA_RGB[g.name] || '200,200,220'})"><i style="background:currentColor"></i><span style="color:var(--dim)">${T(g.name)}</span><b>${T(g.rashi)} ${g.deg.toFixed(1)}°</b></li>`).join('');
-  if ($('grahas') && $('grahas').innerHTML !== nextGrahasHtml) $('grahas').innerHTML = nextGrahasHtml;
+  const grahasEl = $('grahas');
+  if (grahasEl) {
+    const nextGrahasHtml = s.grahas
+      .map((g) => `<li style="color:rgb(${GRAHA_RGB[g.name] || '200,200,220'})"><i style="background:currentColor"></i><span style="color:var(--dim)">${T(g.name)}</span><b>${T(g.rashi)} ${g.deg.toFixed(1)}°</b></li>`)
+      .join('');
+    if (grahasEl.innerHTML !== nextGrahasHtml) grahasEl.innerHTML = nextGrahasHtml;
+  }
   let tideBox = $('tideTelemetry');
   if (!tideBox && $('grahas')?.parentElement) {
     tideBox = document.createElement('div');
@@ -160,13 +165,10 @@ function paintHUD() {
     $('grahas').parentElement.appendChild(tideBox);
   }
   if (tideBox && s.moonTide) {
-    const mt = s.moonTide, tl = s.tideLive;
+    const mt = s.moonTide;
+    const tl = s.tideLive;
     const nextStr = tl?.next ? `${tl.next.type === 'high' ? 'High' : 'Low'} @ ${hm(tl.next.ms)}` : 'Syncing...';
-    const nextTideHtml = `
-      <div style="display:flex;justify-content:space-between"><span>Moon Dist</span><b style="color:#dedbd0">${Math.round(mt.distKm).toLocaleString('en-US')} km (${mt.pull.toFixed(2)}×)</b></div>
-      <div style="display:flex;justify-content:space-between"><span>Tidal Cycle</span><b style="color:#4fd1c5">${mt.swing}</b></div>
-      <div style="display:flex;justify-content:space-between"><span>Ocean Tide</span><b style="color:#e2c07d">${tl ? `${tl.state} · ${nextStr}` : 'Estimating...'}</b></div>
-    `;
+    const nextTideHtml = `<div style="display:flex;justify-content:space-between"><span>Moon Dist</span><b style="color:#dedbd0">${Math.round(mt.distKm).toLocaleString('en-US')} km (${mt.pull.toFixed(2)}×)</b></div><div style="display:flex;justify-content:space-between"><span>Tidal Cycle</span><b style="color:#4fd1c5">${mt.swing}</b></div><div style="display:flex;justify-content:space-between"><span>Ocean Tide</span><b style="color:#e2c07d">${tl ? `${tl.state} · ${nextStr}` : 'Estimating...'}</b></div>`;
     if (tideBox.innerHTML !== nextTideHtml) tideBox.innerHTML = nextTideHtml;
   }
   set('kaliEl', `${Math.floor(k.years).toLocaleString('en-US')} yrs`); set('kaliDays', `${Math.floor(k.days).toLocaleString('en-US')} days`);
