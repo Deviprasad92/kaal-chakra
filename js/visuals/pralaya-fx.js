@@ -88,7 +88,7 @@ export async function simulatePralaya({ onShunya, onRebirth } = {}) {
       ctx.fillStyle = `rgba(226, 192, 125, ${Math.sin(rp * Math.PI) * 0.9})`;
       ctx.fillText('PURAKA · THE FIRST BREATH (LITA) BEGINS AGAIN', w / 2, h / 2 + 54);
     }
-    requestAnimationFrame(render);
+    if (phase !== 'done') requestAnimationFrame(render);
   }
   requestAnimationFrame(render);
 
