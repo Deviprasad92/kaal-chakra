@@ -24,6 +24,10 @@ export class ResonanceAudio {
     if (a && !a.error) { a.volume = 0.85; a.play().catch(() => {}); return isFinite(a.duration) && a.duration > 3 ? a.duration : 27.3; }
     this.welcome(); return 0;
   }
+  stopIntro() { // quick fade-out so a skip never cuts the voice with a click
+    const a = this.introEl; if (!a || a.paused) return;
+    const t = setInterval(() => { a.volume = Math.max(0, a.volume - 0.1); if (a.volume <= 0.01) { clearInterval(t); a.pause(); } }, 40);
+  }
   chime(freq = 864) { // soft harmonic bell, called at the start of each inhale
     if (!this.on) return; const c = this.ctx, t = c.currentTime;
     for (const [m, a] of [[1, .5], [1.5, .2], [2, .12]]) {
