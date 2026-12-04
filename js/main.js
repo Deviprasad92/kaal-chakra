@@ -28,6 +28,7 @@ const sim = { ms: Date.now(), live: true, speed: 1, cosmicYears: 0 };
 let geo = null, ev = null, snap = null, micro = null, lastBreath = '', selManu = 6, busy = false;
 let tideCurve = null, tideKey = '', tideBusy = false;
 const audio = new ResonanceAudio();
+audio.preloadIntro(); // loads the intro voice early so its length is known at the Enter tap
 
 // ---------- geo ----------
 const savedPlace = loadPlace(); // a place the user chose or shared earlier on this device
@@ -62,9 +63,11 @@ const begin = () => {
   if (!gate || gate.classList.contains('gone')) return;
   gate.classList.add('gone');
   setTimeout(() => gate.remove(), 900);
-  audio.welcome();
-  try { astro.replay(); } catch (e) { /* the journey keeps its own start */ }
-  setTimeout(() => document.body.classList.remove('opening'), 2600); // singularity alone first, then the HUD fades in
+  const dur = audio.playIntro(); // seconds of voice, or 0 when only the short fallback plays
+  const introMs = dur > 0 ? Math.max(6000, (dur - 4.0) * 1000 / 0.895) : 0; // rings finish about when the speech finishes (the last ~2.8 s of the file is echo tail)
+  const hudAt = dur > 0 ? (dur - 2.8) * 1000 : 2600; // the HUD starts to rise only after the wheel is complete
+  try { astro.replay(introMs); } catch (e) { /* the journey keeps its own start */ }
+  setTimeout(() => { document.body.classList.add('revealing'); document.body.classList.remove('opening'); setTimeout(() => document.body.classList.remove('revealing'), 5000); }, hudAt); // wheel completes first, then the HUD panels rise one after another
 };
 if (gate) $('enterBtn').addEventListener('click', begin); else begin();
 
