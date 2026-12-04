@@ -16,6 +16,14 @@ export class ResonanceAudio {
   welcome() { // one-time greeting voice, plays once after the Enter tap (works even when Sound is Off)
     try { const a = new Audio('assets/audio/welcome.mp3'); a.volume = 0.8; a.play().catch(() => {}); } catch (e) { /* silent */ }
   }
+  preloadIntro() { // loads the intro voice early so its length is known when the visitor taps Enter
+    try { this.introEl = new Audio('assets/audio/intro.mp3'); this.introEl.preload = 'auto'; } catch (e) { this.introEl = null; }
+  }
+  playIntro() { // plays the intro voice and returns its length in seconds; 0 means it cannot play, so the short welcome is the fallback
+    const a = this.introEl;
+    if (a && !a.error) { a.volume = 0.85; a.play().catch(() => {}); return isFinite(a.duration) && a.duration > 3 ? a.duration : 27.3; }
+    this.welcome(); return 0;
+  }
   chime(freq = 864) { // soft harmonic bell, called at the start of each inhale
     if (!this.on) return; const c = this.ctx, t = c.currentTime;
     for (const [m, a] of [[1, .5], [1.5, .2], [2, .12]]) {
