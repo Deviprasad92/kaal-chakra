@@ -59,6 +59,7 @@ export function createHistoryLayer() {
   let warpYa = 0;     // nodes older than this stay lit; 0 = everything lit
   let selected = null;
   let group = 'story'; // story | phil | all
+  let ripAt = -1;      // clock time of the click ripple
   let selAt = -1;      // clock time when the open card was selected: starts the Indra's Net threads growing
   // "Evidence" and "Tradition" lenses also keep the "both" nodes; the "Both lenses" lens keeps only those.
   let dim = 0;       // 0..1: how far the unconnected nodes have faded while a card is open
@@ -175,6 +176,26 @@ export function createHistoryLayer() {
         ctx.restore();
       }
     }
+    // click ripple: when a card opens, soft golden light rings spread out from its node
+    if (selected && selNode && view > 0.5) {
+      if (ripAt < 0) ripAt = time;
+      const rp = pos.get(selNode.id), ra = time - ripAt;
+      if (rp && !calm && ra < 2.2) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        if (ra < 0.6) { // a quick flash of light on the node
+          ctx.beginPath(); ctx.arc(rp.x, rp.y, size * 4.5, 0, TAU);
+          ctx.fillStyle = `rgba(255,236,190,${0.35 * (1 - ra / 0.6) * view})`; ctx.fill();
+        }
+        for (let w = 0; w < 2; w++) { // two rings, a little apart
+          const u = (ra - w * 0.35) / 1.6;
+          if (u < 0 || u > 1) continue;
+          ctx.beginPath(); ctx.arc(rp.x, rp.y, size * (2 + (1 - (1 - u) * (1 - u)) * 16), 0, TAU);
+          ctx.strokeStyle = `rgba(255,236,190,${0.55 * (1 - u) * view})`; ctx.lineWidth = 2.2 - u * 1.4; ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
     for (const tg of farTags) { // a soft marker for nodes of the hidden group
       ctx.beginPath(); ctx.arc(tg.x, tg.y, size * (tg.sel ? 1.4 : 1), 0, TAU); ctx.fillStyle = `rgba(226,192,125,${(tg.sel ? 1 : 0.85) * view})`; ctx.fill();
       labels.push({ x: tg.x, y: tg.y, name: tg.name, rank: tg.sel ? 0 : 2, alpha: view });
@@ -189,7 +210,7 @@ export function createHistoryLayer() {
     setLens(v) { lens = v; },
     setWarp(ya) { warpYa = ya; },
     setSelected(id) {
-      if (id !== selected) selAt = -1;
+      if (id !== selected) { selAt = -1; ripAt = -1; }
       selected = id;
     },
     setGroup(v) { group = v; },
