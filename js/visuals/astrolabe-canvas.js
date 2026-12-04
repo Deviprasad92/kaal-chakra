@@ -161,7 +161,8 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
   }, { passive: false });
 
   canvas.addEventListener('pointerdown', (e) => {
-    introAt = -1; // a touch or click ends the opening journey     mouse = { x: e.clientX, y: e.clientY }; // a finger tap has no hover, so remember where it landed
+    introAt = -1; // a touch or click ends the opening journey
+    mouse = { x: e.clientX, y: e.clientY }; // a finger tap has no hover, so remember where it landed
     ptrs.set(e.pointerId, e);
     if (ptrs.size === 1) {
       dragging = true;
