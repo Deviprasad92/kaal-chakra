@@ -4,9 +4,7 @@ export class ResonanceAudio {
   constructor() { this.ctx = null; this.on = false; }
   #build() {
     const c = this.ctx = new AudioContext(), out = c.createGain(); out.gain.value = 0.0001; out.connect(c.destination); this.out = out;
-    const drone = c.createGain(); drone.gain.value = 0.5; drone.connect(out);
-    for (const [f, g] of [[432, .5], [216, .35], [648, .08]]) { const o = c.createOscillator(), og = c.createGain(); o.frequency.value = f; og.gain.value = g; o.connect(og).connect(drone); o.start(); }
-    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 40; lg.gain.value = 0.25; lfo.connect(lg).connect(drone.gain); lfo.start(); // 40Hz pulse
+        // continuous drone removed: only the breath chime and the welcome voice remain
   }
   async toggle() {
     if (!this.ctx) this.#build();
@@ -14,6 +12,9 @@ export class ResonanceAudio {
     this.out.gain.cancelScheduledValues(this.ctx.currentTime);
     this.out.gain.linearRampToValueAtTime(this.on ? 0.12 : 0.0001, this.ctx.currentTime + 1.5);
     return this.on;
+  }
+  welcome() { // one-time greeting voice, plays once after the Enter tap (works even when Sound is Off)
+    try { const a = new Audio('assets/audio/welcome.mp3'); a.volume = 0.8; a.play().catch(() => {}); } catch (e) { /* silent */ }
   }
   chime(freq = 864) { // soft harmonic bell, called at the start of each inhale
     if (!this.on) return; const c = this.ctx, t = c.currentTime;
