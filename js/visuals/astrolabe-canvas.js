@@ -513,6 +513,7 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
     setFocus(f) { mt = FOCUS[f].mix.slice(); zt = fitZoom(FOCUS[f].ring); panXt = 0; panYt = 0; hudManual = true; syncHudVisibility(); }, // toolbar stays visible after a focus click
     zoomBy(k) { zt = clampZ(zt * k); hudManual = null; syncHudVisibility(); },
         replay(ms) { introMs = ms > 0 ? ms : 9000; t0 = performance.now(); if (!calmMotion) { introAt = performance.now() + 400; introStart = introAt - 400; } },
+    skipIntro() { introAt = -1; t0 = performance.now() - 1200 - introMs - 50; }, // end the opening journey now: the camera eases to the full wheel and every ring is open
     setHistoryView(on) { hvt = on ? 1 : 0; },
     history: hist, // setLens / setWarp / setSelected for the History UI
   };
