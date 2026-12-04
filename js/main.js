@@ -56,7 +56,17 @@ const astro = initAstrolabe(
   (node, inHistory) => { if (historyView) historyView.onNode(node, inHistory); }
 );
 historyView = initHistoryView(astro);
-setTimeout(() => document.body.classList.remove('opening'), 2600); // singularity alone first, then the HUD fades in
+// Enter gate: browsers allow sound only after a tap, so the welcome voice and the opening journey start here
+const gate = $('enter');
+const begin = () => {
+  if (!gate || gate.classList.contains('gone')) return;
+  gate.classList.add('gone');
+  setTimeout(() => gate.remove(), 900);
+  audio.welcome();
+  try { astro.replay(); } catch (e) { /* the journey keeps its own start */ }
+  setTimeout(() => document.body.classList.remove('opening'), 2600); // singularity alone first, then the HUD fades in
+};
+if (gate) $('enterBtn').addEventListener('click', begin); else begin();
 
 // ---------- UI wiring ----------
 $('sound').onclick = async () => { const on = await audio.toggle(); $('sound').textContent = `Sound: ${on ? 'On' : 'Off'}`; $('sound').setAttribute('aria-pressed', String(on)); };
