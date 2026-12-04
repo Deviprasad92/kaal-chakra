@@ -67,7 +67,17 @@ const begin = () => {
   const introMs = dur > 0 ? Math.max(6000, (dur - 4.0) * 1000 / 0.895) : 0; // rings finish about when the speech finishes (the last ~2.8 s of the file is echo tail)
   const hudAt = dur > 0 ? (dur - 2.8) * 1000 : 2600; // the HUD starts to rise only after the wheel is complete
   try { astro.replay(introMs); } catch (e) { /* the journey keeps its own start */ }
-  setTimeout(() => { document.body.classList.add('revealing'); document.body.classList.remove('opening'); setTimeout(() => document.body.classList.remove('revealing'), 5000); }, hudAt); // wheel completes first, then the HUD panels rise one after another
+  const skip = document.createElement('button'); // small "Skip intro" button, visible only while the intro plays
+  skip.id = 'skipIntro'; skip.type = 'button'; skip.textContent = 'Skip intro';
+  document.body.appendChild(skip);
+  setTimeout(() => skip.classList.add('show'), 1200);
+  const revealHud = () => {
+    skip.disabled = true; skip.classList.remove('show'); setTimeout(() => skip.remove(), 1300);
+    document.body.classList.add('revealing'); document.body.classList.remove('opening');
+    setTimeout(() => document.body.classList.remove('revealing'), 5000);
+  };
+  const hudTimer = setTimeout(revealHud, hudAt); // wheel completes first, then the HUD panels rise one after another
+  skip.addEventListener('click', () => { clearTimeout(hudTimer); audio.stopIntro(); astro.skipIntro(); revealHud(); }); document.body.classList.remove('opening'); setTimeout(() => document.body.classList.remove('revealing'), 5000); }, hudAt); // wheel completes first, then the HUD panels rise one after another
 };
 if (gate) $('enterBtn').addEventListener('click', begin); else begin();
 
