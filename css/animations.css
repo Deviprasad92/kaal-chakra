@@ -8,5 +8,9 @@ body.pralaya .ui{opacity:0;pointer-events:none}
 body.shunya #mahajal{height:100%;animation:none;background:#000}
 body.shunya #astrolabe{opacity:0}
 #astrolabe{transition:opacity 1.5s}
+body.revealing .ui{transition-duration:3s}
+body.revealing .topbar.ui{transition-delay:0s}
+body.revealing #modeBar.ui{transition-delay:.6s}
+body.revealing main.ui{transition-delay:1.2s}
 @keyframes rise{0%{height:0;opacity:.2}100%{height:115%;opacity:1}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
