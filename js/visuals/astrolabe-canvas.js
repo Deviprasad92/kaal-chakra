@@ -82,6 +82,7 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
   try { seen = sessionStorage.getItem('aeonara-intro') === '1'; sessionStorage.setItem('aeonara-intro', '1'); } catch (e) { seen = false; }
   let introAt = (calmMotion || seen) ? -1 : performance.now() + 1200;
   let introStart = introAt - 1200;
+  let introMs = 9000; // length of the opening journey; the intro voice will set this so the rings finish when the speech finishes
   const rr = (i) => L.R * (0.07 + 0.93 * i / (N - 1)) * zoom;
 
   // Floating HUD Menu Button
@@ -269,12 +270,12 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
   function frame(now) {
     if (now - lastDraw < 30) { requestAnimationFrame(frame); return; } // draw at most ~30 times a second
     lastDraw = now;
-    const s = getSnap(), time = now / 1000, reveal = Math.min(1, Math.max(0, (now - t0 - 1200) / 9000));
+    const s = getSnap(), time = now / 1000, reveal = Math.min(1, Math.max(0, (now - t0 - 1200) / introMs));
     for (let k = 0; k < 3; k++) mix[k] += (mt.at(k) - mix.at(k)) * 0.06;
     zoom += (zt - zoom) * 0.12;
     if (introAt >= 0 && (Math.abs(zt - 1) > 0.001 || Math.abs(panXt) + Math.abs(panYt) > 1)) introAt = -1; // any zoom or pan input ends the journey at once
     if (introAt >= 0) {
-      const ip = Math.min(1, Math.max(0, (now - introAt) / 9000)), ie = 1 - Math.pow(1 - ip, 3);
+      const ip = Math.min(1, Math.max(0, (now - introAt) / introMs)), ie = 1 - Math.pow(1 - ip, 3);
       zoom = zt * (1 + 9 * (1 - ie) * (1 - ie));
       if (ip >= 1) introAt = -1;
     }
@@ -510,7 +511,7 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
   return {
     setFocus(f) { mt = FOCUS[f].mix.slice(); zt = fitZoom(FOCUS[f].ring); panXt = 0; panYt = 0; hudManual = true; syncHudVisibility(); }, // toolbar stays visible after a focus click
     zoomBy(k) { zt = clampZ(zt * k); hudManual = null; syncHudVisibility(); },
-        replay() { t0 = performance.now(); if (!calmMotion) { introAt = performance.now() + 400; introStart = introAt - 400; } },
+        replay(ms) { introMs = ms > 0 ? ms : 9000; t0 = performance.now(); if (!calmMotion) { introAt = performance.now() + 400; introStart = introAt - 400; } },
     setHistoryView(on) { hvt = on ? 1 : 0; },
     history: hist, // setLens / setWarp / setSelected for the History UI
   };
