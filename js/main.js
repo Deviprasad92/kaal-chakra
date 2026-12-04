@@ -77,7 +77,7 @@ const begin = () => {
     setTimeout(() => document.body.classList.remove('revealing'), 5000);
   };
   const hudTimer = setTimeout(revealHud, hudAt); // wheel completes first, then the HUD panels rise one after another
-  skip.addEventListener('click', () => { clearTimeout(hudTimer); audio.stopIntro(); astro.skipIntro(); revealHud(); }); document.body.classList.remove('opening'); setTimeout(() => document.body.classList.remove('revealing'), 5000); }, hudAt); // wheel completes first, then the HUD panels rise one after another
+    skip.addEventListener('click', () => { clearTimeout(hudTimer); audio.stopIntro(); astro.skipIntro(); revealHud(); });
 };
 if (gate) $('enterBtn').addEventListener('click', begin); else begin();
 
