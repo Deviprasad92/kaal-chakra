@@ -551,3 +551,45 @@ html,body{
 @media (min-width:1101px) and (max-height:860px){
   .panel.right{max-height:calc(100vh - var(--panels-top) - 14px)}
 }
+
+/* ---------- Cinematic HUD: Focus-driven card illumination & sci-fi telemetry lock ---------- */
+.panel .eyebrow,.dock .stat small{transition:color .28s ease,letter-spacing .28s ease}
+
+body[data-focus="micro"] .panel.left,
+body[data-focus="celestial"] .panel.right,
+body[data-focus="cosmic"] .dock,
+body[data-active-card="science"] #deepModal,
+body[data-active-card="jyotish"] #deepModal,
+body[data-active-card="codex"] .drawer{
+  border-color:rgba(226,192,125,.52);
+  box-shadow:0 20px 58px rgba(0,0,0,.68),inset 0 1px 0 rgba(226,192,125,.18),0 0 28px rgba(226,192,125,.15);
+}
+
+body[data-focus="micro"] .panel.left .eyebrow,
+body[data-focus="celestial"] .panel.right .eyebrow,
+body[data-focus="cosmic"] .dock .stat small{
+  color:var(--gold);
+  letter-spacing:.26em;
+}
+
+body[data-focus="micro"] .panel.right,
+body[data-focus="micro"] .dock,
+body[data-focus="celestial"] .panel.left,
+body[data-focus="celestial"] .dock,
+body[data-focus="cosmic"] .panel.left,
+body[data-focus="cosmic"] .panel.right{
+  opacity:.66;
+}
+
+/* Science vs Vedic lens subtle cue on cards */
+body[data-mode="science"] .panel .eyebrow{color:var(--cyan)}
+body[data-mode="vedic"] .panel .eyebrow{color:var(--gold)}
+
+/* Manvantaras / inspector smooth expand inside dock */
+.dock .manus,.dock .inspector{
+  transition:opacity .3s cubic-bezier(.22,1,.36,1),transform .32s cubic-bezier(.22,1,.36,1);
+}
+.dock.open .manus,.dock.open .inspector{
+  opacity:1;
+  transform:translateY(0);
+}
