@@ -506,24 +506,28 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
           html: `<b>${T('Navagraha')} · ${sym} ${T(p.name)}${p.retro ? ' (Retrograde)' : ''}</b><br>Position: <b>${T(p.rashi)} ${p.deg.toFixed(2)}°</b><br>Sidereal Longitude: ${p.lon.toFixed(2)}°`
         });
 
-        const symSize = Math.min(16, Math.max(10, 8.5 + zoom * 1.2));
+        const symSize = Math.min(16, Math.max(10.5, 8.5 + zoom * 1.2));
+        const symX = x - (orbR + symSize * 0.72);
+        const symY = y;
         ctx.font = `${symSize.toFixed(1)}px "Segoe UI Symbol", "Noto Sans Symbols 2", sans-serif`;
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.lineWidth = 3; ctx.lineJoin = 'round';
         ctx.strokeStyle = `rgba(3,3,5,${0.92 * zv})`;
-        ctx.strokeText(sym + '\uFE0E', x, y - (orbR + symSize * 0.65));
-        ctx.fillStyle = `rgba(${gc},${(beltHover ? 1 : 0.85) * zv})`;
-        ctx.fillText(sym + '\uFE0E', x, y - (orbR + symSize * 0.65));
+        ctx.strokeText(sym + '\uFE0E', symX, symY);
+        ctx.fillStyle = `rgba(${gc},${(beltHover ? 1 : 0.88) * zv})`;
+        ctx.fillText(sym + '\uFE0E', symX, symY);
         ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
 
         if (showSkyLabels) {
-          const fs = Math.min(16, 9 + zoom * 1.35);
+          const fs = Math.min(15, 8.5 + zoom * 1.25);
           const label = `${T(p.name)} ${p.deg.toFixed(1)}°${p.retro ? ' ℞' : ''}`;
+          const lx = x + orbR + 7;
+          const ly = y + fs * 0.35;
           ctx.font = `${fs.toFixed(1)}px "JetBrains Mono", monospace`;
-          ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeStyle = `rgba(3,3,5,${0.9 * zv})`;
-          ctx.strokeText(label, x + 9, y - 5);
+          ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeStyle = `rgba(3,3,5,${0.92 * zv})`;
+          ctx.strokeText(label, lx, ly);
           ctx.fillStyle = `rgba(${gc},${zv})`;
-          ctx.fillText(label, x + 9, y - 5);
+          ctx.fillText(label, lx, ly);
         }
       }
     }
