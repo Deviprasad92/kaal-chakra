@@ -804,10 +804,10 @@ body[data-mode="science"] .modeswitch button.on,
   text-shadow:0 0 16px rgba(79,209,197,.65);
 }
 
-/* Deep cosmic backdrop: not pitch-black, subtle nebula depth */
+/* Deep obsidian-indigo void — zero white haze */
 html,body{
   background:
-    radial-gradient(ellipse 75% 55% at 50% 48%, rgba(34,26,68,.42) 0%, rgba(11,15,34,.28) 48%, #04060e 100%) fixed !important;
+    radial-gradient(ellipse at 50% 46%, #0a0a17 0%, #04050a 72%) fixed !important;
 }
 
 /* Floating Left & Right Telemetry Arrays (zero side border lines) */
