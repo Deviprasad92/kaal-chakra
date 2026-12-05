@@ -13,6 +13,7 @@ import { LITA_S, DANDA_S, GHADI_S, PRAHARA_S, DAY_S, LITA_PER_DANDA, LITA_PER_DA
 const TAU = Math.PI * 2, N = 17;
 const COL = Array.of('79,209,197', '226,192,125', '124,92,255'); // micro · sky · cosmic
 const VCOL = Array.of('255,232,170', '226,192,125', '214,150,72'); // Vedic mode: pale gold · gold · deep amber
+const SIGNS = '♈♉♊♋♌♍♎♏♐♑♒♓'; // the twelve rashi symbols, Mesha to Meena
 const YSPAN = { Satya: '1,728,000 yrs', Treta: '1,296,000 yrs', Dwapara: '864,000 yrs', Kali: '432,000 yrs' };
 const GRAHA = { Surya: '226,192,125', Chandra: '220,230,255', Mangala: '255,120,100', Budha: '79,209,197', Brihaspati: '255,214,140', Shukra: '255,240,200', Shani: '124,92,255', Rahu: '150,150,170', Ketu: '120,120,140' };
 
@@ -389,14 +390,31 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
     // zodiac band (ring 11): 12 Rashi ticks, 27 Nakshatra points, 9 Grahas
     const zv = Math.max(0, Math.min(1, reveal * (N + 2) - 11)) * mix.at(1), zr = rr(11);
     if (zv && zr < big) {
+      const zc = isVedic() ? VCOL.at(1) : COL.at(1), zs = L.R * 0.93 / (N - 1) * zoom, zw = Math.min(14, Math.max(5, zs * 0.3)); // belt colour, ring spacing, half-width of the belt
+      const sunG = s?.grahas?.find((p) => p.name === 'Surya'), cur = sunG ? Math.floor((((sunG.lon % 360) + 360) % 360) / 30) : -1; // the rashi the Sun is in
+      ctx.globalCompositeOperation = 'lighter';
+      arc(zr, 0, TAU, zc, 0.045 * zv, zw * 2); // the belt: a soft band of light
+      arc(zr - zw, 0, TAU, zc, 0.16 * zv, 0.8); arc(zr + zw, 0, TAU, zc, 0.16 * zv, 0.8); // its two edges
+      if (cur >= 0) { const sa = (cur * 30 - 90) * Math.PI / 180; arc(zr, sa, sa + Math.PI / 6, zc, (0.12 + 0.05 * Math.sin(time * 1.6)) * zv, zw * 1.7); } // the Sun's rashi glows gently
+      ctx.globalCompositeOperation = 'source-over';
       for (let i = 0; i < 12; i++) {
         const a = (i * 30 - 90) * Math.PI / 180;
         ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(a) * (zr - 5), cy + Math.sin(a) * (zr - 5));
+        ctx.moveTo(cx + Math.cos(a) * (zr - zw), cy + Math.sin(a) * (zr - zw));
         ctx.lineTo(cx + Math.cos(a) * (zr + 5), cy + Math.sin(a) * (zr + 5));
-        ctx.strokeStyle = `rgba(${COL.at(1)},${0.5 * zv})`;
+        ctx.strokeStyle = `rgba(${zc},${0.5 * zv})`;
         ctx.lineWidth = 1;
         ctx.stroke();
+      }
+      if (zoom <= 1.2 && zs > 11) { // far view: the twelve rashi symbols; the close view shows their names instead
+        ctx.font = `${Math.min(15, zs * 0.62).toFixed(1)}px "Segoe UI Symbol", "Noto Sans Symbols 2", "Plus Jakarta Sans", sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        for (let i = 0; i < 12; i++) {
+          const ga = (i * 30 + 15 - 90) * Math.PI / 180;
+          ctx.fillStyle = `rgba(${zc},${(i === cur ? 1 : 0.72) * zv})`;
+          ctx.fillText(SIGNS.charAt(i) + '\uFE0E', cx + Math.cos(ga) * (zr + zs * 0.5), cy + Math.sin(ga) * (zr + zs * 0.5));
+        }
+        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
       }
       if (zoom > 1.2) { // Rashi names sit just outside the zodiac ring and grow with the zoom
         const fs = Math.min(16, 8 + zoom * 1.5);
