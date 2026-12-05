@@ -655,3 +655,52 @@ body[data-focus="micro"] .panel.folio::before{width:2px;opacity:1}
 .folio .sun.rise,.folio .sun.set{border-top-width:1px}
 .folio .bar-track{height:2px}
 @media (min-width:1101px) and (max-height:860px){ .folio .breath-top b{font-size:26px} }
+
+/* ---------- Frameless Space Telemetry (cards removed into open void) ---------- */
+@media (min-width:1101px){
+  .panel,.panel.left,.panel.right,.dock{
+    background:none !important;
+    border:0 !important;
+    border-radius:0 !important;
+    box-shadow:none !important;
+  }
+  .panel.right{
+    padding-right:22px;
+    text-align:right;
+  }
+  .panel.right .eyebrow{
+    justify-content:flex-end;
+  }
+  .panel.right .row{
+    border-bottom:0;
+    background:linear-gradient(270deg,rgba(226,192,125,.24),rgba(226,192,125,0)) bottom/100% 1px no-repeat;
+  }
+  .panel.right .grahas li{
+    flex-direction:row-reverse;
+  }
+  .panel.right .grahas li b{
+    margin-left:0;
+    margin-right:auto;
+  }
+  .dock{
+    padding:10px 4px 6px;
+    border-top:1px solid rgba(226,192,125,.2) !important;
+    background:linear-gradient(180deg,rgba(4,5,10,0),rgba(4,5,10,.72) 45%,rgba(4,5,10,.88) 100%) !important;
+  }
+  .dock .controls{
+    border-top-color:rgba(226,192,125,.14);
+  }
+  .stat{
+    border-left-color:rgba(226,192,125,.16);
+  }
+}
+
+@media (max-width:1100px){
+  .panel,.panel.left,.panel.right,.dock{
+    background:linear-gradient(180deg,rgba(8,10,18,.78),rgba(4,5,10,.88)) !important;
+    border:0 !important;
+    border-top:1px solid rgba(226,192,125,.24) !important;
+    border-radius:12px !important;
+    box-shadow:none !important;
+  }
+}
