@@ -343,15 +343,58 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
     if (hv > 0.5 || introAt >= 0) { hover = -1; pin = -1; } // History view and the opening journey: clock rings are not inspectable
     const active = hover >= 0 ? hover : pin;
 
-    // soft depth halo behind the whole wheel (nebula violet → void)
+    // soft depth halo + outer Stark holographic telemetry arcs & Story/Philosophers museum callouts
     const rOut = rr(N - 1);
     if (rOut < big) {
-      const hg = ctx.createRadialGradient(cx, cy, rOut * 0.05, cx, cy, rOut * 1.12);
+      const hg = ctx.createRadialGradient(cx, cy, rOut * 0.05, cx, cy, rOut * 1.14);
       hg.addColorStop(0, 'rgba(226,192,125,0.05)');
       hg.addColorStop(0.55, 'rgba(124,92,255,0.045)');
       hg.addColorStop(1, 'rgba(124,92,255,0)');
       ctx.fillStyle = hg;
-      ctx.beginPath(); ctx.arc(cx, cy, rOut * 1.12, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy, rOut * 1.14, 0, TAU); ctx.fill();
+
+      // Outer holographic telemetry brackets (left & right arcs framing the astrolabe)
+      const rHud = rOut + 16;
+      const hudCol = isVedic() ? '226,192,125' : '79,209,197';
+      arc(rHud, Math.PI * 0.72, Math.PI * 1.28, hudCol, 0.22 * reveal, 1);
+      arc(rHud, -Math.PI * 0.28, Math.PI * 0.28, hudCol, 0.22 * reveal, 1);
+
+      // Cardinal calibration crosshairs on outer reticle
+      for (let k = 0; k < 4; k++) {
+        const ca = k * (Math.PI / 2);
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(ca) * (rHud - 4), cy + Math.sin(ca) * (rHud - 4));
+        ctx.lineTo(cx + Math.cos(ca) * (rHud + 6), cy + Math.sin(ca) * (rHud + 6));
+        ctx.strokeStyle = `rgba(${hudCol},${0.45 * reveal})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      // Subtle museum chronicle callouts along the outer telemetry arcs (Story & Philosophers)
+      if (w > 900 && zoom >= 0.85 && zoom <= 1.35) {
+        const callouts = [
+          { ang: -Math.PI * 0.78, label: 'STORY // 47 EPOCHS', align: 'right' },
+          { ang: Math.PI * 0.16, label: 'PHILOSOPHERS // ARCHIVE', align: 'left' }
+        ];
+        ctx.font = '500 9.5px "JetBrains Mono", monospace';
+        for (const co of callouts) {
+          const px = cx + Math.cos(co.ang) * rHud;
+          const py = cy + Math.sin(co.ang) * rHud;
+          const lx = px + (co.align === 'right' ? -18 : 18);
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(lx, py);
+          ctx.strokeStyle = `rgba(226,192,125,${0.32 * reveal})`;
+          ctx.lineWidth = 0.9;
+          ctx.stroke();
+          dot(px, py, 2.2, '226,192,125', 0.85 * reveal);
+          ctx.textAlign = co.align;
+          ctx.fillStyle = `rgba(226,192,125,${0.62 * reveal})`;
+          ctx.fillText(co.label, lx + (co.align === 'right' ? -5 : 5), py + 3);
+        }
+        ctx.textAlign = 'left';
+      }
+
       // 12 fine ticks on the outermost ring: the closed loop of Brahma's life
       for (let k = 0; k < 12; k++) {
         const ta = k * Math.PI / 6 - Math.PI / 2;
@@ -479,20 +522,19 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
         }
         ctx.textAlign = 'left';
       }
-            if (zoom > 1.6) { // close view: 108 padas, four quarter marks inside every nakshatra
-        const pv = Math.min(1, (zoom - 1.6) / 1.2) * zv, pr = zr - Math.max(5, Math.min(11, zw * 0.65)); // fades in as you zoom; same track as the nakshatra points
+            if (zoom > 1.35) { // restrained light 108-pada track: quiet hair-ticks, subtle active quarter
+        const pv = Math.min(1, (zoom - 1.35) / 1.1) * zv, pr = zr - Math.max(5, Math.min(11, zw * 0.65));
+        arc(pr, 0, TAU, zc, 0.08 * pv, 0.6); // whisper-thin pada rail
         ctx.beginPath();
         for (let k = 0; k < 108; k++) {
-          const pa = (k * (360 / 108) - 90) * Math.PI / 180, ln = k % 4 === 0 ? 3.4 : 2.2;
+          const pa = (k * (360 / 108) - 90) * Math.PI / 180, ln = k % 4 === 0 ? 3.0 : 1.7;
           ctx.moveTo(cx + Math.cos(pa) * (pr - ln), cy + Math.sin(pa) * (pr - ln));
           ctx.lineTo(cx + Math.cos(pa) * (pr + ln), cy + Math.sin(pa) * (pr + ln));
         }
-        ctx.strokeStyle = `rgba(${zc},${0.32 * pv})`; ctx.lineWidth = 0.8; ctx.stroke(); // all 108 ticks in one stroke
-        if (s && Number.isFinite(s.nakshatraNo) && Number.isFinite(s.pada)) { // the quarter running right now glows
+        ctx.strokeStyle = `rgba(${zc},${0.22 * pv})`; ctx.lineWidth = 0.7; ctx.stroke();
+        if (s && Number.isFinite(s.nakshatraNo) && Number.isFinite(s.pada)) {
           const pk = s.nakshatraNo * 4 + (s.pada - 1), pa0 = (pk * (360 / 108) - 90) * Math.PI / 180;
-          ctx.globalCompositeOperation = 'lighter';
-          arc(pr, pa0, pa0 + TAU / 108, zc, (0.55 + 0.2 * Math.sin(time * 2)) * pv, 2.4);
-          ctx.globalCompositeOperation = 'source-over';
+          arc(pr, pa0, pa0 + TAU / 108, zc, (0.42 + 0.12 * Math.sin(time * 1.6)) * pv, 1.8);
         }
       }
       const nkPulse = 0.5 + 0.5 * Math.sin(time * (TAU / LITA_S));
@@ -505,12 +547,12 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
         const curCol = isVedic() ? VCOL.at(1) : COL.at(0);
         const nCol = cur ? curCol : (beltHover ? VCOL.at(0) : '200,200,230');
         if (cur || beltHover) {
-          const baseHalo = cur ? (10 + 4.5 * nkPulse) : 8.5;
-          const haloR = baseHalo * Math.min(1.75, Math.max(0.9, zoom));
+          const baseHalo = cur ? (7.5 + 2.5 * nkPulse) : 6.0;
+          const haloR = baseHalo * Math.min(1.5, Math.max(0.9, zoom));
           const ng = ctx.createRadialGradient(nx, ny, 0, nx, ny, haloR);
-          const peakA = cur ? (0.48 + 0.18 * nkPulse) : 0.26;
+          const peakA = cur ? (0.30 + 0.10 * nkPulse) : 0.16;
           ng.addColorStop(0, `rgba(${nCol},${peakA * zv})`);
-          ng.addColorStop(0.55, `rgba(${nCol},${(peakA * 0.35) * zv})`);
+          ng.addColorStop(0.55, `rgba(${nCol},${(peakA * 0.3) * zv})`);
           ng.addColorStop(1, `rgba(${nCol},0)`);
           ctx.fillStyle = ng;
           ctx.beginPath();
@@ -519,13 +561,13 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
 
           if (cur) {
             ctx.beginPath();
-            ctx.arc(nx, ny, 4.8 + 1 * nkPulse, 0, TAU);
-            ctx.strokeStyle = `rgba(${curCol},${(0.58 + 0.22 * nkPulse) * zv})`;
-            ctx.lineWidth = 1.1;
+            ctx.arc(nx, ny, 4.0 + 0.6 * nkPulse, 0, TAU);
+            ctx.strokeStyle = `rgba(${curCol},${(0.45 + 0.15 * nkPulse) * zv})`;
+            ctx.lineWidth = 0.9;
             ctx.stroke();
           }
         }
-        dot(nx, ny, cur ? (2.9 + 0.6 * nkPulse) : (beltHover ? 2.1 : 1.4), nCol, (cur ? (0.85 + 0.15 * nkPulse) : (beltHover ? 0.85 : 0.5)) * zv);
+        dot(nx, ny, cur ? (2.3 + 0.35 * nkPulse) : (beltHover ? 1.8 : 1.2), nCol, (cur ? (0.78 + 0.12 * nkPulse) : (beltHover ? 0.72 : 0.42)) * zv);
         if (showSkyLabels) {
           const fs = Math.min(13, 7 + zoom * 1.1), right = Math.cos(a) > 0, tx = nx + (right ? -6 : 6), ty = ny + fs * 0.35, label = T(NAKSHATRAS.at(i));
           ctx.font = `${fs.toFixed(1)}px "JetBrains Mono", monospace`;
