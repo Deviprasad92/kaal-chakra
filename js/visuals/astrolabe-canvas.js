@@ -142,7 +142,7 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
   }
 
   function resize() {
-    dpr = Math.min(2, devicePixelRatio || 1);
+    dpr = Math.min(innerWidth > 1100 ? 2 : 1.5, devicePixelRatio || 1);
     w = innerWidth;
     h = innerHeight;
     canvas.width = w * dpr;
@@ -435,7 +435,9 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
       }
       for (const ez of Array.of(zr - zw, zr + zw)) arc(ez, 0, TAU, zc, 0.04 * zv, 0.8); // the edge lines themselves stay very faint
       const tones = isVedic() ? Array.of(VCOL.at(0), VCOL.at(1), VCOL.at(2)) : Array.of('255,246,220', COL.at(1), '240,205,140'); // dust shades: pale gold, gold, deep amber
-      for (const dp of DUST) { // floating dust: only the dust inside a shaft of light is seen
+      const nd = w > 1100 ? DUST.length : 280; // fewer specks on phones and tablets
+      for (let di = 0; di < nd; di++) { // floating dust: only the dust inside a shaft of light is seen
+        const dp = DUST.at(di);
         const da = dp.a + time * dp.sp, oo = Math.max(-1, Math.min(1, dp.o + 0.14 * Math.sin(time * 0.45 + dp.ph))), dr = zr + oo * zw * 0.96;
         const gx = cx + Math.cos(da) * dr, gy = cy + Math.sin(da) * dr;
         if (gx < -20 || gx > w + 20 || gy < -20 || gy > h + 20) continue;
@@ -477,7 +479,23 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
         }
         ctx.textAlign = 'left';
       }
-            const nkPulse = 0.5 + 0.5 * Math.sin(time * (TAU / LITA_S));
+            if (zoom > 1.6) { // close view: 108 padas, four quarter marks inside every nakshatra
+        const pv = Math.min(1, (zoom - 1.6) / 1.2) * zv, pr = zr - Math.max(5, Math.min(11, zw * 0.65)); // fades in as you zoom; same track as the nakshatra points
+        ctx.beginPath();
+        for (let k = 0; k < 108; k++) {
+          const pa = (k * (360 / 108) - 90) * Math.PI / 180, ln = k % 4 === 0 ? 3.4 : 2.2;
+          ctx.moveTo(cx + Math.cos(pa) * (pr - ln), cy + Math.sin(pa) * (pr - ln));
+          ctx.lineTo(cx + Math.cos(pa) * (pr + ln), cy + Math.sin(pa) * (pr + ln));
+        }
+        ctx.strokeStyle = `rgba(${zc},${0.32 * pv})`; ctx.lineWidth = 0.8; ctx.stroke(); // all 108 ticks in one stroke
+        if (s && Number.isFinite(s.nakshatraNo) && Number.isFinite(s.pada)) { // the quarter running right now glows
+          const pk = s.nakshatraNo * 4 + (s.pada - 1), pa0 = (pk * (360 / 108) - 90) * Math.PI / 180;
+          ctx.globalCompositeOperation = 'lighter';
+          arc(pr, pa0, pa0 + TAU / 108, zc, (0.55 + 0.2 * Math.sin(time * 2)) * pv, 2.4);
+          ctx.globalCompositeOperation = 'source-over';
+        }
+      }
+      const nkPulse = 0.5 + 0.5 * Math.sin(time * (TAU / LITA_S));
             const beltHover = active === 11;
             const showSkyLabels = zoom > 1.5;
             for (let i = 0; i < 27; i++) {
