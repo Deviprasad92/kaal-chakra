@@ -264,6 +264,42 @@
     closeBtn.addEventListener('click', closeAbout);
     modal.addEventListener('click', (e) => { if (e.target === modal) closeAbout(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) closeAbout(); });
+
+    const syncActiveFocus = (val) => {
+      document.body.dataset.focus = val || 'all';
+    };
+    document.querySelectorAll('[data-focus]').forEach((el) => {
+      el.addEventListener('click', () => {
+        syncActiveFocus(el.dataset.focus || 'all');
+      });
+    });
+
+    document.querySelectorAll('[data-open]').forEach((el) => {
+      el.addEventListener('click', () => {
+        document.body.dataset.activeCard = el.dataset.open || '';
+      });
+    });
+
+    const codexBtn = document.getElementById('codexBtn');
+    if (codexBtn) codexBtn.addEventListener('click', () => {
+      document.body.dataset.activeCard = 'codex';
+    });
+
+    const historyBtn = document.getElementById('historyBtn');
+    if (historyBtn) historyBtn.addEventListener('click', () => {
+      document.body.dataset.activeCard = 'history';
+    });
+
+    const sakshiBtn = document.getElementById('sakshiBtn');
+    if (sakshiBtn) sakshiBtn.addEventListener('click', () => {
+      document.body.dataset.activeCard = 'sakshi';
+    });
+
+    document.querySelectorAll('[data-set-mode]').forEach((el) => {
+      el.addEventListener('click', () => {
+        document.body.dataset.mode = el.dataset.setMode || 'vedic';
+      });
+    });
   })();
 </script>
 <script type="module" src="js/main.js"></script>
