@@ -432,35 +432,46 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
         ctx.textAlign = 'left';
       }
             const nkPulse = 0.5 + 0.5 * Math.sin(time * (TAU / LITA_S));
+            const beltHover = active === 11;
+            const showSkyLabels = zoom > 1.5;
+            const GRAHA_SYM = {
+              Surya: '☉', Chandra: '☽', Mangala: '♂', Budha: '☿',
+              Brihaspati: '♃', Shukra: '♀', Shani: '♄', Rahu: '☊', Ketu: '☋'
+            };
             for (let i = 0; i < 27; i++) {
         const a = (i * (360 / 27) - 90) * Math.PI / 180, cur = s && i === s.nakshatraNo;
         const nTrack = Math.max(5, Math.min(11, zw * 0.65));
         const nx = cx + Math.cos(a) * (zr - nTrack), ny = cy + Math.sin(a) * (zr - nTrack);
         const curCol = isVedic() ? VCOL.at(1) : COL.at(0);
-        if (cur) {
-          const haloR = (11 + 5 * nkPulse) * Math.min(1.8, Math.max(0.95, zoom));
+        const nCol = cur ? curCol : (beltHover ? VCOL.at(0) : '200,200,230');
+        if (cur || beltHover) {
+          const baseHalo = cur ? (10 + 4.5 * nkPulse) : 8.5;
+          const haloR = baseHalo * Math.min(1.75, Math.max(0.9, zoom));
           const ng = ctx.createRadialGradient(nx, ny, 0, nx, ny, haloR);
-          ng.addColorStop(0, `rgba(${curCol},${(0.55 + 0.2 * nkPulse) * zv})`);
-          ng.addColorStop(0.55, `rgba(${curCol},${(0.2 + 0.1 * nkPulse) * zv})`);
-          ng.addColorStop(1, `rgba(${curCol},0)`);
+          const peakA = cur ? (0.48 + 0.18 * nkPulse) : 0.26;
+          ng.addColorStop(0, `rgba(${nCol},${peakA * zv})`);
+          ng.addColorStop(0.55, `rgba(${nCol},${(peakA * 0.35) * zv})`);
+          ng.addColorStop(1, `rgba(${nCol},0)`);
           ctx.fillStyle = ng;
           ctx.beginPath();
           ctx.arc(nx, ny, haloR, 0, TAU);
           ctx.fill();
 
-          ctx.beginPath();
-          ctx.arc(nx, ny, 5.2 + 1.2 * nkPulse, 0, TAU);
-          ctx.strokeStyle = `rgba(${curCol},${(0.65 + 0.25 * nkPulse) * zv})`;
-          ctx.lineWidth = 1.2;
-          ctx.stroke();
+          if (cur) {
+            ctx.beginPath();
+            ctx.arc(nx, ny, 4.8 + 1 * nkPulse, 0, TAU);
+            ctx.strokeStyle = `rgba(${curCol},${(0.58 + 0.22 * nkPulse) * zv})`;
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+          }
         }
-        dot(nx, ny, cur ? (3 + 0.7 * nkPulse) : 1.4, cur ? curCol : '200,200,230', (cur ? (0.85 + 0.15 * nkPulse) : 0.5) * zv);
-        if (zoom > 1.5) {
+        dot(nx, ny, cur ? (2.9 + 0.6 * nkPulse) : (beltHover ? 2.1 : 1.4), nCol, (cur ? (0.85 + 0.15 * nkPulse) : (beltHover ? 0.85 : 0.5)) * zv);
+        if (showSkyLabels) {
           const fs = Math.min(13, 7 + zoom * 1.1), right = Math.cos(a) > 0, tx = nx + (right ? -6 : 6), ty = ny + fs * 0.35, label = T(NAKSHATRAS.at(i));
           ctx.font = `${fs.toFixed(1)}px "JetBrains Mono", monospace`;
           ctx.textAlign = right ? 'right' : 'left'; ctx.lineWidth = 3; ctx.lineJoin = 'round';
           ctx.strokeStyle = `rgba(3,3,5,${0.9 * zv})`; ctx.strokeText(label, tx, ty);
-          ctx.fillStyle = cur ? `rgba(226,192,125,${zv})` : `rgba(214,220,245,${0.85 * zv})`; ctx.fillText(label, tx, ty);
+          ctx.fillStyle = (cur || beltHover) ? `rgba(226,192,125,${zv})` : `rgba(214,220,245,${0.85 * zv})`; ctx.fillText(label, tx, ty);
           ctx.textAlign = 'left';
         }
         hitNodes.push({
@@ -468,19 +479,51 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
           html: `<b>${T('Nakshatra')} ${i + 1}/27${isVedic() ? ' · ' + NAKSHATRAS.at(i) : ''}</b><br>Lunar Mansion (${(i * 13.333).toFixed(1)}°–${((i + 1) * 13.333).toFixed(1)}°)${cur ? '<br><i>Active right now (' + (isVedic() ? 'Pada' : 'quarter') + ' ' + s.pada + ')</i>' : ''}`
         });
       }
-      ctx.font = '9px "JetBrains Mono", monospace';
       for (const p of s?.grahas || []) {
         const a = (p.lon - 90) * Math.PI / 180, x = cx + Math.cos(a) * zr, y = cy + Math.sin(a) * zr;
-        dot(x, y, p.name === 'Surya' ? 5.5 : 4, GRAHA[p.name], zv);
+        const gc = GRAHA[p.name] || VCOL.at(1);
+        const sym = GRAHA_SYM[p.name] || '✦';
+        const orbR = p.name === 'Surya' ? 5.2 : 3.9;
+        const gHaloR = (beltHover ? 14 : 9.5) * Math.min(1.75, Math.max(0.9, zoom));
+        const gg = ctx.createRadialGradient(x, y, 0, x, y, gHaloR);
+        gg.addColorStop(0, `rgba(${gc},${(beltHover ? 0.55 : 0.25) * zv})`);
+        gg.addColorStop(0.55, `rgba(${gc},${(beltHover ? 0.2 : 0.08) * zv})`);
+        gg.addColorStop(1, `rgba(${gc},0)`);
+        ctx.fillStyle = gg;
+        ctx.beginPath();
+        ctx.arc(x, y, gHaloR, 0, TAU);
+        ctx.fill();
+
+        dot(x, y, orbR, gc, zv);
+        ctx.beginPath();
+        ctx.arc(x, y, orbR + (beltHover ? 2.6 : 1.3), 0, TAU);
+        ctx.strokeStyle = `rgba(${gc},${(beltHover ? 0.78 : 0.35) * zv})`;
+        ctx.lineWidth = beltHover ? 1.2 : 0.8;
+        ctx.stroke();
+
         hitNodes.push({
           type: 'graha', name: p.name, rashi: p.rashi, deg: p.deg, lon: p.lon, x, y, r: 11,
-          html: `<b>${T('Navagraha')} · ${T(p.name)}</b><br>Position: <b>${T(p.rashi)} ${p.deg.toFixed(2)}°</b><br>Sidereal Longitude: ${p.lon.toFixed(2)}°`
+          html: `<b>${T('Navagraha')} · ${sym} ${T(p.name)}${p.retro ? ' (Retrograde)' : ''}</b><br>Position: <b>${T(p.rashi)} ${p.deg.toFixed(2)}°</b><br>Sidereal Longitude: ${p.lon.toFixed(2)}°`
         });
-        if (active === 11 || zoom > 1.5) {
-          const fs = Math.min(17, 9 + zoom * 1.4), label = `${T(p.name)} ${p.deg.toFixed(1)}°`;
+
+        const symSize = Math.min(16, Math.max(10, 8.5 + zoom * 1.2));
+        ctx.font = `${symSize.toFixed(1)}px "Segoe UI Symbol", "Noto Sans Symbols 2", sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.lineWidth = 3; ctx.lineJoin = 'round';
+        ctx.strokeStyle = `rgba(3,3,5,${0.92 * zv})`;
+        ctx.strokeText(sym + '\uFE0E', x, y - (orbR + symSize * 0.65));
+        ctx.fillStyle = `rgba(${gc},${(beltHover ? 1 : 0.85) * zv})`;
+        ctx.fillText(sym + '\uFE0E', x, y - (orbR + symSize * 0.65));
+        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+
+        if (showSkyLabels) {
+          const fs = Math.min(16, 9 + zoom * 1.35);
+          const label = `${T(p.name)} ${p.deg.toFixed(1)}°${p.retro ? ' ℞' : ''}`;
           ctx.font = `${fs.toFixed(1)}px "JetBrains Mono", monospace`;
-          ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeStyle = `rgba(3,3,5,${0.9 * zv})`; ctx.strokeText(label, x + 8, y - 6);
-          ctx.fillStyle = `rgba(${GRAHA[p.name]},${zv})`; ctx.fillText(label, x + 8, y - 6);
+          ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeStyle = `rgba(3,3,5,${0.9 * zv})`;
+          ctx.strokeText(label, x + 9, y - 5);
+          ctx.fillStyle = `rgba(${gc},${zv})`;
+          ctx.fillText(label, x + 9, y - 5);
         }
       }
     }
