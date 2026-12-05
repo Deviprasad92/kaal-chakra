@@ -11,7 +11,7 @@ const TAU = Math.PI * 2;
 // Era ring 1..6 (Deep Time ... Digital & AI) -> main wheel ring index (0 = Lita ... 16 = Brahma's Life).
 export const HISTORY_RING_IDX = [1, 4, 7, 10, 13, 16];
 const TAGC = { evidence: '92,200,255', tradition: '240,160,48', both: '61,220,151' };
-const yaOf = (n) => (n.ya != null ? n.ya : n.when.ya);
+const yaOf = (n) => (!n ? 0 : n.ya != null ? n.ya : (n.when?.ya ?? 0));
 const lerp = (a, b, t) => a + (b - a) * t;
 const rgb = (s) => s.split(',').map(Number);
 const mixRgb = (a, b, t) => rgb(a).map((v, i) => Math.round(lerp(v, rgb(b)[i], t))).join(',');
@@ -66,7 +66,7 @@ export function createHistoryLayer() {
   let lastT = null;
   const lensOk = (tag) => lens === 'all' || tag === lens || (tag === 'both' && lens !== 'both');
   const groupOk = (nd) => group === 'all' || (group === 'phil') === isPhil(nd);
-  const isOn = (nd) => lensOk(nd.tag) && yaOf(nd) >= warpYa * 0.9999;
+  const isOn = (nd) => Boolean(nd) && lensOk(nd.tag) && yaOf(nd) >= warpYa * 0.9999;
 
   function draw(ctx, e) {
     const { cx, cy, rr, time, zoom, big, view } = e;
@@ -210,7 +210,7 @@ export function createHistoryLayer() {
         if (!item.nd.connections || !isOn(item.nd)) continue;
         for (const cid of item.nd.connections) {
           const target = byId.get(cid);
-          if (!target || !isOn(target) || item.nd.id > cid) continue;
+          if (!target || !isOn(target) || String(item.nd.id) > String(cid)) continue;
           const qx = lerp((item.x + target.x) / 2, cx, 0.25);
           const qy = lerp((item.y + target.y) / 2, cy, 0.25);
           ctx.beginPath();
