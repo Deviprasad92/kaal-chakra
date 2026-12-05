@@ -103,18 +103,21 @@ export function createHistoryLayer() {
     });
     ctx.setLineDash([]);
 
-    // highlight the era ring of the active/selected node when open
+    // highlight the active/selected era ring when a card is open
     if (open) {
       const er = rr(HISTORY_RING_IDX[open.era]);
       if (er <= big && er >= 8) {
         ctx.beginPath(); ctx.arc(cx, cy, er, 0, TAU);
-        ctx.strokeStyle = `rgba(226,192,125,${0.32 * view * dim})`; ctx.lineWidth = 3.2; ctx.stroke();
+        ctx.strokeStyle = `rgba(226,192,125,${0.34 * view * dim})`; ctx.lineWidth = 3.2; ctx.stroke();
       }
     }
 
-    // nodes
+    // nodes: Story as luminous chronicle milestones, Philosophers as star-mandala thinkers
     const philMode = group === 'phil';
+    const storyMode = group === 'story';
     const breathWave = calm ? 0.5 : 0.5 + 0.5 * Math.sin(time * (TAU / 24));
+    const drawnNodes = [];
+
     for (const p of PLACED) {
       const nd = p.nd, rg = ERAS[p.era], r = rr(HISTORY_RING_IDX[p.era]);
       if (r > big || r < 8) continue;
@@ -131,35 +134,57 @@ export function createHistoryLayer() {
       const isConn = open && linked.has(nd.id) && !sel;
       if (on) pos.set(nd.id, { x, y });
       if (sel) selNode = nd;
-      const fade = open && !linked.has(nd.id) ? lerp(1, 0.25, dim) : 1;
+      const fade = open && !linked.has(nd.id) ? lerp(1, 0.24, dim) : 1;
       const al = lerp(0.38, 1, view) * (on ? 1 : lerp(1, 0.13, view)) * fade;
       const col = mixRgb(rg.glow, TAGC[nd.tag], view); // ghost: era colour, History view: Evidence / Tradition / Both colour
       const coreR = phil && philMode ? size * 0.92 : size;
-      const haloMult = sel ? 3.8 : (isConn ? 3.1 : (phil ? 2.4 : 2.8));
+      const haloR = coreR * (sel ? 4.2 : (isConn ? 3.3 : (storyMode ? 3.5 : 2.7)));
 
-      ctx.beginPath(); ctx.arc(x, y, coreR * haloMult, 0, TAU);
-      ctx.fillStyle = `rgba(${col},${(sel ? 0.28 : isConn ? 0.22 : 0.16) * al})`; ctx.fill();
+      drawnNodes.push({ nd, x, y, a, r, col, al, coreR, sel, isConn, phil });
+
+      // soft radial aura
+      const grad = ctx.createRadialGradient(x, y, 0, x, y, haloR);
+      grad.addColorStop(0, `rgba(${col},${(sel ? 0.34 : isConn ? 0.25 : 0.2) * al})`);
+      grad.addColorStop(0.6, `rgba(${col},${(sel ? 0.12 : 0.07) * al})`);
+      grad.addColorStop(1, `rgba(${col},0)`);
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(x, y, haloR, 0, TAU); ctx.fill();
 
       if (phil) {
-        // Philosopher marker: calm diamond/prism inner facet + warm temple-gold ring
-        const dR = coreR * 1.45;
+        // Philosopher star-marker: 4-point subtle star rays + calm outer orbit ring
+        const rayLen = coreR * (philMode ? 2.45 : 1.9);
+        const orbitR = coreR * (philMode ? 1.85 : 1.55);
+        ctx.strokeStyle = `rgba(226,192,125,${(philMode ? 0.68 : 0.42) * al})`;
+        ctx.lineWidth = sel ? 1.4 : 0.9;
         ctx.beginPath();
-        ctx.moveTo(x, y - dR);
-        ctx.lineTo(x + dR, y);
-        ctx.lineTo(x, y + dR);
-        ctx.lineTo(x - dR, y);
-        ctx.closePath();
-        ctx.strokeStyle = `rgba(226,192,125,${(philMode ? 0.78 : 0.55) * al})`;
-        ctx.lineWidth = sel ? 1.5 : 1.05;
+        ctx.arc(x, y, orbitR, 0, TAU);
         ctx.stroke();
-      } else if (view > 0.35) {
-        // Story chapter bead: soft breathing ring around the story moment
-        const sR = coreR * (1.85 + 0.22 * breathWave);
-        ctx.beginPath(); ctx.arc(x, y, sR, 0, TAU);
-        ctx.strokeStyle = `rgba(${col},${(0.28 + 0.18 * breathWave) * al})`;
+
+        ctx.strokeStyle = `rgba(255,236,190,${(philMode ? 0.72 : 0.45) * al})`;
+        ctx.lineWidth = 0.9;
+        for (let k = 0; k < 4; k++) {
+          const ra = a + k * (Math.PI / 2);
+          ctx.beginPath();
+          ctx.moveTo(x + Math.cos(ra) * (coreR * 0.8), y + Math.sin(ra) * (coreR * 0.8));
+          ctx.lineTo(x + Math.cos(ra) * rayLen, y + Math.sin(ra) * rayLen);
+          ctx.stroke();
+        }
+      } else if (view > 0.3) {
+        // Story chronicle milestone: soft trailing arc along the ring + breathing chapter halo
+        const arcSpan = storyMode ? 0.22 : 0.14;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, a - arcSpan, a);
+        ctx.strokeStyle = `rgba(${col},${(storyMode ? 0.48 : 0.25) * al})`;
+        ctx.lineWidth = storyMode ? 2.2 : 1.4;
+        ctx.stroke();
+
+        const sRingR = coreR * (1.8 + 0.25 * breathWave);
+        ctx.beginPath(); ctx.arc(x, y, sRingR, 0, TAU);
+        ctx.strokeStyle = `rgba(${col},${(0.28 + 0.16 * breathWave) * al})`;
         ctx.lineWidth = 1; ctx.stroke();
       }
 
+      // core bead
       ctx.beginPath(); ctx.arc(x, y, coreR, 0, TAU); ctx.fillStyle = `rgba(${col},${al})`; ctx.fill();
       if (nd.tag === 'both') { ctx.beginPath(); ctx.arc(x, y, coreR * 1.65, 0, TAU); ctx.strokeStyle = `rgba(226,192,125,${0.9 * al})`; ctx.lineWidth = 1.2; ctx.stroke(); }
       if (nd.status === 'full') { // the little turning ring that says "a full story lives here"
@@ -173,6 +198,34 @@ export function createHistoryLayer() {
       if (on || view < 0.5) {
         hits.push({ type: 'history', node: nd, x, y, r: Math.max(12, coreR * 2.4), html: `<b>${nd.name}</b><br>${whenText(nd)} · ${TAG_LABELS[nd.tag]}` });
       }
+    }
+
+    // subtle ambient lineage/chronicle weave when no single card is locked open
+    if (!open && view > 0.5 && (philMode || storyMode) && drawnNodes.length > 1) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const byId = new Map(drawnNodes.map((item) => [item.nd.id, item]));
+      let weaveCount = 0;
+      for (const item of drawnNodes) {
+        if (!item.nd.connections || !isOn(item.nd)) continue;
+        for (const cid of item.nd.connections) {
+          const target = byId.get(cid);
+          if (!target || !isOn(target) || item.nd.id > cid) continue;
+          const qx = lerp((item.x + target.x) / 2, cx, 0.25);
+          const qy = lerp((item.y + target.y) / 2, cy, 0.25);
+          ctx.beginPath();
+          ctx.moveTo(item.x, item.y);
+          ctx.quadraticCurveTo(qx, qy, target.x, target.y);
+          ctx.strokeStyle = philMode
+            ? `rgba(226,192,125,${0.12 * view * item.al * target.al})`
+            : `rgba(${item.col},${0.11 * view * item.al * target.al})`;
+          ctx.lineWidth = 0.85;
+          ctx.stroke();
+          if (++weaveCount > 45) break;
+        }
+        if (weaveCount > 45) break;
+      }
+      ctx.restore();
     }
     // Indra's Net: when a card is open, golden threads grow from its node to every connected node
     if (selected && selNode && view > 0.5 && selNode.connections) {
