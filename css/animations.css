@@ -1,17 +1,20 @@
 /* animations.css — opening sequence, Pralaya (Mahajal → Shunya → first Lita) */
-.ui{transition:opacity 2.2s ease}
+.ui{transition:opacity 1.8s cubic-bezier(.22,1,.36,1)}
 body.opening .ui{opacity:0;pointer-events:none}
+body.opening main.ui .panel,body.opening main.ui .dock{opacity:0;transform:translateY(10px)}
+main.ui .panel,main.ui .dock{transition:opacity .75s cubic-bezier(.22,1,.36,1),transform .85s cubic-bezier(.16,.84,.24,1),border-color .3s ease,box-shadow .4s ease}
+body.revealing main.ui .panel,body.revealing main.ui .dock{opacity:1;transform:none}
 #mahajal{position:fixed;left:0;right:0;bottom:0;height:0;z-index:7;pointer-events:none;
   background:linear-gradient(0deg,#02143a 0%,#06306e 55%,rgba(6,48,110,0) 100%)}
-body.pralaya #mahajal{animation:rise 9s ease-in forwards}
+body.pralaya #mahajal{animation:rise 9s cubic-bezier(.32,0,.67,1) forwards}
 body.pralaya .ui{opacity:0;pointer-events:none}
 body.shunya #mahajal{height:100%;animation:none;background:#000}
 body.shunya #astrolabe{opacity:0}
-#astrolabe{transition:opacity 1.5s}
-body.revealing .ui{transition-duration:3s}
+#astrolabe{transition:opacity 1.5s cubic-bezier(.22,1,.36,1)}
+body.revealing .ui{transition-duration:2.6s}
 body.revealing .topbar.ui{transition-delay:0s}
-body.revealing #modeBar.ui{transition-delay:.6s}
-body.revealing main.ui{transition-delay:1.2s}
+body.revealing #modeBar.ui{transition-delay:.45s}
+body.revealing main.ui{transition-delay:.9s}
 #skipIntro{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:9000;padding:8px 22px;border-radius:999px;border:1px solid rgba(226,192,125,.35);background:rgba(4,5,10,.55);color:rgba(226,192,125,.85);font:500 .7rem 'JetBrains Mono',monospace;letter-spacing:.25em;text-transform:uppercase;cursor:pointer;opacity:0;transition:opacity 1.2s ease,background .25s}
 #skipIntro.show{opacity:1}
 #skipIntro:hover,#skipIntro:focus-visible{background:rgba(226,192,125,.16);outline:none}
