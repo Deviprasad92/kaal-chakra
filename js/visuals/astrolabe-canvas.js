@@ -438,15 +438,21 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
         const nx = cx + Math.cos(a) * (zr - nTrack), ny = cy + Math.sin(a) * (zr - nTrack);
         const curCol = isVedic() ? VCOL.at(1) : COL.at(0);
         if (cur) {
-          const haloR = (8 + 4 * nkPulse) * Math.min(1.6, Math.max(0.85, zoom));
+          const haloR = (11 + 5 * nkPulse) * Math.min(1.8, Math.max(0.95, zoom));
           const ng = ctx.createRadialGradient(nx, ny, 0, nx, ny, haloR);
-          ng.addColorStop(0, `rgba(${curCol},${(0.42 + 0.18 * nkPulse) * zv})`);
-          ng.addColorStop(0.55, `rgba(${curCol},${(0.14 + 0.08 * nkPulse) * zv})`);
+          ng.addColorStop(0, `rgba(${curCol},${(0.55 + 0.2 * nkPulse) * zv})`);
+          ng.addColorStop(0.55, `rgba(${curCol},${(0.2 + 0.1 * nkPulse) * zv})`);
           ng.addColorStop(1, `rgba(${curCol},0)`);
           ctx.fillStyle = ng;
           ctx.beginPath();
           ctx.arc(nx, ny, haloR, 0, TAU);
           ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(nx, ny, 5.2 + 1.2 * nkPulse, 0, TAU);
+          ctx.strokeStyle = `rgba(${curCol},${(0.65 + 0.25 * nkPulse) * zv})`;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
         }
         dot(nx, ny, cur ? (3 + 0.7 * nkPulse) : 1.4, cur ? curCol : '200,200,230', (cur ? (0.85 + 0.15 * nkPulse) : 0.5) * zv);
         if (zoom > 1.5) {
