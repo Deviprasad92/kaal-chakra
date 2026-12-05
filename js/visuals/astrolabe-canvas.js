@@ -311,14 +311,6 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
     ctx.clearRect(0, 0, w, h);
     const { cx, cy } = L, f = s?.f, lvl = s ? s.breathLevel : 0.5, big = Math.hypot(w, h);
 
-    // soft cosmic nebula wash in the void
-    const bgGlow = ctx.createRadialGradient(w * 0.5, h * 0.48, 20, w * 0.5, h * 0.48, Math.max(w, h) * 0.62);
-    bgGlow.addColorStop(0, 'rgba(79,209,197,0.035)');
-    bgGlow.addColorStop(0.45, 'rgba(124,92,255,0.065)');
-    bgGlow.addColorStop(1, 'rgba(4,6,14,0)');
-    ctx.fillStyle = bgGlow;
-    ctx.fillRect(0, 0, w, h);
-
     // unhurried deep-space drift: gliding slowly through an unknown sky
     for (let i = 0; i < stars.length; i++) {
       const st = stars.at(i);
