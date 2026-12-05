@@ -704,3 +704,42 @@ body[data-focus="micro"] .panel.folio::before{width:2px;opacity:1}
     box-shadow:none !important;
   }
 }
+
+/* ---------- Distinct Instrument & Museum Button Characters ---------- */
+.modeswitch{
+  border-radius:4px !important;
+  padding:2px !important;
+  background:rgba(4,5,10,.72) !important;
+  border-color:rgba(226,192,125,.28) !important;
+}
+.modeswitch button{
+  border-radius:3px !important;
+  letter-spacing:.18em !important;
+}
+body[data-mode="science"] .modeswitch{
+  border-color:rgba(79,209,197,.35) !important;
+}
+
+.toolbar{
+  background:rgba(4,5,10,.76) !important;
+  border-color:rgba(226,192,125,.22) !important;
+}
+.toolbar [data-focus]{
+  border-radius:6px !important;
+}
+.toolbar [data-focus].on{
+  border-radius:6px !important;
+}
+.toolbar [data-open],
+.toolbar #codexBtn,
+.toolbar #historyBtn{
+  border-radius:999px;
+}
+
+.dock .controls .seg.boxed{
+  border-radius:6px;
+  background:rgba(4,5,10,.65);
+}
+.dock .controls .seg.boxed button{
+  border-radius:4px;
+}
