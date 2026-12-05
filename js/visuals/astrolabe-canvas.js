@@ -311,20 +311,21 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
     ctx.clearRect(0, 0, w, h);
     const { cx, cy } = L, f = s?.f, lvl = s ? s.breathLevel : 0.5, big = Math.hypot(w, h);
 
-    // starfield (cached offscreen layer + slow drift)
-    if (starCanvas) {
-      const driftX = ((time * 0.002 * 1.2) % 1) * w;
-      ctx.save();
-      ctx.globalAlpha = 0.72;
-      ctx.drawImage(starCanvas, 0, 0, w, h);
-      ctx.globalAlpha = 0.28;
-      ctx.drawImage(starCanvas, driftX - w, 0, w, h);
-      ctx.restore();
-    } else {
-      for (const st of stars) {
-        const x = ((st.x + time * 0.002 * (st.z + 0.2)) % 1) * w;
-        dot(x, st.y * h, 0.4 + st.z * 1.1, '230,230,255', (0.35 + 0.35 * Math.sin(time * (0.6 + st.z) + st.p)) * (0.25 + st.z * 0.5));
-      }
+    // soft cosmic nebula wash in the void
+    const bgGlow = ctx.createRadialGradient(w * 0.5, h * 0.48, 20, w * 0.5, h * 0.48, Math.max(w, h) * 0.62);
+    bgGlow.addColorStop(0, 'rgba(79,209,197,0.035)');
+    bgGlow.addColorStop(0.45, 'rgba(124,92,255,0.065)');
+    bgGlow.addColorStop(1, 'rgba(4,6,14,0)');
+    ctx.fillStyle = bgGlow;
+    ctx.fillRect(0, 0, w, h);
+
+    // animated starfield (drifting + twinkling stars)
+    for (const st of stars) {
+      const x = ((st.x + time * 0.006 * (st.z + 0.25)) % 1) * w;
+      const y = ((st.y + Math.sin(time * 0.15 + st.p) * 0.004) % 1 + 1) % 1 * h;
+      const tw = 0.55 + 0.45 * Math.sin(time * (1.2 + st.z * 1.8) + st.p);
+      const alpha = Math.min(0.95, (0.28 + st.z * 0.55) * tw);
+      dot(x, y, 0.65 + st.z * 1.35, st.z > 0.72 ? '226,192,125' : '215,225,255', alpha);
     }
 
     ctx.globalAlpha = 1 - 0.88 * hv; // the clock fades to a faint shadow in History view (stars and centre stay)
