@@ -20,7 +20,7 @@ const GRAHA_SYM = { Surya: '☉', Chandra: '☽', Mangala: '♂', Budha: '☿', 
 
 // Golden dust for the Rashi belt: fixed positions, so nothing is random per frame
 const fr = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
-const DUST = Array.from({ length: 140 }, (_, i) => ({ a: fr(i + 1) * TAU, o: fr(i + 7.3) * 2 - 1, sp: 0.003 + fr(i + 3.1) * 0.008, s: fr(i + 5.7) > 0.8 ? 2 : 1.2, ph: fr(i + 9.9) * TAU, tw: 0.6 + fr(i + 2.2) * 1.4 }));
+const DUST = Array.from({ length: 320 }, (_, i) => ({ a: fr(i + 1) * TAU, o: fr(i + 7.3) * 2 - 1, sp: 0.004 + fr(i + 3.1) * 0.01, s: 0.9 + fr(i + 5.7) * fr(i + 5.7) * 2.2, ph: fr(i + 9.9) * TAU, tw: 0.8 + fr(i + 2.2) * 2.4, k: Math.floor(fr(i + 4.4) * 3), g: fr(i + 8.8) > 0.82 }));
 
 // g: 0 micro, 1 sky, 2 cosmic
 const RINGS = [
@@ -426,15 +426,23 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
       const zc = isVedic() ? VCOL.at(1) : COL.at(1), zs = L.R * 0.93 / (N - 1) * zoom, zw = Math.min(18, Math.max(6.5, zs * 0.38)); // belt colour, ring spacing, half-width of the belt
       const sunG = s?.grahas?.find((p) => p.name === 'Surya'), cur = sunG ? Math.floor((((sunG.lon % 360) + 360) % 360) / 30) : -1; // the rashi the Sun is in
       ctx.globalCompositeOperation = 'lighter';
-      arc(zr, 0, TAU, zc, 0.06 * zv, zw * 2); // the belt: a soft band of light
-      const shim = 0.5 + 0.5 * Math.sin(time * 0.9); // slow shimmer on the two edges
-      for (const ez of Array.of(zr - zw, zr + zw)) { arc(ez, 0, TAU, zc, (0.05 + 0.03 * shim) * zv, 6); arc(ez, 0, TAU, zc, (0.26 + 0.1 * shim) * zv, 0.9); } // each edge: soft glow + thin bright line
-      const dc = isVedic() ? VCOL.at(0) : COL.at(1); // dust colour: pale gold in Vedic mode, the Science sky gold in Science mode
-      for (const dp of DUST) { // golden dust drifting slowly inside the belt
-        const da = dp.a + time * dp.sp, dr = zr + (dp.o + 0.12 * Math.sin(time * 0.5 + dp.ph)) * zw * 0.92;
-        const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(time * dp.tw + dp.ph));
-        ctx.fillStyle = `rgba(${dc},${0.55 * tw * zv})`;
-        ctx.fillRect(cx + Math.cos(da) * dr - dp.s / 2, cy + Math.sin(da) * dr - dp.s / 2, dp.s, dp.s);
+      arc(zr, 0, TAU, zc, 0.022 * zv, zw * 2); // the belt itself stays almost invisible: the glitter is the show
+      const shim = 0.5 + 0.5 * Math.sin(time * 0.9);
+      for (const ez of Array.of(zr - zw, zr + zw)) arc(ez, 0, TAU, zc, (0.07 + 0.04 * shim) * zv, 0.8); // two faint edge lines
+      const tones = isVedic() ? Array.of(VCOL.at(0), VCOL.at(1), VCOL.at(2)) : Array.of('255,246,220', COL.at(1), '240,205,140'); // glitter shades: pale gold, gold, deep amber
+      for (const dp of DUST) { // festival glitter: drifts slowly, flashes at random, brightest near the two edges and where the light sweeps past
+        const da = dp.a + time * dp.sp, dr = zr + (dp.o + 0.1 * Math.sin(time * 0.5 + dp.ph)) * zw * 0.94;
+        const gx = cx + Math.cos(da) * dr, gy = cy + Math.sin(da) * dr;
+        if (gx < -20 || gx > w + 20 || gy < -20 || gy > h + 20) continue;
+        const edge = Math.abs(dp.o), sweep = Math.pow(0.5 + 0.5 * Math.cos(da - time * 0.35), 4);
+        const flash = Math.pow(Math.max(0, Math.sin(time * dp.tw + dp.ph)), 14); // a short, sharp flash
+        const a = Math.min(1, (0.12 + 0.3 * edge * edge + 0.35 * sweep * (0.4 + edge) + 0.95 * flash) * zv);
+        ctx.fillStyle = `rgba(${tones.at(dp.k)},${a})`;
+        ctx.fillRect(gx - dp.s / 2, gy - dp.s / 2, dp.s, dp.s);
+        if (dp.g && flash > 0.25) { // the big ones throw a small four-point glint
+          const gl = (2 + 5 * flash) * Math.min(1.5, Math.max(0.8, zoom));
+          ctx.fillRect(gx - gl, gy - 0.4, gl * 2, 0.8); ctx.fillRect(gx - 0.4, gy - gl, 0.8, gl * 2);
+        }
       }
       if (cur >= 0) { const sa = (cur * 30 - 90) * Math.PI / 180; arc(zr, sa, sa + Math.PI / 6, zc, (0.12 + 0.05 * Math.sin(time * 1.6)) * zv, zw * 1.7); } // the Sun's rashi glows gently
       ctx.globalCompositeOperation = 'source-over';
