@@ -16,6 +16,7 @@ const VCOL = Array.of('255,232,170', '226,192,125', '214,150,72'); // Vedic mode
 const SIGNS = '♈♉♊♋♌♍♎♏♐♑♒♓'; // the twelve rashi symbols, Mesha to Meena
 const YSPAN = { Satya: '1,728,000 yrs', Treta: '1,296,000 yrs', Dwapara: '864,000 yrs', Kali: '432,000 yrs' };
 const GRAHA = { Surya: '226,192,125', Chandra: '220,230,255', Mangala: '255,120,100', Budha: '79,209,197', Brihaspati: '255,214,140', Shukra: '255,240,200', Shani: '124,92,255', Rahu: '150,150,170', Ketu: '120,120,140' };
+const GRAHA_SYM = { Surya: '☉', Chandra: '☽', Mangala: '♂', Budha: '☿', Brihaspati: '♃', Shukra: '♀', Shani: '♄', Rahu: '☊', Ketu: '☋' };
 
 // g: 0 micro, 1 sky, 2 cosmic
 const RINGS = [
@@ -69,7 +70,7 @@ const fitZoom = (ring) => 1 / (0.07 + 0.93 * ring / (N - 1));
 
 export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onHistoryNode) {
   const ctx = canvas.getContext('2d');
-  let w, h, dpr, stars = [], L = { cx: 0, cy: 0, R: 300 }, zoom = 1, zt = 1;
+  let w, h, dpr, stars = [], starCanvas = null, starCtx = null, L = { cx: 0, cy: 0, R: 300 }, zoom = 1, zt = 1;
   let panX = 0, panY = 0, panXt = 0, panYt = 0, dragging = false, moved = false, dragStart = { x: 0, y: 0 };
   let hudManual = null; // null = auto based on zoom, true = force open, false = force hidden
   let mix = new Array(3).fill(1), mt = new Array(3).fill(1);
@@ -144,6 +145,21 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
     canvas.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     stars = Array.from({ length: 240 }, () => ({ x: Math.random(), y: Math.random(), z: Math.random(), p: Math.random() * TAU }));
+    if (typeof document !== 'undefined') {
+      starCanvas = document.createElement('canvas');
+      starCanvas.width = canvas.width;
+      starCanvas.height = canvas.height;
+      starCtx = starCanvas.getContext('2d');
+      if (starCtx) {
+        starCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        for (const st of stars) {
+          starCtx.beginPath();
+          starCtx.arc(st.x * w, st.y * h, 0.4 + st.z * 1.1, 0, TAU);
+          starCtx.fillStyle = `rgba(230,230,255,${0.35 * (0.25 + st.z * 0.5)})`;
+          starCtx.fill();
+        }
+      }
+    }
     layout();
   }
   addEventListener('resize', resize);
@@ -291,10 +307,20 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
     ctx.clearRect(0, 0, w, h);
     const { cx, cy } = L, f = s?.f, lvl = s ? s.breathLevel : 0.5, big = Math.hypot(w, h);
 
-    // starfield
-    for (const st of stars) {
-      const x = ((st.x + time * 0.002 * (st.z + 0.2)) % 1) * w;
-      dot(x, st.y * h, 0.4 + st.z * 1.1, '230,230,255', (0.35 + 0.35 * Math.sin(time * (0.6 + st.z) + st.p)) * (0.25 + st.z * 0.5));
+    // starfield (cached offscreen layer + slow drift)
+    if (starCanvas) {
+      const driftX = ((time * 0.002 * 1.2) % 1) * w;
+      ctx.save();
+      ctx.globalAlpha = 0.72;
+      ctx.drawImage(starCanvas, 0, 0, w, h);
+      ctx.globalAlpha = 0.28;
+      ctx.drawImage(starCanvas, driftX - w, 0, w, h);
+      ctx.restore();
+    } else {
+      for (const st of stars) {
+        const x = ((st.x + time * 0.002 * (st.z + 0.2)) % 1) * w;
+        dot(x, st.y * h, 0.4 + st.z * 1.1, '230,230,255', (0.35 + 0.35 * Math.sin(time * (0.6 + st.z) + st.p)) * (0.25 + st.z * 0.5));
+      }
     }
 
     ctx.globalAlpha = 1 - 0.88 * hv; // the clock fades to a faint shadow in History view (stars and centre stay)
@@ -434,10 +460,6 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
             const nkPulse = 0.5 + 0.5 * Math.sin(time * (TAU / LITA_S));
             const beltHover = active === 11;
             const showSkyLabels = zoom > 1.5;
-            const GRAHA_SYM = {
-              Surya: '☉', Chandra: '☽', Mangala: '♂', Budha: '☿',
-              Brihaspati: '♃', Shukra: '♀', Shani: '♄', Rahu: '☊', Ketu: '☋'
-            };
             for (let i = 0; i < 27; i++) {
         const a = (i * (360 / 27) - 90) * Math.PI / 180, cur = s && i === s.nakshatraNo;
         const nTrack = Math.max(5, Math.min(11, zw * 0.65));
