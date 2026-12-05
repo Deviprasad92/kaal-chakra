@@ -142,51 +142,52 @@ export function createHistoryLayer() {
 
       drawnNodes.push({ nd, x, y, a, r, col, al, coreR, sel, isConn, phil });
 
+      // radial unit vector from chakra centre -> node (anchors marker to the wheel's geometry)
+      const radLen = Math.hypot(x - cx, y - cy) || 1;
+      const ux = (x - cx) / radLen, uy = (y - cy) / radLen;
+
       // soft radial aura
       const grad = ctx.createRadialGradient(x, y, 0, x, y, haloR);
-      grad.addColorStop(0, `rgba(${col},${(sel ? 0.34 : isConn ? 0.25 : 0.2) * al})`);
+      grad.addColorStop(0, `rgba(${col},${(sel ? 0.36 : isConn ? 0.26 : 0.2) * al})`);
       grad.addColorStop(0.6, `rgba(${col},${(sel ? 0.12 : 0.07) * al})`);
       grad.addColorStop(1, `rgba(${col},0)`);
       ctx.fillStyle = grad;
       ctx.beginPath(); ctx.arc(x, y, haloR, 0, TAU); ctx.fill();
 
       if (phil) {
-        // Philosopher star-marker: 4-point subtle star rays + calm outer orbit ring
-        const rayLen = coreR * (philMode ? 2.45 : 1.9);
-        const orbitR = coreR * (philMode ? 1.85 : 1.55);
-        ctx.strokeStyle = `rgba(226,192,125,${(philMode ? 0.68 : 0.42) * al})`;
-        ctx.lineWidth = sel ? 1.4 : 0.9;
+        // Philosopher astrolabe radial pointer: aligned with wheel radius + subtle golden inner node
+        const tickIn = coreR * (philMode ? 2.2 : 1.6);
+        const tickOut = coreR * (philMode ? 2.5 : 1.8) + (sel ? 3 : 0);
+        ctx.strokeStyle = `rgba(226,192,125,${(philMode ? 0.85 : 0.55) * al})`;
+        ctx.lineWidth = sel ? 1.8 : 1.15;
         ctx.beginPath();
-        ctx.arc(x, y, orbitR, 0, TAU);
+        ctx.moveTo(x - ux * tickIn, y - uy * tickIn);
+        ctx.lineTo(x + ux * tickOut, y + uy * tickOut);
         ctx.stroke();
 
-        ctx.strokeStyle = `rgba(255,236,190,${(philMode ? 0.72 : 0.45) * al})`;
+        // small perpendicular crossbar like an astrolabe graduation
+        const px = -uy, py = ux, barHalf = coreR * (philMode ? 1.35 : 0.95);
+        ctx.strokeStyle = `rgba(255,236,190,${(philMode ? 0.55 : 0.35) * al})`;
         ctx.lineWidth = 0.9;
-        for (let k = 0; k < 4; k++) {
-          const ra = a + k * (Math.PI / 2);
-          ctx.beginPath();
-          ctx.moveTo(x + Math.cos(ra) * (coreR * 0.8), y + Math.sin(ra) * (coreR * 0.8));
-          ctx.lineTo(x + Math.cos(ra) * rayLen, y + Math.sin(ra) * rayLen);
-          ctx.stroke();
-        }
-      } else if (view > 0.3) {
-        // Story chronicle milestone: soft trailing arc along the ring + breathing chapter halo
-        const arcSpan = storyMode ? 0.22 : 0.14;
         ctx.beginPath();
-        ctx.arc(cx, cy, r, a - arcSpan, a);
-        ctx.strokeStyle = `rgba(${col},${(storyMode ? 0.48 : 0.25) * al})`;
-        ctx.lineWidth = storyMode ? 2.2 : 1.4;
+        ctx.moveTo(x - px * barHalf, y - py * barHalf);
+        ctx.lineTo(x + px * barHalf, y + py * barHalf);
         ctx.stroke();
-
-        const sRingR = coreR * (1.8 + 0.25 * breathWave);
-        ctx.beginPath(); ctx.arc(x, y, sRingR, 0, TAU);
-        ctx.strokeStyle = `rgba(${col},${(0.28 + 0.16 * breathWave) * al})`;
-        ctx.lineWidth = 1; ctx.stroke();
+      } else if (view > 0.25) {
+        // Story chronicle arc: sits directly on the ring's curve as a time-beat segment
+        const arcSpan = (storyMode ? 0.16 : 0.1) * (0.85 + 0.15 * breathWave);
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, a - arcSpan, a + arcSpan * 0.5);
+        ctx.strokeStyle = `rgba(${col},${(storyMode ? 0.72 : 0.42) * al})`;
+        ctx.lineWidth = sel ? 3.2 : (storyMode ? 2.4 : 1.6);
+        ctx.stroke();
       }
 
-      // core bead
-      ctx.beginPath(); ctx.arc(x, y, coreR, 0, TAU); ctx.fillStyle = `rgba(${col},${al})`; ctx.fill();
-      if (nd.tag === 'both') { ctx.beginPath(); ctx.arc(x, y, coreR * 1.65, 0, TAU); ctx.strokeStyle = `rgba(226,192,125,${0.9 * al})`; ctx.lineWidth = 1.2; ctx.stroke(); }
+      // clean core bead (no harsh green circle around 'both')
+      const beadR = phil ? coreR * 0.85 : coreR * 0.92;
+      ctx.beginPath(); ctx.arc(x, y, beadR, 0, TAU);
+      ctx.fillStyle = phil ? `rgba(255,236,190,${al})` : `rgba(${col},${al})`;
+      ctx.fill();
       if (nd.status === 'full') { // the little turning ring that says "a full story lives here"
         ctx.setLineDash([3, 4]); ctx.lineDashOffset = -time * 7;
         ctx.beginPath(); ctx.arc(x, y, coreR * 2.25, 0, TAU); ctx.strokeStyle = `rgba(255,243,214,${0.75 * al})`; ctx.lineWidth = 1.1; ctx.stroke();
