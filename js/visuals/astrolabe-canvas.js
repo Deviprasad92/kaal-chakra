@@ -20,7 +20,7 @@ const GRAHA_SYM = { Surya: '☉', Chandra: '☽', Mangala: '♂', Budha: '☿', 
 
 // Golden dust for the Rashi belt: fixed positions, so nothing is random per frame
 const fr = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
-const DUST = Array.from({ length: 320 }, (_, i) => ({ a: fr(i + 1) * TAU, o: fr(i + 7.3) * 2 - 1, sp: 0.004 + fr(i + 3.1) * 0.01, s: 0.9 + fr(i + 5.7) * fr(i + 5.7) * 2.2, ph: fr(i + 9.9) * TAU, tw: 0.8 + fr(i + 2.2) * 2.4, k: Math.floor(fr(i + 4.4) * 3), g: fr(i + 8.8) > 0.82 }));
+const DUST = Array.from({ length: 600 }, (_, i) => ({ a: fr(i + 1) * TAU, o: fr(i + 7.3) * 2 - 1, sp: 0.004 + fr(i + 3.1) * 0.01, s: 0.8 + fr(i + 5.7) * fr(i + 5.7) * 1.8, ph: fr(i + 9.9) * TAU, tw: 0.8 + fr(i + 2.2) * 2.4, k: Math.floor(fr(i + 4.4) * 3) }));
 
 // g: 0 micro, 1 sky, 2 cosmic
 const RINGS = [
@@ -426,23 +426,24 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
       const zc = isVedic() ? VCOL.at(1) : COL.at(1), zs = L.R * 0.93 / (N - 1) * zoom, zw = Math.min(18, Math.max(6.5, zs * 0.38)); // belt colour, ring spacing, half-width of the belt
       const sunG = s?.grahas?.find((p) => p.name === 'Surya'), cur = sunG ? Math.floor((((sunG.lon % 360) + 360) % 360) / 30) : -1; // the rashi the Sun is in
       ctx.globalCompositeOperation = 'lighter';
-      arc(zr, 0, TAU, zc, 0.022 * zv, zw * 2); // the belt itself stays almost invisible: the glitter is the show
-      const shim = 0.5 + 0.5 * Math.sin(time * 0.9);
-      for (const ez of Array.of(zr - zw, zr + zw)) arc(ez, 0, TAU, zc, (0.07 + 0.04 * shim) * zv, 0.8); // two faint edge lines
-      const tones = isVedic() ? Array.of(VCOL.at(0), VCOL.at(1), VCOL.at(2)) : Array.of('255,246,220', COL.at(1), '240,205,140'); // glitter shades: pale gold, gold, deep amber
-      for (const dp of DUST) { // festival glitter: drifts slowly, flashes at random, brightest near the two edges and where the light sweeps past
-        const da = dp.a + time * dp.sp, dr = zr + (dp.o + 0.1 * Math.sin(time * 0.5 + dp.ph)) * zw * 0.94;
+      arc(zr, 0, TAU, zc, 0.012 * zv, zw * 2); // the belt body: almost invisible, like the dark air of a room
+      const breath = 0.8 + 0.2 * Math.sin(time * 0.7); // the light shafts breathe very slowly
+      const bw = zw * 1.1, nb = 6; // each edge throws a shaft of light this wide into the belt
+      for (const sd of Array.of(-1, 1)) for (let j = 0; j < nb; j++) { // soft shaft: strips that fade away from the edge, like sunlight through a window
+        const tj = (j + 0.5) / nb;
+        arc(zr + sd * (zw - tj * bw), 0, TAU, zc, 0.05 * breath * Math.pow(1 - tj, 2) * zv, bw / nb + 0.5);
+      }
+      for (const ez of Array.of(zr - zw, zr + zw)) arc(ez, 0, TAU, zc, 0.04 * zv, 0.8); // the edge lines themselves stay very faint
+      const tones = isVedic() ? Array.of(VCOL.at(0), VCOL.at(1), VCOL.at(2)) : Array.of('255,246,220', COL.at(1), '240,205,140'); // dust shades: pale gold, gold, deep amber
+      for (const dp of DUST) { // floating dust: only the dust inside a shaft of light is seen
+        const da = dp.a + time * dp.sp, oo = Math.max(-1, Math.min(1, dp.o + 0.14 * Math.sin(time * 0.45 + dp.ph))), dr = zr + oo * zw * 0.96;
         const gx = cx + Math.cos(da) * dr, gy = cy + Math.sin(da) * dr;
         if (gx < -20 || gx > w + 20 || gy < -20 || gy > h + 20) continue;
-        const edge = Math.abs(dp.o), sweep = Math.pow(0.5 + 0.5 * Math.cos(da - time * 0.35), 4);
-        const flash = Math.pow(Math.max(0, Math.sin(time * dp.tw + dp.ph)), 14); // a short, sharp flash
-        const a = Math.min(1, (0.12 + 0.3 * edge * edge + 0.35 * sweep * (0.4 + edge) + 0.95 * flash) * zv);
+        const lit = Math.pow(Math.max(0, 1 - (1 - Math.abs(oo)) / 1.1), 2); // 1 at an edge, 0 deep inside the belt
+        const flash = Math.pow(Math.max(0, Math.sin(time * dp.tw + dp.ph)), 8); // a soft sparkle as a speck turns in the light
+        const a = Math.min(1, (0.05 + 0.75 * lit * (0.55 + 0.45 * flash) * breath) * zv);
         ctx.fillStyle = `rgba(${tones.at(dp.k)},${a})`;
         ctx.fillRect(gx - dp.s / 2, gy - dp.s / 2, dp.s, dp.s);
-        if (dp.g && flash > 0.25) { // the big ones throw a small four-point glint
-          const gl = (2 + 5 * flash) * Math.min(1.5, Math.max(0.8, zoom));
-          ctx.fillRect(gx - gl, gy - 0.4, gl * 2, 0.8); ctx.fillRect(gx - 0.4, gy - gl, 0.8, gl * 2);
-        }
       }
       if (cur >= 0) { const sa = (cur * 30 - 90) * Math.PI / 180; arc(zr, sa, sa + Math.PI / 6, zc, (0.12 + 0.05 * Math.sin(time * 1.6)) * zv, zw * 1.7); } // the Sun's rashi glows gently
       ctx.globalCompositeOperation = 'source-over';
