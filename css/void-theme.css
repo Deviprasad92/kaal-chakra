@@ -695,7 +695,17 @@ body[data-focus="micro"] .panel.folio::before{width:2px;opacity:1}
   }
 }
 
-/* ---------- Single Shared Background: Zero Boxes, Pure Floating Typography ---------- */
+/* ---------- AEONARA 2036: Weightless Holographic Telemetry HUD ---------- */
+:root{
+  --hud-gold:rgba(226,192,125,.34);
+  --hud-cyan:rgba(79,209,197,.36);
+  --hud-line:rgba(226,192,125,.18);
+}
+body[data-mode="science"]{
+  --hud-line:rgba(79,209,197,.22);
+}
+
+/* Strip all heavy card boxes and backgrounds */
 .panel,.panel.left,.panel.right,.panel.folio,.dock,
 .breath-card,.sun,.badge,.toolbar,.seg.boxed,.controls input{
   background:transparent !important;
@@ -704,50 +714,179 @@ body[data-focus="micro"] .panel.folio::before{width:2px;opacity:1}
   border-radius:0 !important;
   box-shadow:none !important;
 }
-.panel.folio::before,.panel.folio::after{
-  display:none !important;
-}
-.folio .row,.panel.right .row{
-  border-bottom:0 !important;
-  background:none !important;
-}
-.dock .controls{
-  border-top:0 !important;
-}
-.stat{
-  border-left:0 !important;
-}
+.panel.folio::before,.panel.folio::after{display:none !important}
+.dock .controls{border-top:0 !important}
+.stat{border-left:0 !important}
 
-@media (min-width:1101px){
-  .panel.left{padding:4px 8px}
-  .panel.right{padding:4px 8px;text-align:right}
-  .panel.right .eyebrow{justify-content:flex-end}
-  .panel.right .grahas li{flex-direction:row-reverse}
-  .panel.right .grahas li b{margin-left:0;margin-right:auto}
-  .dock{padding:6px 4px}
+/* Geo calibration reticle in top bar */
+.badge{
+  position:relative;
+  padding:6px 18px !important;
+  border-top:1px solid var(--hud-cyan) !important;
+  border-bottom:1px solid var(--hud-cyan) !important;
+  letter-spacing:.12em !important;
+  color:var(--cyan) !important;
 }
+.badge::before,.badge::after{
+  content:"+";
+  position:absolute;
+  top:50%;
+  transform:translateY(-52%);
+  font:400 11px/1 var(--mono);
+  color:rgba(79,209,197,.65);
+}
+.badge::before{left:4px}
+.badge::after{right:4px}
 
-/* Crisp floating action triggers without heavy card frames */
+/* Holographic command rail (View // Explore) */
+.toolbar{
+  position:relative;
+  padding:6px 18px !important;
+  border-top:1px solid var(--hud-line) !important;
+  border-bottom:1px solid var(--hud-line) !important;
+}
+.toolbar::before,.toolbar::after{
+  content:"";
+  position:absolute;
+  top:50%;
+  width:7px;
+  height:7px;
+  border:1px solid var(--hud-gold);
+  transform:translateY(-50%) rotate(45deg);
+}
+.toolbar::before{left:4px}
+.toolbar::after{right:4px}
+.seg-label::after{content:" //";opacity:.65}
+
+/* Bracketed sci-fi instrument triggers */
 .btn,.seg button,.dtab{
+  position:relative;
   background:transparent !important;
   border:0 !important;
   box-shadow:none !important;
-  border-radius:4px !important;
+  border-radius:0 !important;
+  padding:6px 10px !important;
+  letter-spacing:.16em !important;
+  transition:color .22s ease,text-shadow .22s ease,transform .22s ease;
 }
+.modeswitch button::before,.ctl > .btn::before,.hudbtn::before{content:"[ ";opacity:.42;color:var(--dim)}
+.modeswitch button::after,.ctl > .btn::after,.hudbtn::after{content:" ]";opacity:.42;color:var(--dim)}
+.modeswitch button.on::before,.modeswitch button.on::after{opacity:.95;color:currentColor}
+
 .btn:hover,.seg button:hover,.dtab:hover{
   background:transparent !important;
   color:var(--gold) !important;
+  text-shadow:0 0 12px rgba(226,192,125,.45);
 }
 .seg button.on,.dtab.active{
   background:transparent !important;
   color:var(--gold) !important;
-  text-shadow:0 0 14px rgba(226,192,125,.55);
+  text-shadow:0 0 16px rgba(226,192,125,.65);
 }
-body[data-mode="science"] .modeswitch button.on{
-  color:var(--cyan) !important;
-  text-shadow:0 0 14px rgba(79,209,197,.55);
+.seg button.on::after{
+  content:"";
+  position:absolute;
+  left:10px;
+  right:10px;
+  bottom:1px;
+  height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
 }
+.modeswitch button.on::after{
+  content:" ]";
+  position:static;
+  height:auto;
+  background:none;
+}
+body[data-mode="science"] .modeswitch button.on,
 #sakshiBtn.on,#historyBtn.on{
   color:var(--cyan) !important;
-  text-shadow:0 0 14px rgba(79,209,197,.55);
+  text-shadow:0 0 16px rgba(79,209,197,.65);
+}
+
+/* Floating Left & Right Telemetry Arrays */
+@media (min-width:1101px){
+  .panel.left{
+    padding:6px 12px 6px 16px;
+    border-left:1px solid var(--hud-line) !important;
+  }
+  .panel.right{
+    padding:6px 16px 6px 12px;
+    text-align:right;
+    border-right:1px solid var(--hud-line) !important;
+  }
+  .panel.right .eyebrow{justify-content:flex-end}
+  .panel.right .grahas li{flex-direction:row-reverse}
+  .panel.right .grahas li b{margin-left:0;margin-right:auto}
+}
+
+.eyebrow::after{content:" // SYSTEM READOUT";opacity:.55;font-size:9.5px;letter-spacing:.2em}
+.panel.right .eyebrow::after{content:""}
+.panel.right .eyebrow::before{content:"SIDEREAL TRACK // ";width:auto;height:auto;background:none;opacity:.55;font-size:9.5px;letter-spacing:.2em}
+
+.folio .breath-top b{
+  font-size:32px !important;
+  letter-spacing:.04em;
+  text-shadow:0 0 calc(10px + 16px*var(--breath)) rgba(79,209,197,.55);
+}
+.breath-track{
+  height:2px !important;
+  background:rgba(79,209,197,.14) !important;
+}
+.folio .row{
+  border-bottom:0 !important;
+  background:linear-gradient(90deg,var(--hud-line),transparent 92%) bottom/100% 1px no-repeat !important;
+}
+.panel.right .row{
+  border-bottom:0 !important;
+  background:linear-gradient(270deg,var(--hud-line),transparent 92%) bottom/100% 1px no-repeat !important;
+}
+
+/* Sunrise / Sunset telemetry glyphs */
+.sun-grid{
+  margin-top:14px !important;
+  padding-top:10px;
+  border-top:1px solid var(--hud-line);
+}
+.sun.rise small::before{content:"☀ ";color:var(--gold)}
+.sun.set small::before{content:"☾ ";color:#b4a2ff}
+
+/* Bottom Deep-Time Horizon Telemetry */
+@media (min-width:1101px){
+  .dock{
+    padding:10px 8px 6px;
+    border-top:1px solid var(--hud-line) !important;
+  }
+}
+.stat{
+  position:relative;
+  padding-left:16px !important;
+}
+.stat:first-child{padding-left:0 !important}
+.stat small::before{
+  content:"◈ ";
+  color:var(--gold);
+  opacity:.75;
+}
+.stat:nth-child(2) small::before{color:var(--cyan)}
+.stat:nth-child(3) small::before{content:"◎ ";color:var(--gold)}
+.stat:nth-child(4) small::before{content:"✦ ";color:var(--violet)}
+
+.dock .controls{
+  margin-top:10px !important;
+  padding-top:8px !important;
+  border-top:1px solid rgba(255,255,255,.06) !important;
+}
+.controls input{
+  border-bottom:1px solid var(--hud-line) !important;
+  padding:4px 8px !important;
+}
+#pralayaBtn{
+  border:1px solid rgba(226,192,125,.42) !important;
+  padding:6px 14px !important;
+  color:var(--gold) !important;
+}
+#pralayaBtn:hover{
+  border-color:var(--gold) !important;
+  box-shadow:0 0 18px rgba(226,192,125,.35) !important;
 }
