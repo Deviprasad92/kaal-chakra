@@ -695,96 +695,59 @@ body[data-focus="micro"] .panel.folio::before{width:2px;opacity:1}
   }
 }
 
-@media (max-width:1100px){
-  .panel,.panel.left,.panel.right,.dock{
-    background:linear-gradient(180deg,rgba(8,10,18,.72),rgba(4,5,10,.84)) !important;
-    border:0 !important;
-    border-top:1px solid rgba(226,192,125,.22) !important;
-    border-radius:12px !important;
-    box-shadow:none !important;
-  }
+/* ---------- Single Shared Background: Zero Boxes, Pure Floating Typography ---------- */
+.panel,.panel.left,.panel.right,.panel.folio,.dock,
+.breath-card,.sun,.badge,.toolbar,.seg.boxed,.controls input{
+  background:transparent !important;
+  background-image:none !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+}
+.panel.folio::before,.panel.folio::after{
+  display:none !important;
+}
+.folio .row,.panel.right .row{
+  border-bottom:0 !important;
+  background:none !important;
+}
+.dock .controls{
+  border-top:0 !important;
+}
+.stat{
+  border-left:0 !important;
 }
 
-/* ---------- Stark / 10-Year Spatial Telemetry & Floating Readouts ---------- */
 @media (min-width:1101px){
-  .panel,.panel.left,.panel.right,.dock{
-    background:none !important;
-    border:0 !important;
-    border-radius:0 !important;
-    box-shadow:none !important;
-  }
-  .panel.left{
-    padding:6px 10px 6px 18px;
-    background:linear-gradient(90deg,rgba(4,5,10,.62),rgba(4,5,10,0) 92%) !important;
-  }
-  .panel.right{
-    padding:6px 18px 6px 10px;
-    text-align:right;
-    background:linear-gradient(270deg,rgba(4,5,10,.62),rgba(4,5,10,0) 92%) !important;
-  }
-  .panel.right .eyebrow{
-    justify-content:flex-end;
-  }
-  .panel.right .row{
-    border-bottom:0;
-    background:linear-gradient(270deg,rgba(226,192,125,.26),rgba(226,192,125,0)) bottom/100% 1px no-repeat;
-  }
-  .panel.right .grahas li{
-    flex-direction:row-reverse;
-  }
-  .panel.right .grahas li b{
-    margin-left:0;
-    margin-right:auto;
-  }
-  .dock{
-    padding:12px 6px 6px;
-    border-top:1px solid rgba(226,192,125,.22) !important;
-    background:linear-gradient(180deg,rgba(4,5,10,0),rgba(4,5,10,.76) 55%,rgba(4,5,10,.9) 100%) !important;
-  }
-  .dock .controls{
-    border-top-color:rgba(226,192,125,.14);
-  }
-  .stat{
-    border-left-color:rgba(226,192,125,.18);
-  }
+  .panel.left{padding:4px 8px}
+  .panel.right{padding:4px 8px;text-align:right}
+  .panel.right .eyebrow{justify-content:flex-end}
+  .panel.right .grahas li{flex-direction:row-reverse}
+  .panel.right .grahas li b{margin-left:0;margin-right:auto}
+  .dock{padding:6px 4px}
 }
 
-/* Crisp holographic/telemetry console controls */
-.modeswitch{
+/* Crisp floating action triggers without heavy card frames */
+.btn,.seg button,.dtab{
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
   border-radius:4px !important;
-  padding:2px !important;
-  background:rgba(6,9,18,.78) !important;
-  border-color:rgba(226,192,125,.3) !important;
 }
-.modeswitch button{
-  border-radius:3px !important;
-  letter-spacing:.18em !important;
+.btn:hover,.seg button:hover,.dtab:hover{
+  background:transparent !important;
+  color:var(--gold) !important;
 }
-body[data-mode="science"] .modeswitch{
-  border-color:rgba(79,209,197,.42) !important;
+.seg button.on,.dtab.active{
+  background:transparent !important;
+  color:var(--gold) !important;
+  text-shadow:0 0 14px rgba(226,192,125,.55);
 }
-
-.toolbar{
-  background:rgba(6,9,18,.78) !important;
-  border-color:rgba(226,192,125,.24) !important;
-  box-shadow:0 10px 34px rgba(0,0,0,.55),0 0 18px rgba(79,209,197,.06) !important;
+body[data-mode="science"] .modeswitch button.on{
+  color:var(--cyan) !important;
+  text-shadow:0 0 14px rgba(79,209,197,.55);
 }
-.toolbar [data-focus]{
-  border-radius:5px !important;
-}
-.toolbar [data-focus].on{
-  border-radius:5px !important;
-}
-.toolbar [data-open],
-.toolbar #codexBtn,
-.toolbar #historyBtn{
-  border-radius:999px;
-}
-
-.dock .controls .seg.boxed{
-  border-radius:6px;
-  background:rgba(6,9,18,.72);
-}
-.dock .controls .seg.boxed button{
-  border-radius:4px;
+#sakshiBtn.on,#historyBtn.on{
+  color:var(--cyan) !important;
+  text-shadow:0 0 14px rgba(79,209,197,.55);
 }
