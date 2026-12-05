@@ -804,16 +804,22 @@ body[data-mode="science"] .modeswitch button.on,
   text-shadow:0 0 16px rgba(79,209,197,.65);
 }
 
-/* Floating Left & Right Telemetry Arrays */
+/* Deep cosmic backdrop: not pitch-black, subtle nebula depth */
+html,body{
+  background:
+    radial-gradient(ellipse 75% 55% at 50% 48%, rgba(34,26,68,.42) 0%, rgba(11,15,34,.28) 48%, #04060e 100%) fixed !important;
+}
+
+/* Floating Left & Right Telemetry Arrays (zero side border lines) */
 @media (min-width:1101px){
   .panel.left{
-    padding:6px 12px 6px 16px;
-    border-left:1px solid var(--hud-line) !important;
+    padding:6px 10px;
+    border-left:0 !important;
   }
   .panel.right{
-    padding:6px 16px 6px 12px;
+    padding:6px 10px;
     text-align:right;
-    border-right:1px solid var(--hud-line) !important;
+    border-right:0 !important;
   }
   .panel.right .eyebrow{justify-content:flex-end}
   .panel.right .grahas li{flex-direction:row-reverse}
