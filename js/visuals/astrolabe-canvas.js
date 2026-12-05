@@ -319,13 +319,19 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
     ctx.fillStyle = bgGlow;
     ctx.fillRect(0, 0, w, h);
 
-    // animated starfield (drifting + twinkling stars)
-    for (const st of stars) {
-      const x = ((st.x + time * 0.006 * (st.z + 0.25)) % 1) * w;
-      const y = ((st.y + Math.sin(time * 0.15 + st.p) * 0.004) % 1 + 1) % 1 * h;
-      const tw = 0.55 + 0.45 * Math.sin(time * (1.2 + st.z * 1.8) + st.p);
-      const alpha = Math.min(0.95, (0.28 + st.z * 0.55) * tw);
-      dot(x, y, 0.65 + st.z * 1.35, st.z > 0.72 ? '226,192,125' : '215,225,255', alpha);
+    // unhurried deep-space drift: gliding slowly through an unknown sky
+    for (let i = 0; i < stars.length; i++) {
+      const st = stars.at(i);
+      const depth = 0.25 + st.z * 0.75;
+      const driftX = time * 0.0014 * depth;
+      const driftY = time * 0.00055 * depth + Math.sin(time * 0.08 + st.p) * 0.008;
+      const x = (((st.x + driftX) % 1) + 1) % 1 * w;
+      const y = (((st.y + driftY) % 1) + 1) % 1 * h;
+      const blink = 0.5 + 0.5 * Math.sin(time * (0.65 + st.z * 1.1) + st.p);
+      const alpha = (0.14 + st.z * 0.34) * (0.35 + 0.65 * (blink * blink));
+      const radius = 0.45 + st.z * 1.1;
+      const tone = i % 9 === 0 ? '226,192,125' : (i % 7 === 0 ? '145,175,255' : '216,222,248');
+      dot(x, y, radius, tone, alpha);
     }
 
     ctx.globalAlpha = 1 - 0.88 * hv; // the clock fades to a faint shadow in History view (stars and centre stay)
