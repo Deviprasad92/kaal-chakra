@@ -627,3 +627,31 @@ body[data-mode="vedic"] .panel .eyebrow{color:var(--gold)}
 .bar-cap{letter-spacing:.12em;gap:10px;white-space:nowrap}
 .row{gap:8px}
 .row b{font-size:12px;font-weight:400}
+
+/* ---------- Step 2: Folio skin (prototype on the left card only) ---------- */
+.folio{--accent:var(--gold);--accent-rgb:226,192,125}
+body[data-mode="science"] .folio{--accent:var(--cyan);--accent-rgb:79,209,197}
+
+.panel.folio{border:0;border-radius:0;box-shadow:none;padding-left:22px;
+  background:linear-gradient(90deg,rgba(4,5,10,.78),rgba(4,5,10,.5) 72%,rgba(4,5,10,0))}
+.panel.folio::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:1px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(var(--accent-rgb),0),rgba(var(--accent-rgb),.9) 18%,rgba(var(--accent-rgb),.9) 82%,rgba(var(--accent-rgb),0));
+  box-shadow:0 0 calc(5px + 12px*var(--breath)) rgba(var(--accent-rgb),calc(.25 + .5*var(--breath)));
+  opacity:calc(.55 + .45*var(--breath))}
+.panel.folio::after{content:"";position:absolute;left:0;top:10px;bottom:10px;width:11px;pointer-events:none;
+  background:linear-gradient(rgba(var(--accent-rgb),.85),rgba(var(--accent-rgb),.85)) top left/11px 1px no-repeat,
+             linear-gradient(rgba(var(--accent-rgb),.85),rgba(var(--accent-rgb),.85)) bottom left/11px 1px no-repeat}
+body[data-focus] .panel.folio{box-shadow:none}
+body[data-focus="micro"] .panel.folio::before{width:2px;opacity:1}
+
+.folio .mode-tag{border:0;padding:0;opacity:.8}
+.folio .breath-card{background:none;border:0;border-radius:0;padding:2px 0 8px;margin-bottom:6px}
+.folio .breath-top{color:var(--accent)}
+.folio .breath-top b{font-size:34px;letter-spacing:.03em;text-shadow:0 0 calc(8px + 14px*var(--breath)) rgba(var(--accent-rgb),.45)}
+.folio .breath-top span{color:rgba(var(--accent-rgb),.85)}
+.folio .breath-track i{background:linear-gradient(90deg,rgba(var(--accent-rgb),0),var(--accent));box-shadow:0 0 8px rgba(var(--accent-rgb),.7)}
+.folio .row{border-bottom:0;background:linear-gradient(90deg,rgba(var(--accent-rgb),.28),rgba(var(--accent-rgb),0)) bottom/100% 1px no-repeat}
+.folio .sun{background:none;border-radius:0;border-left:0;border-right:0;border-bottom:0;padding:8px 0 0}
+.folio .sun.rise,.folio .sun.set{border-top-width:1px}
+.folio .bar-track{height:2px}
+@media (min-width:1101px) and (max-height:860px){ .folio .breath-top b{font-size:26px} }
