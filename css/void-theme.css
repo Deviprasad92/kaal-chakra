@@ -585,6 +585,10 @@ body[data-focus="cosmic"] .panel.right{
 body[data-mode="science"] .panel .eyebrow{color:var(--cyan)}
 body[data-mode="vedic"] .panel .eyebrow{color:var(--gold)}
 
+html,body{
+  background:radial-gradient(ellipse at 50% 46%,#090a14 0%,#04050a 70%) fixed !important;
+}
+
 /* Manvantaras / inspector smooth expand inside dock */
 .dock .manus,.dock .inspector{
   transition:opacity .3s cubic-bezier(.22,1,.36,1),transform .32s cubic-bezier(.22,1,.36,1);
