@@ -103,7 +103,18 @@ export function createHistoryLayer() {
     });
     ctx.setLineDash([]);
 
+    // highlight the era ring of the active/selected node when open
+    if (open) {
+      const er = rr(HISTORY_RING_IDX[open.era]);
+      if (er <= big && er >= 8) {
+        ctx.beginPath(); ctx.arc(cx, cy, er, 0, TAU);
+        ctx.strokeStyle = `rgba(226,192,125,${0.32 * view * dim})`; ctx.lineWidth = 3.2; ctx.stroke();
+      }
+    }
+
     // nodes
+    const philMode = group === 'phil';
+    const breathWave = calm ? 0.5 : 0.5 + 0.5 * Math.sin(time * (TAU / 24));
     for (const p of PLACED) {
       const nd = p.nd, rg = ERAS[p.era], r = rr(HISTORY_RING_IDX[p.era]);
       if (r > big || r < 8) continue;
@@ -116,25 +127,51 @@ export function createHistoryLayer() {
         continue;
       }
       const a = p.a0 + SPIN[p.era] * time, x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
-      const on = isOn(nd), sel = nd.id === selected;
+      const on = isOn(nd), sel = nd.id === selected, phil = isPhil(nd);
+      const isConn = open && linked.has(nd.id) && !sel;
       if (on) pos.set(nd.id, { x, y });
       if (sel) selNode = nd;
-      const fade = open && !linked.has(nd.id) ? lerp(1, 0.3, dim) : 1;
+      const fade = open && !linked.has(nd.id) ? lerp(1, 0.25, dim) : 1;
       const al = lerp(0.38, 1, view) * (on ? 1 : lerp(1, 0.13, view)) * fade;
       const col = mixRgb(rg.glow, TAGC[nd.tag], view); // ghost: era colour, History view: Evidence / Tradition / Both colour
-      ctx.beginPath(); ctx.arc(x, y, size * (sel ? 3.6 : 2.6), 0, TAU); ctx.fillStyle = `rgba(${col},${0.18 * al})`; ctx.fill();
-      ctx.beginPath(); ctx.arc(x, y, size, 0, TAU); ctx.fillStyle = `rgba(${col},${al})`; ctx.fill();
-      if (nd.tag === 'both') { ctx.beginPath(); ctx.arc(x, y, size * 1.7, 0, TAU); ctx.strokeStyle = `rgba(226,192,125,${0.9 * al})`; ctx.lineWidth = 1.2; ctx.stroke(); }
+      const coreR = phil && philMode ? size * 0.92 : size;
+      const haloMult = sel ? 3.8 : (isConn ? 3.1 : (phil ? 2.4 : 2.8));
+
+      ctx.beginPath(); ctx.arc(x, y, coreR * haloMult, 0, TAU);
+      ctx.fillStyle = `rgba(${col},${(sel ? 0.28 : isConn ? 0.22 : 0.16) * al})`; ctx.fill();
+
+      if (phil) {
+        // Philosopher marker: calm diamond/prism inner facet + warm temple-gold ring
+        const dR = coreR * 1.45;
+        ctx.beginPath();
+        ctx.moveTo(x, y - dR);
+        ctx.lineTo(x + dR, y);
+        ctx.lineTo(x, y + dR);
+        ctx.lineTo(x - dR, y);
+        ctx.closePath();
+        ctx.strokeStyle = `rgba(226,192,125,${(philMode ? 0.78 : 0.55) * al})`;
+        ctx.lineWidth = sel ? 1.5 : 1.05;
+        ctx.stroke();
+      } else if (view > 0.35) {
+        // Story chapter bead: soft breathing ring around the story moment
+        const sR = coreR * (1.85 + 0.22 * breathWave);
+        ctx.beginPath(); ctx.arc(x, y, sR, 0, TAU);
+        ctx.strokeStyle = `rgba(${col},${(0.28 + 0.18 * breathWave) * al})`;
+        ctx.lineWidth = 1; ctx.stroke();
+      }
+
+      ctx.beginPath(); ctx.arc(x, y, coreR, 0, TAU); ctx.fillStyle = `rgba(${col},${al})`; ctx.fill();
+      if (nd.tag === 'both') { ctx.beginPath(); ctx.arc(x, y, coreR * 1.65, 0, TAU); ctx.strokeStyle = `rgba(226,192,125,${0.9 * al})`; ctx.lineWidth = 1.2; ctx.stroke(); }
       if (nd.status === 'full') { // the little turning ring that says "a full story lives here"
         ctx.setLineDash([3, 4]); ctx.lineDashOffset = -time * 7;
-        ctx.beginPath(); ctx.arc(x, y, size * 2.3, 0, TAU); ctx.strokeStyle = `rgba(255,243,214,${0.75 * al})`; ctx.lineWidth = 1.1; ctx.stroke();
+        ctx.beginPath(); ctx.arc(x, y, coreR * 2.25, 0, TAU); ctx.strokeStyle = `rgba(255,243,214,${0.75 * al})`; ctx.lineWidth = 1.1; ctx.stroke();
         ctx.setLineDash([]);
       }
-      if (view > 0.5 && on && (sel || zoom > 1.7)) {
-        labels.push({ x, y, name: nd.name, rank: sel ? 0 : linked.has(nd.id) ? 1 : 3, alpha: view * fade });
+      if (view > 0.5 && on && (sel || isConn || zoom > 1.45)) {
+        labels.push({ x, y, name: nd.name, rank: sel ? 0 : isConn ? 1 : 3, alpha: view * fade });
       }
       if (on || view < 0.5) {
-        hits.push({ type: 'history', node: nd, x, y, r: Math.max(12, size * 2.4), html: `<b>${nd.name}</b><br>${whenText(nd)} · ${TAG_LABELS[nd.tag]}` });
+        hits.push({ type: 'history', node: nd, x, y, r: Math.max(12, coreR * 2.4), html: `<b>${nd.name}</b><br>${whenText(nd)} · ${TAG_LABELS[nd.tag]}` });
       }
     }
     // Indra's Net: when a card is open, golden threads grow from its node to every connected node
