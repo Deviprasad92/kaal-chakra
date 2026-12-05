@@ -431,10 +431,24 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
         }
         ctx.textAlign = 'left';
       }
+            const nkPulse = 0.5 + 0.5 * Math.sin(time * (TAU / LITA_S));
             for (let i = 0; i < 27; i++) {
         const a = (i * (360 / 27) - 90) * Math.PI / 180, cur = s && i === s.nakshatraNo;
-        const nx = cx + Math.cos(a) * (zr - 9), ny = cy + Math.sin(a) * (zr - 9);
-        dot(nx, ny, cur ? 3.2 : 1.4, cur ? COL.at(0) : '200,200,230', (cur ? 1 : 0.5) * zv);
+        const nTrack = Math.max(5, Math.min(11, zw * 0.65));
+        const nx = cx + Math.cos(a) * (zr - nTrack), ny = cy + Math.sin(a) * (zr - nTrack);
+        const curCol = isVedic() ? VCOL.at(1) : COL.at(0);
+        if (cur) {
+          const haloR = (8 + 4 * nkPulse) * Math.min(1.6, Math.max(0.85, zoom));
+          const ng = ctx.createRadialGradient(nx, ny, 0, nx, ny, haloR);
+          ng.addColorStop(0, `rgba(${curCol},${(0.42 + 0.18 * nkPulse) * zv})`);
+          ng.addColorStop(0.55, `rgba(${curCol},${(0.14 + 0.08 * nkPulse) * zv})`);
+          ng.addColorStop(1, `rgba(${curCol},0)`);
+          ctx.fillStyle = ng;
+          ctx.beginPath();
+          ctx.arc(nx, ny, haloR, 0, TAU);
+          ctx.fill();
+        }
+        dot(nx, ny, cur ? (3 + 0.7 * nkPulse) : 1.4, cur ? curCol : '200,200,230', (cur ? (0.85 + 0.15 * nkPulse) : 0.5) * zv);
         if (zoom > 1.5) {
           const fs = Math.min(13, 7 + zoom * 1.1), right = Math.cos(a) > 0, tx = nx + (right ? -6 : 6), ty = ny + fs * 0.35, label = T(NAKSHATRAS.at(i));
           ctx.font = `${fs.toFixed(1)}px "JetBrains Mono", monospace`;
