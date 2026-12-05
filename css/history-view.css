@@ -79,6 +79,19 @@ body:not(.history-mode) .hgroup{display:none}
 @media (max-width:1100px){ /* phone and tablet: bottom sheet (full mobile pass comes in Step 6) */
   .hcard{left:0;right:0;top:auto;bottom:0;width:auto;max-height:70vh;border-radius:18px 18px 0 0;padding:20px 16px 28px}
 }
+/* Museum folio header accent on History card */
+.hcard::before{
+  content:"AEONARA · CHRONICLE & THOUGHT";
+  display:block;
+  font:500 9.5px/1 'JetBrains Mono',monospace;
+  letter-spacing:.26em;
+  color:#7a5522;
+  opacity:.85;
+  margin-bottom:10px;
+  padding-bottom:8px;
+  border-bottom:1px solid rgba(122,85,34,.28);
+}
+
 @media (prefers-reduced-motion:reduce){
   body .panel, body .dock, body .legend, .hcard{transition-duration:.01s !important}
 }
