@@ -350,6 +350,10 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
       const r = rr(i), vis = Math.max(0, Math.min(1, reveal * (N + 2) - i));
       if (!vis || r > big) continue;
       const ringObj = RINGS.at(i);
+      const grp = ringObj.g ?? 0;
+      const c = (isVedic() ? VCOL : COL).at(grp);
+      const on = active === i;
+      const al = vis * (mix.at(grp) ?? 1);
       arc(r, 0, TAU, c, (ringObj.band ? 0.035 : 0.02 + (on ? 0.04 : 0)) * al, 6); // faint halo around the line
       arc(r, 0, TAU, c, (ringObj.band ? 0.24 : 0.14 + (on ? 0.3 : 0)) * al, 1); // thin bright line
       arc(r, 0, TAU, c, (ringObj.band ? 0.22 : 0.12 + (on ? 0.3 : 0)) * al, 1);
