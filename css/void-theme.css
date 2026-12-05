@@ -619,3 +619,11 @@ body[data-mode="vedic"] .panel .eyebrow{color:var(--gold)}
 
 /* big numbers go back to the voice, with lining figures */
 .stat b,.sun b,.breath-top b{font-family:var(--voice);font-variant-numeric:lining-nums tabular-nums}
+
+/* ---------- Type system v1: fixes after first look ---------- */
+:root{--t-label:14px}
+.btn,.seg button,.dtab,.seg-label,.eyebrow,.sub-title,.row span,.manus button,.tip,.grahas li{font-variant-numeric:lining-nums}
+.breath-legend{letter-spacing:.1em;white-space:nowrap}
+.bar-cap{letter-spacing:.12em;gap:10px;white-space:nowrap}
+.row{gap:8px}
+.row b{font-size:12px;font-weight:400}
