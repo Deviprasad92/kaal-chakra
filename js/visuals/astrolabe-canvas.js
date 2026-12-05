@@ -18,6 +18,10 @@ const YSPAN = { Satya: '1,728,000 yrs', Treta: '1,296,000 yrs', Dwapara: '864,00
 const GRAHA = { Surya: '226,192,125', Chandra: '220,230,255', Mangala: '255,120,100', Budha: '79,209,197', Brihaspati: '255,214,140', Shukra: '255,240,200', Shani: '124,92,255', Rahu: '150,150,170', Ketu: '120,120,140' };
 const GRAHA_SYM = { Surya: '☉', Chandra: '☽', Mangala: '♂', Budha: '☿', Brihaspati: '♃', Shukra: '♀', Shani: '♄', Rahu: '☊', Ketu: '☋' };
 
+// Golden dust for the Rashi belt: fixed positions, so nothing is random per frame
+const fr = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+const DUST = Array.from({ length: 140 }, (_, i) => ({ a: fr(i + 1) * TAU, o: fr(i + 7.3) * 2 - 1, sp: 0.003 + fr(i + 3.1) * 0.008, s: fr(i + 5.7) > 0.8 ? 2 : 1.2, ph: fr(i + 9.9) * TAU, tw: 0.6 + fr(i + 2.2) * 1.4 }));
+
 // g: 0 micro, 1 sky, 2 cosmic
 const RINGS = [
   { n: 'Lita', s: fmtSpan(LITA_S), g: 0, d: `One yogic breath: Puraka, Kumbhaka, Rechaka, ${BREATH_PHASE_S} s each. ${fmtInt(LITA_PER_DAY)} Litas make a day.` },
@@ -419,11 +423,19 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
     // zodiac band (ring 11): 12 Rashi ticks, 27 Nakshatra points, 9 Grahas
     const zv = Math.max(0, Math.min(1, reveal * (N + 2) - 11)) * mix.at(1), zr = rr(11);
     if (zv && zr < big) {
-      const zc = isVedic() ? VCOL.at(1) : COL.at(1), zs = L.R * 0.93 / (N - 1) * zoom, zw = Math.min(14, Math.max(5, zs * 0.3)); // belt colour, ring spacing, half-width of the belt
+      const zc = isVedic() ? VCOL.at(1) : COL.at(1), zs = L.R * 0.93 / (N - 1) * zoom, zw = Math.min(18, Math.max(6.5, zs * 0.38)); // belt colour, ring spacing, half-width of the belt
       const sunG = s?.grahas?.find((p) => p.name === 'Surya'), cur = sunG ? Math.floor((((sunG.lon % 360) + 360) % 360) / 30) : -1; // the rashi the Sun is in
       ctx.globalCompositeOperation = 'lighter';
-      arc(zr, 0, TAU, zc, 0.045 * zv, zw * 2); // the belt: a soft band of light
-      arc(zr - zw, 0, TAU, zc, 0.16 * zv, 0.8); arc(zr + zw, 0, TAU, zc, 0.16 * zv, 0.8); // its two edges
+      arc(zr, 0, TAU, zc, 0.06 * zv, zw * 2); // the belt: a soft band of light
+      const shim = 0.5 + 0.5 * Math.sin(time * 0.9); // slow shimmer on the two edges
+      for (const ez of Array.of(zr - zw, zr + zw)) { arc(ez, 0, TAU, zc, (0.05 + 0.03 * shim) * zv, 6); arc(ez, 0, TAU, zc, (0.26 + 0.1 * shim) * zv, 0.9); } // each edge: soft glow + thin bright line
+      const dc = isVedic() ? VCOL.at(0) : COL.at(1); // dust colour: pale gold in Vedic mode, the Science sky gold in Science mode
+      for (const dp of DUST) { // golden dust drifting slowly inside the belt
+        const da = dp.a + time * dp.sp, dr = zr + (dp.o + 0.12 * Math.sin(time * 0.5 + dp.ph)) * zw * 0.92;
+        const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(time * dp.tw + dp.ph));
+        ctx.fillStyle = `rgba(${dc},${0.55 * tw * zv})`;
+        ctx.fillRect(cx + Math.cos(da) * dr - dp.s / 2, cy + Math.sin(da) * dr - dp.s / 2, dp.s, dp.s);
+      }
       if (cur >= 0) { const sa = (cur * 30 - 90) * Math.PI / 180; arc(zr, sa, sa + Math.PI / 6, zc, (0.12 + 0.05 * Math.sin(time * 1.6)) * zv, zw * 1.7); } // the Sun's rashi glows gently
       ctx.globalCompositeOperation = 'source-over';
       for (let i = 0; i < 12; i++) {
