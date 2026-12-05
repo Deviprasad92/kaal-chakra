@@ -12,6 +12,7 @@ import { LITA_S, DANDA_S, GHADI_S, PRAHARA_S, DAY_S, LITA_PER_DANDA, LITA_PER_DA
 
 const TAU = Math.PI * 2, N = 17;
 const COL = Array.of('79,209,197', '226,192,125', '124,92,255'); // micro · sky · cosmic
+const VCOL = Array.of('255,232,170', '226,192,125', '214,150,72'); // Vedic mode: pale gold · gold · deep amber
 const YSPAN = { Satya: '1,728,000 yrs', Treta: '1,296,000 yrs', Dwapara: '864,000 yrs', Kali: '432,000 yrs' };
 const GRAHA = { Surya: '226,192,125', Chandra: '220,230,255', Mangala: '255,120,100', Budha: '79,209,197', Brihaspati: '255,214,140', Shukra: '255,240,200', Shani: '124,92,255', Rahu: '150,150,170', Ketu: '120,120,140' };
 
@@ -348,18 +349,25 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
       const r = rr(i), vis = Math.max(0, Math.min(1, reveal * (N + 2) - i));
       if (!vis || r > big) continue;
       const ringObj = RINGS.at(i);
-      const g = ringObj.g, c = COL.at(g), al = mix.at(g) * vis, on = i === active;
+      arc(r, 0, TAU, c, (ringObj.band ? 0.035 : 0.02 + (on ? 0.04 : 0)) * al, 6); // faint halo around the line
+      arc(r, 0, TAU, c, (ringObj.band ? 0.24 : 0.14 + (on ? 0.3 : 0)) * al, 1); // thin bright line
       arc(r, 0, TAU, c, (ringObj.band ? 0.22 : 0.12 + (on ? 0.3 : 0)) * al, 1);
 
       if (f && f.at(i) != null) {
         const prog = f.at(i);
         const a0 = -Math.PI / 2, a1 = a0 + prog * TAU;
-        arc(r, a0, a1, c, (on ? 0.95 : 0.65) * al, on ? 2.6 : 1.6);
-        dot(cx + Math.cos(a1) * r, cy + Math.sin(a1) * r, on ? 3.5 : 2.2, c, al);
+        arc(r, a0, a1, c, (on ? 0.14 : 0.07) * al, on ? 7 : 5); // soft glow under the progress light
+        arc(r, a0, a1, c, (on ? 0.9 : 0.65) * al, on ? 2.2 : 1.4); // bright core
+        const hx = cx + Math.cos(a1) * r, hy = cy + Math.sin(a1) * r, hr = on ? 13 : 9;
+        const hg2 = ctx.createRadialGradient(hx, hy, 0, hx, hy, hr);
+        hg2.addColorStop(0, `rgba(${c},${0.6 * al})`); hg2.addColorStop(0.4, `rgba(${c},${0.16 * al})`); hg2.addColorStop(1, `rgba(${c},0)`);
+        ctx.fillStyle = hg2; ctx.beginPath(); ctx.arc(hx, hy, hr, 0, TAU); ctx.fill();
+        dot(hx, hy, on ? 2.3 : 1.6, '255,246,220', al); // the bright head of the progress light
       }
 
       const step = L.R * 0.93 / (N - 1) * zoom;
       const isMajor = (i === 0 || i === 4 || i === 11 || i === 16);
+      ctx.globalCompositeOperation = 'source-over'; // text goes back to normal drawing
       if ((on || (isMajor && step > 10) || step > 22) && r > 14) {
         const { name, span } = ringInfo(i, s);
         ctx.font = `${Math.min(15, 10 + Math.max(0, zoom - 1) * 1.1).toFixed(1)}px "JetBrains Mono", monospace`;
