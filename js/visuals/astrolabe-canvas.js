@@ -382,7 +382,6 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
       const al = vis * (mix.at(grp) ?? 1);
       arc(r, 0, TAU, c, (ringObj.band ? 0.035 : 0.02 + (on ? 0.04 : 0)) * al, 6); // faint halo around the line
       arc(r, 0, TAU, c, (ringObj.band ? 0.24 : 0.14 + (on ? 0.3 : 0)) * al, 1); // thin bright line
-      arc(r, 0, TAU, c, (ringObj.band ? 0.22 : 0.12 + (on ? 0.3 : 0)) * al, 1);
 
       if (f && f.at(i) != null) {
         const prog = f.at(i);
