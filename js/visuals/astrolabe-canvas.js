@@ -11,6 +11,7 @@ import { createHistoryLayer } from './history-layer.js';
 import { LITA_S, DANDA_S, GHADI_S, PRAHARA_S, DAY_S, LITA_PER_DANDA, LITA_PER_DAY, GHADI_PER_DAY, DANDA_PER_GHADI, DANDA_PER_PRAHARA, LITA_PER_PRAHARA, PRAHARA_PER_DAY, BREATH_PHASE_S, fmtSpan, fmtInt } from '../core/units.js';
 
 const TAU = Math.PI * 2, N = 17;
+const UI_FONT = '"Rajdhani", "Segoe UI", sans-serif'; // one font for every letter drawn on the wheel
 const COL = Array.of('79,209,197', '226,192,125', '124,92,255'); // micro · sky · cosmic
 const VCOL = Array.of('255,232,170', '226,192,125', '214,150,72'); // Vedic mode: pale gold · gold · deep amber
 const SIGNS = '♈♉♊♋♌♍♎♏♐♑♒♓'; // the twelve rashi symbols, Mesha to Meena
@@ -372,24 +373,20 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
       // Subtle museum chronicle callouts along the outer telemetry arcs (Story & Philosophers)
       if (w > 900 && zoom >= 0.85 && zoom <= 1.35) {
         const callouts = [
-          { ang: -Math.PI * 0.78, label: 'STORY // 47 EPOCHS', align: 'right' },
-          { ang: Math.PI * 0.16, label: 'PHILOSOPHERS // ARCHIVE', align: 'left' }
+          { ang: -Math.PI * 0.78, label: 'STORY · 47 EPOCHS', align: 'right' },
+          { ang: Math.PI * 0.16, label: 'PHILOSOPHERS · ARCHIVE', align: 'left' }
         ];
-        ctx.font = '500 9.5px "JetBrains Mono", monospace';
+        ctx.font = `600 11px ${UI_FONT}`;
         for (const co of callouts) {
           const px = cx + Math.cos(co.ang) * rHud;
           const py = cy + Math.sin(co.ang) * rHud;
-          const lx = px + (co.align === 'right' ? -18 : 18);
-          ctx.beginPath();
-          ctx.moveTo(px, py);
-          ctx.lineTo(lx, py);
-          ctx.strokeStyle = `rgba(226,192,125,${0.32 * reveal})`;
-          ctx.lineWidth = 0.9;
-          ctx.stroke();
-          dot(px, py, 2.2, '226,192,125', 0.85 * reveal);
+          const lx = px + (co.align === 'right' ? -10 : 10);
           ctx.textAlign = co.align;
-          ctx.fillStyle = `rgba(226,192,125,${0.62 * reveal})`;
-          ctx.fillText(co.label, lx + (co.align === 'right' ? -5 : 5), py + 3);
+          ctx.lineWidth = 3; ctx.lineJoin = 'round';
+          ctx.strokeStyle = `rgba(3,3,5,${0.9 * reveal})`;
+          ctx.strokeText(co.label, lx, py + 4);
+          ctx.fillStyle = `rgba(226,192,125,${0.72 * reveal})`;
+          ctx.fillText(co.label, lx, py + 4);
         }
         ctx.textAlign = 'left';
       }
@@ -446,7 +443,7 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
       ctx.globalCompositeOperation = 'source-over'; // text goes back to normal drawing
       if ((on || (isMajor && step > 10) || step > 22) && r > 14) {
         const { name, span } = ringInfo(i, s);
-        ctx.font = `${Math.min(15, 10 + Math.max(0, zoom - 1) * 1.1).toFixed(1)}px "JetBrains Mono", monospace`;
+        ctx.font = `600 ${Math.min(17, 11.5 + Math.max(0, zoom - 1) * 1.1).toFixed(1)}px ${UI_FONT}`;
         const label = span ? `${name} · ${span}` : name;
         ctx.lineWidth = 3;
         ctx.lineJoin = 'round';
@@ -454,7 +451,7 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
         const narrow = w <= 1100, lx = narrow ? cx : cx + 8; // on phones the label is centred so it never runs off the screen
         ctx.textAlign = narrow ? 'center' : 'left';
         ctx.strokeText(label, lx, cy - r - 3);
-        ctx.fillStyle = on ? `rgba(226,192,125,${vis})` : `rgba(222,219,208,${0.55 * al})`;
+        ctx.fillStyle = on ? `rgba(${isVedic() ? '226,192,125' : '79,209,197'},${vis})` : `rgba(230,236,245,${0.62 * al})`;
         ctx.fillText(label, lx, cy - r - 3);
         ctx.textAlign = 'left';
       }
@@ -511,8 +508,8 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
         ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
       }
       if (zoom > 1.2) { // Rashi names sit just outside the zodiac ring and grow with the zoom
-        const fs = Math.min(16, 8 + zoom * 1.5);
-        ctx.font = `${fs.toFixed(1)}px "JetBrains Mono", monospace`;
+        const fs = Math.min(18, 10 + zoom * 1.5);
+        ctx.font = `600 ${fs.toFixed(1)}px ${UI_FONT}`;
         ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.lineJoin = 'round';
         for (let i = 0; i < 12; i++) {
           const a = (i * 30 + 15 - 90) * Math.PI / 180, tx = cx + Math.cos(a) * (zr + 6 + fs), ty = cy + Math.sin(a) * (zr + 6 + fs) + fs * 0.35;
@@ -568,8 +565,8 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
         }
         dot(nx, ny, cur ? (2.3 + 0.35 * nkPulse) : (beltHover ? 1.8 : 1.2), nCol, (cur ? (0.78 + 0.12 * nkPulse) : (beltHover ? 0.72 : 0.42)) * zv);
         if (showSkyLabels) {
-          const fs = Math.min(13, 7 + zoom * 1.1), right = Math.cos(a) > 0, tx = nx + (right ? -6 : 6), ty = ny + fs * 0.35, label = T(NAKSHATRAS.at(i));
-          ctx.font = `${fs.toFixed(1)}px "JetBrains Mono", monospace`;
+          const fs = Math.min(13, 7 + zoom * 1.1), right = Math.cos(a) > 0, tx = nx + (right ? -6 : 6), ty = ny + fs * 0.35, label = T(NAKSHATRAS.at(i));const fs = Math.min(15, 9 + zoom * 1.1), right = Math.cos(a) > 0, tx = nx + (right ? -6 : 6), ty = ny + fs * 0.35, label = T(NAKSHATRAS.at(i));
+          ctx.font = `600 ${fs.toFixed(1)}px ${UI_FONT}`;
           ctx.textAlign = right ? 'right' : 'left'; ctx.lineWidth = 3; ctx.lineJoin = 'round';
           ctx.strokeStyle = `rgba(3,3,5,${0.9 * zv})`; ctx.strokeText(label, tx, ty);
           ctx.fillStyle = (cur || beltHover) ? `rgba(226,192,125,${zv})` : `rgba(214,220,245,${0.85 * zv})`; ctx.fillText(label, tx, ty);
@@ -620,11 +617,11 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
         ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
 
         if (showSkyLabels) {
-          const fs = Math.min(15, 8.5 + zoom * 1.25);
+          const fs = Math.min(17, 10.5 + zoom * 1.25);
           const label = `${T(p.name)} ${p.deg.toFixed(1)}°${p.retro ? ' ℞' : ''}`;
           const lx = x + orbR + 7;
           const ly = y + fs * 0.35;
-          ctx.font = `${fs.toFixed(1)}px "JetBrains Mono", monospace`;
+          ctx.font = `600 ${fs.toFixed(1)}px ${UI_FONT}`;
           ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeStyle = `rgba(3,3,5,${0.92 * zv})`;
           ctx.strokeText(label, lx, ly);
           ctx.fillStyle = `rgba(${gc},${zv})`;
@@ -667,7 +664,7 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
       const age = (now - introStart) / 1000, a = Math.max(0, Math.min(1, age / 1.4, (8.2 - age) / 1.6));
       if (a > 0) {
         const msg = 'Every moment you live in has a place on this wheel.', ty = cy + Math.min(w, h) * 0.2;
-        ctx.font = 'italic 22px "Cormorant Garamond", serif';
+        ctx.font = `500 24px ${UI_FONT}`;
         ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.lineJoin = 'round';
         ctx.strokeStyle = `rgba(3,3,5,${0.85 * a})`; ctx.strokeText(msg, cx, ty);
         ctx.fillStyle = `rgba(226,192,125,${0.9 * a})`; ctx.fillText(msg, cx, ty);
