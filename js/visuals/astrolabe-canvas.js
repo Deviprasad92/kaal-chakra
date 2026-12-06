@@ -565,7 +565,7 @@ export function initAstrolabe(canvas, getSnap, tip, onSelectManu, onInspect, onH
         }
         dot(nx, ny, cur ? (2.3 + 0.35 * nkPulse) : (beltHover ? 1.8 : 1.2), nCol, (cur ? (0.78 + 0.12 * nkPulse) : (beltHover ? 0.72 : 0.42)) * zv);
         if (showSkyLabels) {
-          const fs = Math.min(13, 7 + zoom * 1.1), right = Math.cos(a) > 0, tx = nx + (right ? -6 : 6), ty = ny + fs * 0.35, label = T(NAKSHATRAS.at(i));const fs = Math.min(15, 9 + zoom * 1.1), right = Math.cos(a) > 0, tx = nx + (right ? -6 : 6), ty = ny + fs * 0.35, label = T(NAKSHATRAS.at(i));
+          const fs = Math.min(15, 9 + zoom * 1.1), right = Math.cos(a) > 0, tx = nx + (right ? -6 : 6), ty = ny + fs * 0.35, label = T(NAKSHATRAS.at(i));
           ctx.font = `600 ${fs.toFixed(1)}px ${UI_FONT}`;
           ctx.textAlign = right ? 'right' : 'left'; ctx.lineWidth = 3; ctx.lineJoin = 'round';
           ctx.strokeStyle = `rgba(3,3,5,${0.9 * zv})`; ctx.strokeText(label, tx, ty);
