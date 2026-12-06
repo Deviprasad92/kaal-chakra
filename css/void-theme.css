@@ -609,7 +609,7 @@ html,body{
   --fs-title:22px; --fs-hero:30px; --fs-stat:24px;
 }
 body[data-mode="science"]{--acc:79,209,197}
-*{font-family:var(--font) !important}
+*:not(.hcard):not(.hcard *){font-family:var(--font) !important}
 html,body{font-size:14px;font-weight:500;line-height:1.4;letter-spacing:.01em;
   font-variant-numeric:lining-nums tabular-nums;text-shadow:var(--halo)}
 
@@ -708,3 +708,5 @@ html,body{font-size:14px;font-weight:500;line-height:1.4;letter-spacing:.01em;
 button:focus-visible,input:focus-visible{outline:none}
 .btn:focus-visible,.seg button:focus-visible,.dtab:focus-visible,.manus button:focus-visible{
   text-shadow:0 0 14px rgba(var(--acc),.9),var(--halo)}
+/* the history card keeps its own look: no HUD halo, no extra tracking */
+.hcard{text-shadow:none;letter-spacing:normal;font-weight:400;line-height:1.5}
