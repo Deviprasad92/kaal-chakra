@@ -7,7 +7,7 @@
   --glass:linear-gradient(180deg,rgba(17,19,31,.80),rgba(8,9,16,.80));
   --serif:'Cormorant Garamond',Georgia,serif;
   --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
-  --pad:24px; --panel-w:288px; --panels-top:124px;
+  --pad:24px; --panel-w:244px; --panels-top:124px;
   --breath:0; /* 0..1, driven live by the Lita breath cycle */
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -697,3 +697,14 @@ html,body{font-size:14px;font-weight:500;line-height:1.4;letter-spacing:.01em;
 @media (pointer:coarse){
   .btn,.seg button,.dtab,.manus button{min-height:44px;padding:10px 12px}
 }
+
+/* legend inside the Micro card, one line */
+.panel .legend{position:static;display:flex;flex-direction:row;flex-wrap:nowrap;gap:10px;margin:0 0 8px;
+  font-size:var(--fs-xs);letter-spacing:.05em;pointer-events:auto}
+.panel .legend span{white-space:nowrap}
+.panel .legend .k{margin-right:5px}
+
+/* keyboard focus: glow instead of a box */
+button:focus-visible,input:focus-visible{outline:none}
+.btn:focus-visible,.seg button:focus-visible,.dtab:focus-visible,.manus button:focus-visible{
+  text-shadow:0 0 14px rgba(var(--acc),.9),var(--halo)}
