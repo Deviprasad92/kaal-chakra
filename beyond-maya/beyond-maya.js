@@ -52,6 +52,12 @@
   const doorway = document.createElement('script');
   doorway.src = 'beyond-maya/doorway.js';
   document.body.appendChild(doorway);
+  /// place the button in the Explore row, right after History
+  const history = [...document.querySelectorAll('button, a')].find((b) => /^\s*history\s*$/i.test(b.textContent));
+  if (history) {
+    history.after(enter);
+    enter.classList.add('in-bar');
+  }
   // show the button only while the HUD is visible (hidden during the intro)
   const dock = [...document.querySelectorAll('button')].find((b) => /manvantaras/i.test(b.textContent));
   if (dock) setInterval(() => {
