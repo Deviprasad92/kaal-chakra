@@ -49,6 +49,16 @@
 
   world.append(svg, line, back);
   document.body.append(enter, world);
+  // show the button only while the HUD is visible (hidden during the intro)
+  const dock = [...document.querySelectorAll('button')].find((b) => /manvantaras/i.test(b.textContent));
+  if (dock) setInterval(() => {
+    let seen = 1;
+    for (let n = dock; n && n !== document.body; n = n.parentElement) {
+      const s = getComputedStyle(n);
+      seen *= s.visibility === 'hidden' ? 0 : Number(s.opacity);
+    }
+    enter.style.visibility = seen < 0.5 ? 'hidden' : '';
+  }, 500);
 
   const open = () => { world.classList.add('on'); back.focus(); };
   const close = () => { world.classList.remove('on'); enter.focus(); };
