@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "title": "Beyond Maya",
+  "totalDoorways": 112,
+  "safetyLevels": {
+    "gentle": "Suitable for most people. Stop if you feel uneasy.",
+    "caution": "Intense. Skip if you are unwell, pregnant, dizzy or have heart or blood pressure concerns.",
+    "mature": "Adults only, or with a qualified guide."
+  },
+  "quarters": [
+    { "id": "breath", "name": "Breath" },
+    { "id": "sound", "name": "Sound" },
+    { "id": "sight", "name": "Sight" },
+    { "id": "body", "name": "Body and Senses" },
+    { "id": "emotion", "name": "Emotion" },
+    { "id": "space", "name": "Space and Void" },
+    { "id": "everyday", "name": "Everyday Life" }
+  ],
+  "quartersNote": "These seven groups are AEONARA's own design. They are not a division made by the text.",
+  "doorways": [
+    {
+      "number": 1,
+      "verseNumber": 24,
+      "quarterId": "breath",
+      "title": "Where Each Breath Is Born",
+      "bestFor": "A restless mind that needs a simple place to rest.",
+      "safety": "gentle",
+      "verse": {
+        "devanagari": "ऊर्ध्वे प्राणो ह्यधो जीवो विसर्गात्मा परोच्चरेत्।\nउत्पत्तिद्वितयस्थाने भरणाद्भरिता स्थितिः॥२४॥",
+        "iast": "ūrdhve prāṇo hy adho jīvo visargātmā paroccaret |\nutpatti-dvitaya-sthāne bharaṇād bharitā sthitiḥ || 24 ||",
+        "words": [
+          { "word": "ūrdhve", "meaning": "upward" },
+          { "word": "prāṇaḥ", "meaning": "the outgoing breath" },
+          { "word": "hi", "meaning": "indeed" },
+          { "word": "adhaḥ", "meaning": "downward" },
+          { "word": "jīvaḥ", "meaning": "the incoming breath, the life breath" },
+          { "word": "visargātmā", "meaning": "whose nature is release, a flowing forth" },
+          { "word": "parā", "meaning": "the Supreme Goddess" },
+          { "word": "uccaret", "meaning": "sounds forth, rises" },
+          { "word": "utpatti-dvitaya-sthāne", "meaning": "at the two places of origin" },
+          { "word": "bharaṇāt", "meaning": "by filling, by holding attention there" },
+          { "word": "bharitā sthitiḥ", "meaning": "a state of fullness" }
+        ]
+      },
+      "meaning": "The supreme power moves as your breath, rising as you breathe out and descending as you breathe in. Rest your attention where each breath begins, and a sense of fullness can open.",
+      "tradition": "In the Kashmir Shaiva reading, the two places are the heart and a point just outside the body where the outgoing breath ends. Attention rests there without forcing the breath.",
+      "science": {
+        "note": "No study we checked tests this exact practice. The study below is about a related skill, counting breaths.",
+        "summary": "In a 2014 study, breath counting skill was linked with less mind wandering and better mood, and four weeks of training reduced mind wandering.",
+        "citations": [
+          { "label": "Levinson et al., Frontiers in Psychology, 2014", "url": "https://doi.org/10.3389/fpsyg.2014.01202" }
+        ]
+      },
+      "whoShouldTry": "Anyone who wants a calm, simple start.",
+      "whoShouldSkip": "Stop if watching your breath makes you anxious or dizzy.",
+      "visual": {
+        "type": "two-streams",
+        "description": "A gold stream rises and a silver stream falls. At each turning point a small light blooms and waits."
+      },
+      "voice": {
+        "audio": null,
+        "lines": [
+          "Sit easily. Let the breath be as it is.",
+          "Feel it leave. Notice where it ends.",
+          "Feel it return. Notice where it turns.",
+          "Rest there, just for a moment. Do not hold. Only notice.",
+          "Now let the words fall away."
+        ]
+      },
+      "ambientDefault": false,
+      "review": {
+        "sanskritChecked": "Matched with online editions; not yet checked against the printed KSTS 1918 edition.",
+        "traditionChecked": false
+      }
+    }
+  ]
+}
