@@ -1,0 +1,23 @@
+.bm-enter{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9000;
+  background:none;border:0;padding:10px 16px;cursor:pointer;color:#e8c27a;font:500 18px "Cormorant Garamond",Georgia,serif;
+  letter-spacing:.08em;text-shadow:0 0 12px rgba(232,194,122,.6);white-space:nowrap}
+.bm{position:fixed;inset:0;z-index:10000;background:#03040c;color:#cfd8ea;opacity:0;visibility:hidden;
+  transition:opacity 1.2s ease,visibility 0s 1.2s;font-family:"Cormorant Garamond",Georgia,serif;overflow:hidden}
+.bm.on{opacity:1;visibility:visible;transition:opacity 1.2s ease}
+.bm svg{position:absolute;inset:0;width:100%;height:100%}
+.bm-ring{fill:none;stroke:#e8c27a;stroke-width:1.5;opacity:0;transform-origin:center;transform-box:fill-box}
+.bm.on .bm-ring{animation:bm-ring 1.9s 1.2s ease-in-out both}
+.bm-line{position:absolute;top:50%;left:0;right:0;margin:0;transform:translateY(-50%);text-align:center;
+  font-size:clamp(22px,3.5vw,44px);opacity:0}
+.bm.on .bm-line{animation:bm-line 1.7s 1.3s ease both}
+.bm-light{fill:#e8c27a;opacity:0}
+.bm-light:nth-child(even){fill:#c9d6ee}
+.bm.on .bm-light{animation:bm-in 1s ease forwards}
+.bm-back{position:absolute;left:12px;top:max(12px,env(safe-area-inset-top));background:none;border:0;padding:10px;
+  color:#8f9ab3;font:500 17px "Cormorant Garamond",Georgia,serif;cursor:pointer}
+.bm-back:focus-visible,.bm-enter:focus-visible{outline:1px solid #e8c27a}
+@keyframes bm-ring{0%{opacity:0;transform:scale(.4)}45%{opacity:.9}100%{opacity:0;transform:scale(2.4)}}
+@keyframes bm-line{0%,100%{opacity:0}30%,75%{opacity:1}}
+@keyframes bm-in{to{opacity:.85}}
+@media (prefers-reduced-motion:reduce){.bm,.bm.on{transition:none}.bm.on .bm-ring,.bm.on .bm-line{animation:none}
+  .bm.on .bm-light{animation:none;opacity:.85}}
