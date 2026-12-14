@@ -1,4 +1,4 @@
-.bm-enter{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9000;
+.bm-enter{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9000;
   background:none;border:0;padding:10px 16px;cursor:pointer;color:#e8c27a;font:500 18px "Cormorant Garamond",Georgia,serif;
   letter-spacing:.08em;text-shadow:0 0 12px rgba(232,194,122,.6);white-space:nowrap}
 .bm{position:fixed;inset:0;z-index:10000;background:#03040c;color:#cfd8ea;opacity:0;visibility:hidden;
@@ -15,7 +15,8 @@
 .bm.on .bm-light{animation:bm-in 1s ease forwards}
 .bm-back{position:absolute;left:12px;top:max(12px,env(safe-area-inset-top));background:none;border:0;padding:10px;
   color:#8f9ab3;font:500 17px "Cormorant Garamond",Georgia,serif;cursor:pointer}
-.bm-back:focus-visible,.bm-enter:focus-visible{outline:1px solid #e8c27a}
+.bm-enter,.bm-back{border:0!important;outline:0!important;box-shadow:none!important;background:none!important}
+.bm-enter:focus-visible,.bm-back:focus-visible{color:#fff3d6;text-shadow:0 0 14px #e8c27a}
 @keyframes bm-ring{0%{opacity:0;transform:scale(.4)}45%{opacity:.9}100%{opacity:0;transform:scale(2.4)}}
 @keyframes bm-line{0%,100%{opacity:0}30%,75%{opacity:1}}
 @keyframes bm-in{to{opacity:.85}}
