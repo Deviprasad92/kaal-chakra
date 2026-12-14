@@ -49,6 +49,9 @@
 
   world.append(svg, line, back);
   document.body.append(enter, world);
+  const doorway = document.createElement('script');
+  doorway.src = 'beyond-maya/doorway.js';
+  document.body.appendChild(doorway);
   // show the button only while the HUD is visible (hidden during the intro)
   const dock = [...document.querySelectorAll('button')].find((b) => /manvantaras/i.test(b.textContent));
   if (dock) setInterval(() => {
@@ -70,7 +73,7 @@
     world.addEventListener(type, (e) => e.stopPropagation(), { passive: true }));
   window.addEventListener('keydown', (e) => {
     if (!world.classList.contains('on')) return;
-    if (e.key === 'Escape') close();
+    if (e.key === 'Escape' && !world.querySelector('.dw')) close();
     e.stopPropagation();
   }, true);
 })();
