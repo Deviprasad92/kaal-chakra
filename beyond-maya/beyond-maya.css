@@ -22,3 +22,5 @@
 @keyframes bm-in{to{opacity:.85}}
 @media (prefers-reduced-motion:reduce){.bm,.bm.on{transition:none}.bm.on .bm-ring,.bm.on .bm-line{animation:none}
   .bm.on .bm-light{animation:none;opacity:.85}}
+.bm-enter.in-bar{position:static;transform:none;padding:4px 10px;margin-left:8px;
+  font:inherit;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
