@@ -24,3 +24,17 @@
   .bm.on .bm-light{animation:none;opacity:.85}}
 .bm-enter.in-bar{position:static;transform:none;padding:4px 10px;margin-left:8px;
   font:inherit;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.bm-gal{animation:bm-turn 600s linear infinite}
+.bm-dust{fill:#c9d6ee;opacity:0}
+.bm.on .bm-dust{animation:bm-dust 4s 2.5s ease forwards}
+.bm-light{stroke:transparent;stroke-width:18;pointer-events:all;cursor:pointer}
+.bm-core{fill:#f4dca0;opacity:0;transform-origin:center;transform-box:fill-box}
+.bm.on .bm-core{animation:bm-core 12s 3s ease-in-out infinite}
+.bm-title{position:absolute;left:0;right:0;bottom:max(28px,env(safe-area-inset-bottom));margin:0;text-align:center;opacity:0;pointer-events:none}
+.bm-title span{display:block;font-size:clamp(22px,3vw,34px);letter-spacing:.12em;color:#e8c27a}
+.bm-title small{display:block;margin-top:6px;font-size:16px;color:#8f9ab3}
+.bm.on .bm-title{animation:bm-dust 2s 4s ease forwards}
+@keyframes bm-turn{to{transform:rotate(360deg)}}
+@keyframes bm-dust{to{opacity:.9}}
+@keyframes bm-core{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.4)}}
+@media (prefers-reduced-motion:reduce){.bm-gal,.bm.on .bm-core{animation:none}.bm.on .bm-core{opacity:.8}}
