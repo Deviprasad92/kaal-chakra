@@ -27,9 +27,9 @@
   .dw .dw-visual{position:static;width:min(86vw,56vh);height:min(86vw,56vh);flex:none;-webkit-mask-image:radial-gradient(circle,#000 52%,transparent 70%);mask-image:radial-gradient(circle,#000 52%,transparent 70%)}
   .dw-visual *{vector-effect:non-scaling-stroke}
   .dw-cam{transition:transform 4s ease-in-out}
-  .dw-visual[data-s="0"] .dw-cam,.dw-visual[data-s="4"] .dw-cam{transform:scale(3.2)}
-  .dw-visual[data-s="1"] .dw-cam{transform:scale(1.8)}
-  .dw-visual[data-s="2"] .dw-cam{transform:scale(1.05)}
+  .dw-visual[data-s="0"] .dw-cam,.dw-visual[data-s="4"] .dw-cam{transform:scale(5.5)}
+  .dw-visual[data-s="1"] .dw-cam{transform:scale(2.7)}
+  .dw-visual[data-s="2"] .dw-cam{transform:scale(1.8)}
   .dw-visual[data-s="3"] .dw-cam{transform:scale(1)}
   .dw-l{opacity:.15;transition:opacity 3s ease}
   .dw-visual[data-s="0"] .l0,.dw-visual[data-s="4"] .l0,.dw-visual[data-s="1"] .l1,
@@ -110,8 +110,8 @@
     const fr = [0.4, 0.3, 0.2, 0.1];
     let off = 0, arcs = '';
     fr.forEach((f, i) => {
-      const len = f * C - 8;
-      arcs += '<circle r="230" fill="none" stroke="' + (i === 3 ? '#e8c27a' : '#8f9ab3') + '" stroke-width="' + (i === 3 ? 4 : 2) +
+      const len = f * C - 40;
+      arcs += '<circle r="230" fill="none" stroke="' + ['#c9d6ee', '#a9b6d0', '#8794b0', '#e8c27a'][i] + '" stroke-width="' + (i === 3 ? 6 : 3) +
         '" stroke-dasharray="' + len.toFixed(1) + ' ' + (C - len).toFixed(1) + '" stroke-dashoffset="' + (-off * C).toFixed(1) + '"/>';
       off += f;
     });
