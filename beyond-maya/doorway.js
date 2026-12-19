@@ -30,7 +30,7 @@
   .dw-visual[data-s="0"] .dw-cam,.dw-visual[data-s="4"] .dw-cam{transform:scale(3.2)}
   .dw-visual[data-s="1"] .dw-cam{transform:scale(1.8)}
   .dw-visual[data-s="2"] .dw-cam{transform:scale(1.05)}
-  .dw-visual[data-s="3"] .dw-cam{transform:scale(.62)}
+  .dw-visual[data-s="3"] .dw-cam{transform:scale(1)}
   .dw-l{opacity:.15;transition:opacity 3s ease}
   .dw-visual[data-s="0"] .l0,.dw-visual[data-s="4"] .l0,.dw-visual[data-s="1"] .l1,
   .dw-visual[data-s="2"] .l2,.dw-visual[data-s="3"] .l3{opacity:1}
@@ -116,10 +116,10 @@
       off += f;
     });
     let dust = '';
-    for (let i = 0; i < 70; i++) {
-      const r = 300 + 160 * Math.sqrt(i / 70), t = i * 2.39996;
+    for (let i = 0; i < 160; i++) {
+      const r = 90 + 390 * Math.sqrt(i / 160), t = i * 2.39996;
       dust += '<circle cx="' + (Math.cos(t) * r).toFixed(1) + '" cy="' + (Math.sin(t) * r).toFixed(1) +
-        '" r="' + (1.5 + (i % 4) * 0.6) + '" fill="' + (i % 3 ? '#c9d6ee' : '#e8c27a') + '"/>';
+        '" r="' + (2 + (i % 4) * 0.9) + '" fill="' + (i % 3 ? '#c9d6ee' : '#e8c27a') + '"/>';
     }
     return '<svg class="dw-visual" viewBox="-500 -500 1000 1000" data-s="0" aria-hidden="true"><g class="dw-cam">' +
       '<g class="dw-l l0"><g class="dw-pulse"><circle r="60" fill="none" stroke="#e8c27a" stroke-width="2"/></g><circle r="5" fill="#f4dca0"/></g>' +
