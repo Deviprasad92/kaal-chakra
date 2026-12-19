@@ -24,7 +24,7 @@
   .dw button:focus-visible{outline:0;text-shadow:0 0 14px #e8c27a}
   .dw h2{font-weight:500;font-size:clamp(28px,5vw,48px);margin:8px 0}
   .dw-top{position:absolute;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;display:flex;justify-content:space-between;font-size:17px;z-index:2}
-  .dw .dw-visual{position:static;width:min(86vw,56vh);height:min(86vw,56vh);flex:none}
+  .dw .dw-visual{position:static;width:min(86vw,56vh);height:min(86vw,56vh);flex:none;-webkit-mask-image:radial-gradient(circle,#000 52%,transparent 70%);mask-image:radial-gradient(circle,#000 52%,transparent 70%)}
   .dw-visual *{vector-effect:non-scaling-stroke}
   .dw-cam{transition:transform 4s ease-in-out}
   .dw-visual[data-s="0"] .dw-cam,.dw-visual[data-s="4"] .dw-cam{transform:scale(3.2)}
@@ -38,7 +38,7 @@
   .dw-spin1{animation:dw-spin 60s linear infinite}
   .dw-spin2{animation:dw-spin 240s linear infinite}
   .dw-spin3{animation:dw-spin 400s linear infinite reverse}
-  .dw-cap{min-height:5.5em;max-width:32em;line-height:1.5;transition:opacity .6s}
+  .dw-cap{min-height:4em;max-width:32em;line-height:1.5;transition:opacity .6s}
   .dw-light{position:absolute;left:0;top:0;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;pointer-events:none;
     background:radial-gradient(#f4dca0,rgba(232,194,122,0) 70%);opacity:0;transition:opacity .6s}
   .dw-rip{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border:1px solid rgba(232,194,122,.7);border-radius:50%;
