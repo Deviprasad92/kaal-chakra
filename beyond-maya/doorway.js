@@ -16,6 +16,8 @@
 
   const style = document.createElement('style');
   style.textContent = `
+  .bm-note{position:absolute;left:0;right:0;bottom:96px;margin:0;text-align:center;opacity:0;transition:opacity .6s;pointer-events:none}
+  .bm-note.show{opacity:1}
   .dw-hit{fill:transparent;stroke:#e8c27a;stroke-width:1.5;cursor:pointer;pointer-events:all}
   .dw-hit:focus-visible{stroke-width:4;outline:none}
   .dw{position:absolute;inset:0;background:#03040c;display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -71,7 +73,7 @@
   const hit = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
   Object.entries({ class: 'dw-hit', cx: first.getAttribute('cx'), cy: first.getAttribute('cy'), r: 22,
     tabindex: 0, role: 'button', 'aria-label': 'Open Doorway 01' }).forEach(([k, v]) => hit.setAttribute(k, v));
-  map.appendChild(hit);
+  first.parentNode.appendChild(hit);
 
   const leave = () => {
     clearInterval(timer); timer = null;
@@ -210,6 +212,15 @@
     pause.focus();
   }
 
+  const note = make('p', 'This doorway is still being written.', 'bm-note');
+  world.appendChild(note);
+  let noteTimer = null;
+  map.addEventListener('click', (e) => {
+    if (!e.target.classList.contains('bm-light') || e.target === first) return;
+    note.classList.add('show');
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => note.classList.remove('show'), 2200);
+  });
   hit.addEventListener('click', open);
   world.querySelector('.bm-back').addEventListener('click', leave);
   window.addEventListener('keydown', (e) => {
