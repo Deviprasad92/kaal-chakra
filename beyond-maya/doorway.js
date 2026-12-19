@@ -4,27 +4,53 @@
   const map = world && world.querySelector('svg');
   if (!map) return;
 
+  // Prototype captions for "One Breath, Every Scale" (move into dharanas.json later)
+  const SCALES = [
+    'One breath. Let it be as it is. This light does not set your pace.',
+    'One day. The Sun rises and sets. The same breath, drawn wider.',
+    'One age. Four yugas in the ratio 4 : 3 : 2 : 1, as the Puranic tradition counts. We stand in the last and shortest.',
+    'One life of Brahma. The tradition speaks of creation breathing out, and breathing in again.',
+    'And back to one breath. Feel where it begins.'
+  ];
+  const SCALE_SECONDS = 20;
+
   const style = document.createElement('style');
   style.textContent = `
   .dw-hit{fill:transparent;stroke:#e8c27a;stroke-width:1.5;cursor:pointer;pointer-events:all}
   .dw-hit:focus-visible{stroke-width:4;outline:none}
   .dw{position:absolute;inset:0;background:#03040c;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    text-align:center;padding:64px 20px;box-sizing:border-box;font-size:20px}
+    text-align:center;padding:64px 20px 24px;box-sizing:border-box;font-size:20px;touch-action:none;overflow:hidden}
   .dw button{background:none;border:0;color:#e8c27a;font:inherit;cursor:pointer;padding:10px 14px}
   .dw button:focus-visible{outline:0;text-shadow:0 0 14px #e8c27a}
   .dw h2{font-weight:500;font-size:clamp(28px,5vw,48px);margin:8px 0}
-  .dw-top{position:absolute;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;display:flex;justify-content:space-between;font-size:17px}
-  .dw .dw-visual{position:static;width:min(70vw,40vh);height:min(70vw,40vh)}
-  .dw-visual path{fill:none;stroke-width:3;stroke-linecap:round;stroke-dasharray:60 340;animation:dw-flow 12s linear infinite}
-  .dw-visual circle{animation:dw-bloom 6s ease-in-out infinite}
-  .dw-text{min-height:5em;max-width:34em;white-space:pre-line;line-height:1.5;cursor:pointer}
+  .dw-top{position:absolute;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;display:flex;justify-content:space-between;font-size:17px;z-index:2}
+  .dw .dw-visual{position:static;width:min(86vw,56vh);height:min(86vw,56vh);flex:none}
+  .dw-visual *{vector-effect:non-scaling-stroke}
+  .dw-cam{transition:transform 4s ease-in-out}
+  .dw-visual[data-s="0"] .dw-cam,.dw-visual[data-s="4"] .dw-cam{transform:scale(3.2)}
+  .dw-visual[data-s="1"] .dw-cam{transform:scale(1.8)}
+  .dw-visual[data-s="2"] .dw-cam{transform:scale(1.05)}
+  .dw-visual[data-s="3"] .dw-cam{transform:scale(.62)}
+  .dw-l{opacity:.15;transition:opacity 3s ease}
+  .dw-visual[data-s="0"] .l0,.dw-visual[data-s="4"] .l0,.dw-visual[data-s="1"] .l1,
+  .dw-visual[data-s="2"] .l2,.dw-visual[data-s="3"] .l3{opacity:1}
+  .dw-pulse{animation:dw-breathe 12s ease-in-out infinite}
+  .dw-spin1{animation:dw-spin 60s linear infinite}
+  .dw-spin2{animation:dw-spin 240s linear infinite}
+  .dw-spin3{animation:dw-spin 400s linear infinite reverse}
+  .dw-cap{min-height:5.5em;max-width:32em;line-height:1.5;transition:opacity .6s}
+  .dw-light{position:absolute;left:0;top:0;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;pointer-events:none;
+    background:radial-gradient(#f4dca0,rgba(232,194,122,0) 70%);opacity:0;transition:opacity .6s}
+  .dw-rip{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border:1px solid rgba(232,194,122,.7);border-radius:50%;
+    pointer-events:none;animation:dw-rip 2.4s ease-out forwards}
   .dw-drawer{position:absolute;left:0;right:0;bottom:0;max-height:65%;overflow:auto;background:#0a0d1c;padding:12px 20px 24px;
-    text-align:left;line-height:1.5}
+    text-align:left;line-height:1.5;z-index:3;touch-action:pan-y}
   .dw-drawer a{color:#e8c27a}
   @media (min-width:900px){.dw-drawer{left:auto;top:0;width:380px;max-height:none;padding-top:56px}}
-  @keyframes dw-flow{to{stroke-dashoffset:-400}}
-  @keyframes dw-bloom{0%,100%{opacity:.15}50%{opacity:1}}
-  @media (prefers-reduced-motion:reduce){.dw-visual *{animation:none!important}}`;
+  @keyframes dw-breathe{0%,100%{transform:scale(.86)}50%{transform:scale(1.1)}}
+  @keyframes dw-spin{to{transform:rotate(360deg)}}
+  @keyframes dw-rip{from{transform:scale(1);opacity:.8}to{transform:scale(14);opacity:0}}
+  @media (prefers-reduced-motion:reduce){.dw-visual *,.dw-rip{animation:none!important}.dw-cam,.dw-l{transition:none}}`;
   document.head.appendChild(style);
 
   const make = (tag, text, cls) => {
@@ -40,14 +66,17 @@
     return b;
   };
 
-  let box = null, data = null;
+  let box = null, data = null, timer = null;
   const first = map.querySelector('.bm-light');
   const hit = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
   Object.entries({ class: 'dw-hit', cx: first.getAttribute('cx'), cy: first.getAttribute('cy'), r: 22,
     tabindex: 0, role: 'button', 'aria-label': 'Open Doorway 01' }).forEach(([k, v]) => hit.setAttribute(k, v));
   map.appendChild(hit);
 
-  const leave = () => { if (box) { box.remove(); box = null; hit.focus(); } };
+  const leave = () => {
+    clearInterval(timer); timer = null;
+    if (box) { box.remove(); box = null; hit.focus(); }
+  };
 
   async function open() {
     if (box) return;
@@ -76,24 +105,61 @@
     enterBtn.focus();
   }
 
+  function visualSvg() {
+    const C = 2 * Math.PI * 230;
+    const fr = [0.4, 0.3, 0.2, 0.1];
+    let off = 0, arcs = '';
+    fr.forEach((f, i) => {
+      const len = f * C - 8;
+      arcs += '<circle r="230" fill="none" stroke="' + (i === 3 ? '#e8c27a' : '#8f9ab3') + '" stroke-width="' + (i === 3 ? 4 : 2) +
+        '" stroke-dasharray="' + len.toFixed(1) + ' ' + (C - len).toFixed(1) + '" stroke-dashoffset="' + (-off * C).toFixed(1) + '"/>';
+      off += f;
+    });
+    let dust = '';
+    for (let i = 0; i < 70; i++) {
+      const r = 300 + 160 * Math.sqrt(i / 70), t = i * 2.39996;
+      dust += '<circle cx="' + (Math.cos(t) * r).toFixed(1) + '" cy="' + (Math.sin(t) * r).toFixed(1) +
+        '" r="' + (1.5 + (i % 4) * 0.6) + '" fill="' + (i % 3 ? '#c9d6ee' : '#e8c27a') + '"/>';
+    }
+    return '<svg class="dw-visual" viewBox="-500 -500 1000 1000" data-s="0" aria-hidden="true"><g class="dw-cam">' +
+      '<g class="dw-l l0"><g class="dw-pulse"><circle r="60" fill="none" stroke="#e8c27a" stroke-width="2"/></g><circle r="5" fill="#f4dca0"/></g>' +
+      '<g class="dw-l l1"><circle r="140" fill="none" stroke="#8f9ab3" stroke-width="1"/><g class="dw-spin1"><circle cx="140" r="9" fill="#e8c27a"/></g></g>' +
+      '<g class="dw-l l2"><g class="dw-spin2">' + arcs + '</g></g>' +
+      '<g class="dw-l l3"><g class="dw-spin3">' + dust + '</g></g></g></svg>';
+  }
+
   function inside(d, research) {
-    const lines = [...d.voice.lines, d.verse.devanagari, d.meaning];
-    let i = 0;
+    clearInterval(timer);
+    let i = 0, paused = false;
     const top = make('div', '', 'dw-top');
     const ground = button('Feel dizzy or uneasy?', () => {
       box.style.background = '#2a1c0e';
-      text.textContent = 'Open your eyes, look around the room, and feel your feet on the floor.';
+      setCap('Open your eyes, look around the room, and feel your feet on the floor.');
     });
     top.append(button('Back to Nagri', leave), ground);
 
     const visual = make('div');
-    visual.innerHTML = '<svg class="dw-visual" viewBox="0 0 200 200" aria-hidden="true">' +
-      '<path stroke="#e8c27a" d="M100 170C40 140 40 60 100 30"/><path stroke="#c9d6ee" d="M100 30C160 60 160 140 100 170"/>' +
-      '<circle cx="100" cy="30" r="6" fill="#e8c27a"/><circle cx="100" cy="170" r="6" fill="#c9d6ee" style="animation-delay:-3s"/></svg>';
+    visual.innerHTML = visualSvg();
+    const svg = visual.firstChild;
+    const cap = make('p', SCALES[0], 'dw-cap');
+    const light = make('div', '', 'dw-light');
 
-    const text = make('p', lines[0], 'dw-text');
-    const next = () => { i = (i + 1) % lines.length; box.style.background = ''; text.textContent = lines[i]; };
-    text.addEventListener('click', next);
+    function setCap(t) {
+      cap.style.opacity = 0;
+      setTimeout(() => { if (box) { cap.textContent = t; cap.style.opacity = 1; } }, 600);
+    }
+    function go() {
+      i = (i + 1) % SCALES.length;
+      box.style.background = '';
+      svg.setAttribute('data-s', i);
+      setCap(SCALES[i]);
+    }
+    const run = () => { timer = setInterval(go, SCALE_SECONDS * 1000); };
+    const pause = button('Pause', () => {
+      paused = !paused;
+      pause.textContent = paused ? 'Resume' : 'Pause';
+      if (paused) { clearInterval(timer); timer = null; } else run();
+    });
 
     const drawer = make('div', '', 'dw-drawer');
     drawer.hidden = !research;
@@ -112,10 +178,36 @@
     section('Who should try', d.whoShouldTry);
     section('Who should skip', d.whoShouldSkip);
 
-    const nextBtn = button('Next line', next);
-    box.replaceChildren(top, visual, text, nextBtn,
-      button('Source, Sanskrit and science', () => { drawer.hidden = !drawer.hidden; }), drawer);
-    nextBtn.focus();
+    box.replaceChildren(top, visual, cap, pause,
+      button('Source, Sanskrit and science', () => { drawer.hidden = !drawer.hidden; }), light, drawer);
+
+    // touch and pointer: a light follows the finger, ripples spread
+    const place = (e) => {
+      const r = box.getBoundingClientRect();
+      return [e.clientX - r.left, e.clientY - r.top];
+    };
+    box.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button, a, .dw-drawer')) return;
+      const [x, y] = place(e);
+      const rip = make('div', '', 'dw-rip');
+      rip.style.left = x + 'px'; rip.style.top = y + 'px';
+      rip.addEventListener('animationend', () => rip.remove());
+      box.appendChild(rip);
+      light.style.opacity = 1;
+      light.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+      if (navigator.vibrate) navigator.vibrate(8);
+    });
+    box.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' && e.buttons === 0) return;
+      const [x, y] = place(e);
+      light.style.opacity = 1;
+      light.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) =>
+      box.addEventListener(t, () => { light.style.opacity = 0; }));
+
+    run();
+    pause.focus();
   }
 
   hit.addEventListener('click', open);
