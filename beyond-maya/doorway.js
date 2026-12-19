@@ -14,7 +14,7 @@
   .dw button:focus-visible{outline:0;text-shadow:0 0 14px #e8c27a}
   .dw h2{font-weight:500;font-size:clamp(28px,5vw,48px);margin:8px 0}
   .dw-top{position:absolute;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;display:flex;justify-content:space-between;font-size:17px}
-  .dw-visual{width:min(70vw,44vh);height:min(70vw,44vh)}
+  .dw .dw-visual{position:static;width:min(70vw,40vh);height:min(70vw,40vh)}
   .dw-visual path{fill:none;stroke-width:3;stroke-linecap:round;stroke-dasharray:60 340;animation:dw-flow 12s linear infinite}
   .dw-visual circle{animation:dw-bloom 6s ease-in-out infinite}
   .dw-text{min-height:5em;max-width:34em;white-space:pre-line;line-height:1.5;cursor:pointer}
