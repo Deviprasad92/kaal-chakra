@@ -19,24 +19,33 @@
   const svg = el('svg', { viewBox: '-500 -500 1000 1000', 'aria-hidden': 'true' });
   svg.appendChild(el('circle', { class: 'bm-ring', r: 120 }));
 
-  // 112 lights in 7 clusters of 16
-  const lights = el('g', {});
-  for (let q = 0; q < 7; q++) {
-    const a = (q / 7) * Math.PI * 2 - Math.PI / 2;
-    const cx = Math.cos(a) * 320, cy = Math.sin(a) * 320;
-    for (let i = 0; i < 16; i++) {
-      const r = 18 * Math.sqrt(i + 0.6), t = i * 2.39996 + q;
+  // The Inner Sky: 112 stars in 7 spiral arms (arm 0, star 0 is Doorway 01)
+  const lights = el('g', { class: 'bm-gal' });
+  const rnd = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+  for (let i = 0; i < 220; i++) {
+    const r = 60 + rnd(i) * 420, t = rnd(i + 500) * Math.PI * 2;
+    lights.appendChild(el('circle', {
+      class: 'bm-dust', cx: (Math.cos(t) * r).toFixed(1), cy: (Math.sin(t) * r).toFixed(1),
+      r: (0.8 + rnd(i + 900) * 1.4).toFixed(1)
+    }));
+  }
+  for (let a = 0; a < 7; a++) {
+    for (let j = 0; j < 16; j++) {
+      const n = a * 16 + j;
+      const r = 95 + j * 23.5 + (rnd(n) - 0.5) * 10;
+      const t = (a / 7) * Math.PI * 2 + j * 0.22 + (rnd(n + 300) - 0.5) * 0.1;
       const c = el('circle', {
         class: 'bm-light',
-        cx: (cx + Math.cos(t) * r).toFixed(1),
-        cy: (cy + Math.sin(t) * r).toFixed(1),
-        r: i % 5 === 0 ? 5 : 3.2
+        cx: (Math.cos(t) * r).toFixed(1),
+        cy: (Math.sin(t) * r).toFixed(1),
+        r: n === 0 ? 7 : (j % 5 === 0 ? 5 : 3.2)
       });
-      c.style.animationDelay = (2.5 + Math.random() * 0.5).toFixed(2) + 's';
+      c.style.animationDelay = (2.8 + rnd(n + 50) * 1.4).toFixed(2) + 's';
       lights.appendChild(c);
     }
   }
   svg.appendChild(lights);
+  svg.appendChild(el('circle', { class: 'bm-core', r: 12 }));
 
   const line = document.createElement('p');
   line.className = 'bm-line';
@@ -47,7 +56,11 @@
   back.className = 'bm-back';
   back.textContent = 'Return to AEONARA';
 
-  world.append(svg, line, back);
+  const title = document.createElement('p');
+  title.className = 'bm-title';
+  title.innerHTML = '<span>The Inner Sky</span><small>Touch a star.</small>';
+
+  world.append(svg, line, title, back);
   document.body.append(enter, world);
   const doorway = document.createElement('script');
   doorway.src = 'beyond-maya/doorway.js';
