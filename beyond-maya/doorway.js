@@ -1,5 +1,6 @@
 (function () {
   const dataUrl = new URL('dharanas.json', document.currentScript.src);
+  const artUrl = new URL('art/doorway-01.png', document.currentScript.src);
   const world = document.querySelector('.bm');
   const map = world && world.querySelector('svg');
   if (!map) return;
@@ -43,6 +44,10 @@
   .dw{transition:background 2s ease;isolation:isolate}
   .dw .dw-bg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
   .bg-l{opacity:0;animation:dw-fadein 3s ease forwards}
+  .dw-art{background-size:cover;background-position:72% 50%;background-repeat:no-repeat;transform-origin:72% 55%;
+    animation:dw-ken 40s ease-in-out infinite alternate;will-change:transform}
+  @keyframes dw-ken{from{transform:scale(1.03)}to{transform:scale(1.12)}}
+  @media (prefers-reduced-motion:reduce){.dw-art{animation:none!important}}
   .bg-rip{fill:none;stroke:#e8c27a;transform-box:fill-box;transform-origin:center;animation:dw-rippl 6s ease-out infinite}
   .dw-bars i{position:absolute;left:0;right:0;height:0;background:#000;z-index:1;transition:height 2s ease;pointer-events:none}
   .dw-bars i:first-child{top:0}
@@ -112,6 +117,7 @@
     if (box) return;
     box = make('div', '', 'dw');
     world.appendChild(box);
+    new Image().src = artUrl.href;
     // shot 1: fly into the star
     const r = first.getBoundingClientRect(), m = map.getBoundingClientRect();
     map.style.transformOrigin = (r.left + r.width / 2 - m.left) + 'px ' + (r.top + r.height / 2 - m.top) + 'px';
@@ -202,6 +208,14 @@
     wrap.innerHTML = html;
     return wrap.firstChild;
   }
+  function bgImage() {
+    const el = make('div', '', 'dw-bg dw-art');
+    el.style.backgroundImage = 'radial-gradient(ellipse at 50% 52%,rgba(3,4,12,.62) 0,rgba(3,4,12,.28) 65%,rgba(3,4,12,.1) 100%),url("' + artUrl.href + '")';
+    el.style.opacity = '0';
+    el.style.transition = 'opacity 3s ease';
+    requestAnimationFrame(() => requestAnimationFrame(() => { el.style.opacity = '1'; }));
+    return el;
+  }
   function backTop() {
     const top = make('div', '', 'dw-top');
     top.append(button('Back to the Sky', leave), button('Feel dizzy or uneasy?', calm));
@@ -212,7 +226,7 @@
     box.style.background = grade;
     bars = make('div', '', 'dw-bars');
     bars.append(make('i'), make('i'));
-    bgEl = bgSvg(d.film);
+    bgEl = bgImage();
     box.replaceChildren(bgEl, bars, backTop());
     requestAnimationFrame(() => requestAnimationFrame(() => { if (bars) bars.classList.add('on'); }));
     later(1500, () => titleCard(d));
