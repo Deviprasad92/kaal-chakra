@@ -163,7 +163,33 @@
             "text": "Rest your attention where each breath begins and turns. Do not hold. Only notice."
           }
         ],
-        "originsSeconds": 22
+        "originsSeconds": 22,
+        "bg": [
+          {
+            "layer": "rise",
+            "at": 0.5
+          },
+          {
+            "layer": "fall",
+            "at": 2.2
+          },
+          {
+            "layer": "flow",
+            "at": 4
+          },
+          {
+            "layer": "voice",
+            "at": 5.5
+          },
+          {
+            "layer": "points",
+            "at": 6.5
+          },
+          {
+            "layer": "full",
+            "at": 9
+          }
+        ]
       }
     }
   ]
