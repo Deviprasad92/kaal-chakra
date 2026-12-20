@@ -40,6 +40,20 @@
   .dw-spin1{animation:dw-spin 60s linear infinite}
   .dw-spin2{animation:dw-spin 240s linear infinite}
   .dw-spin3{animation:dw-spin 400s linear infinite reverse}
+  .dw{transition:background 2s ease}
+  .dw-bars i{position:absolute;left:0;right:0;height:0;background:#000;z-index:1;transition:height 2s ease;pointer-events:none}
+  .dw-bars i:first-child{top:0}
+  .dw-bars i:last-child{bottom:0}
+  .dw-bars.on i{height:6vh}
+  .dw-ch{opacity:0;animation:dw-fadein 1.4s ease forwards}
+  .dw-fade{animation:dw-fadein 1s ease both}
+  .dw-verse{font-family:"Noto Serif Devanagari","Noto Sans Devanagari","Kohinoor Devanagari","Nirmala UI",serif;font-size:clamp(26px,4.2vw,52px);line-height:1.7;color:#f0d9a0;text-shadow:0 0 18px rgba(232,194,122,.45);max-width:90vw}
+  .dw-credit{margin:22px 0 0;opacity:0;font-size:17px;letter-spacing:.14em;color:#8f9ab3;animation:dw-fadein 2s 8.6s ease forwards}
+  .dw .dw-streams{position:static;width:min(60vw,44vh);height:min(60vw,44vh);flex:none}
+  .dw-streams path{fill:none;stroke-width:3;stroke-linecap:round;stroke-dasharray:60 340;animation:dw-flow 12s linear infinite}
+  .dw-streams circle{animation:dw-bloom 6s ease-in-out infinite}
+  .dw-sci{max-width:30em;margin:6px auto 0;font-size:17px;line-height:1.5;color:#cfe4f2}
+  .dw-sci b{display:block;margin-bottom:4px;font-size:12px;letter-spacing:.25em;color:#8fd0c8;font-weight:500}
   .dw-cap{min-height:4em;max-width:32em;line-height:1.5;transition:opacity .6s}
   .dw-light{position:absolute;left:0;top:0;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;pointer-events:none;
     background:radial-gradient(#f4dca0,rgba(232,194,122,0) 70%);opacity:0;transition:opacity .6s}
@@ -49,10 +63,12 @@
     text-align:left;line-height:1.5;z-index:3;touch-action:pan-y}
   .dw-drawer a{color:#e8c27a}
   @media (min-width:900px){.dw-drawer{left:auto;top:0;width:380px;max-height:none;padding-top:56px}}
+  @keyframes dw-fadein{from{opacity:0}to{opacity:1}}
+  @keyframes dw-bloom{0%,100%{opacity:.15}50%{opacity:1}}
   @keyframes dw-breathe{0%,100%{transform:scale(.86)}50%{transform:scale(1.1)}}
   @keyframes dw-spin{to{transform:rotate(360deg)}}
   @keyframes dw-rip{from{transform:scale(1);opacity:.8}to{transform:scale(14);opacity:0}}
-  @media (prefers-reduced-motion:reduce){.dw-visual *,.dw-rip{animation:none!important}.dw-cam,.dw-l{transition:none}}`;
+  @media (prefers-reduced-motion:reduce){.dw-visual *,.dw-rip,.dw-streams *{animation:none!important}.dw-ch,.dw-credit,.dw-fade{animation:none;opacity:1}.dw-cam,.dw-l{transition:none}}`;
   document.head.appendChild(style);
 
   const make = (tag, text, cls) => {
@@ -68,7 +84,8 @@
     return b;
   };
 
-  let box = null, data = null, timer = null;
+  let box = null, data = null, timer = null, bars = null, grade = '', T = [];
+  const later = (ms, fn) => { T.push(setTimeout(fn, ms)); };
   const first = map.querySelector('.bm-light');
   const hit = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
   Object.entries({ class: 'dw-hit', cx: first.getAttribute('cx'), cy: first.getAttribute('cy'), r: 16,
@@ -77,14 +94,27 @@
 
   const leave = () => {
     clearInterval(timer); timer = null;
-    if (box) { box.remove(); box = null; hit.focus(); }
+    T.forEach(clearTimeout); T = []; bars = null; grade = '';
+    if (box) {
+      box.remove(); box = null; hit.focus();
+      map.style.transition = 'none'; map.style.transform = ''; map.style.opacity = '0';
+      requestAnimationFrame(() => requestAnimationFrame(() => { map.style.transition = 'opacity 1s ease'; map.style.opacity = ''; }));
+    }
   };
 
   async function open() {
     if (box) return;
     box = make('div', '', 'dw');
-    box.append(make('p', 'Opening...'));
     world.appendChild(box);
+    // shot 1: fly into the star
+    const r = first.getBoundingClientRect(), m = map.getBoundingClientRect();
+    map.style.transformOrigin = (r.left + r.width / 2 - m.left) + 'px ' + (r.top + r.height / 2 - m.top) + 'px';
+    map.style.transition = 'transform 2.6s cubic-bezier(.5,0,.9,.4), opacity 2.6s ease-in';
+    map.style.transform = 'scale(28)';
+    map.style.opacity = '0';
+    box.style.opacity = '0';
+    box.style.transition = 'opacity 1.4s ease 1.6s, background 2s ease';
+    requestAnimationFrame(() => { if (box) box.style.opacity = '1'; });
     try {
       if (!data) {
         const res = await fetch(dataUrl);
@@ -99,7 +129,7 @@
 
   function threshold(d) {
     if (!box) return;
-    const enterBtn = button('Enter', () => inside(d, false));
+    const enterBtn = button('Enter', () => (d.film ? film(d) : inside(d, false)));
     box.replaceChildren(
       make('p', 'Doorway 01 of 112'), make('h2', d.title), make('p', d.bestFor),
       make('p', 'Gentle: ' + data.safetyLevels[d.safety]),
@@ -130,8 +160,70 @@
       '<g class="dw-l l3"><g class="dw-spin3">' + dust + '</g></g></g></svg>';
   }
 
+  // ---------- the film: shots 2 and 3 ----------
+  function calm() {
+    T.forEach(clearTimeout); T = []; clearInterval(timer); timer = null; bars = null;
+    box.style.background = '#2a1c0e';
+    box.replaceChildren(make('p', 'Open your eyes, look around the room, and feel your feet on the floor.', 'dw-cap'), button('Back to Nagri', leave));
+  }
+  function backTop() {
+    const top = make('div', '', 'dw-top');
+    top.append(button('Back to Nagri', leave), button('Feel dizzy or uneasy?', calm));
+    return top;
+  }
+  function film(d) {
+    grade = d.film.grade;
+    box.style.background = grade;
+    bars = make('div', '', 'dw-bars');
+    bars.append(make('i'), make('i'));
+    box.replaceChildren(bars, backTop());
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (bars) bars.classList.add('on'); }));
+    later(1500, () => titleCard(d));
+  }
+  function titleCard(d) {
+    if (!box) return;
+    const wrap = make('div', '', 'dw-verse');
+    const seg = window.Intl && Intl.Segmenter ? new Intl.Segmenter('hi', { granularity: 'grapheme' }) : null;
+    let n = 0;
+    d.verse.devanagari.split('\n').forEach((lineText) => {
+      const row = make('div');
+      const parts = seg ? [...seg.segment(lineText)].map((x) => x.segment) : lineText.split(/(\s+)/);
+      parts.forEach((ch) => {
+        const sp = make('span', ch, 'dw-ch');
+        sp.style.animationDelay = (n++ * 0.07).toFixed(2) + 's';
+        row.append(sp);
+      });
+      wrap.append(row);
+    });
+    box.replaceChildren(bars, backTop(), wrap, make('p', d.film.credit, 'dw-credit'));
+    later(11500, () => origins(d));
+  }
+  function origins(d) {
+    if (!box) return;
+    const f = d.film;
+    const streams = make('div');
+    streams.innerHTML = '<svg class="dw-streams" viewBox="0 0 200 200" aria-hidden="true">' +
+      '<path stroke="#e8c27a" d="M100 170C40 140 40 60 100 30"/><path stroke="#c9d6ee" d="M100 30C160 60 160 140 100 170"/>' +
+      '<circle cx="100" cy="30" r="6" fill="#e8c27a"/><circle cx="100" cy="170" r="6" fill="#c9d6ee" style="animation-delay:-3s"/></svg>';
+    const cap = make('p', '', 'dw-cap');
+    const sci = make('div', '', 'dw-sci');
+    sci.hidden = true;
+    box.replaceChildren(bars, backTop(), streams, cap, sci);
+    f.origins.forEach((st) => later(st.t * 1000, () => {
+      if (!box) return;
+      const target = st.science ? sci : cap;
+      if (st.science) { cap.textContent = ''; sci.replaceChildren(make('b', 'SCIENCE'), document.createTextNode(st.text)); sci.hidden = false; }
+      else { sci.hidden = true; cap.textContent = st.text; }
+      target.classList.remove('dw-fade');
+      void target.offsetWidth;
+      target.classList.add('dw-fade');
+    }));
+    later(f.originsSeconds * 1000, () => inside(d, false));
+  }
+
   function inside(d, research) {
     clearInterval(timer);
+    box.style.background = grade;
     let i = 0, paused = false;
     const top = make('div', '', 'dw-top');
     const ground = button('Feel dizzy or uneasy?', () => {
@@ -152,7 +244,7 @@
     }
     function go() {
       i = (i + 1) % SCALES.length;
-      box.style.background = '';
+      box.style.background = grade;
       svg.setAttribute('data-s', i);
       setCap(SCALES[i]);
     }
@@ -182,6 +274,7 @@
 
     box.replaceChildren(top, visual, cap, pause,
       button('Source, Sanskrit and science', () => { drawer.hidden = !drawer.hidden; }), light, drawer);
+    if (bars) box.prepend(bars);
 
     // touch and pointer: a light follows the finger, ripples spread
     const place = (e) => {
