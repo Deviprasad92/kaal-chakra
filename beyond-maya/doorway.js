@@ -57,6 +57,21 @@
   .dw-fade{animation:dw-fadein 1s ease both}
   .dw-verse{font-family:"Noto Serif Devanagari","Noto Sans Devanagari","Kohinoor Devanagari","Nirmala UI",serif;font-size:clamp(26px,4.2vw,52px);line-height:1.7;color:#f0d9a0;text-shadow:0 0 18px rgba(232,194,122,.45);max-width:90vw}
   .dw-credit{margin:22px 0 0;opacity:0;font-size:17px;letter-spacing:.14em;color:#8f9ab3;animation:dw-fadein 2s 8.6s ease forwards}
+  .dw,.dw button,.dw p,.dw h2,.dw h3,.dw a,.dw b{font-family:"Cormorant Garamond",Georgia,"Noto Serif Devanagari","Noto Sans Devanagari","Nirmala UI",serif!important}
+  .dw-left{position:absolute;left:6vw;top:50%;transform:translateY(-50%);width:min(46vw,660px);text-align:left;z-index:1}
+  .dw-left .dw-verse{max-width:none;font-size:clamp(24px,2.7vw,40px);line-height:1.65;text-align:left}
+  .dw-left .dw-credit{margin-top:26px}
+  .dw-row{width:fit-content;max-width:100%}
+  .dw-row::after{content:"";display:block;height:1px;margin-top:8px;background:linear-gradient(90deg,rgba(232,194,122,.85),rgba(232,194,122,0));transform:scaleX(0);transform-origin:left;animation:dw-line 2.4s var(--d,0s) ease forwards}
+  @keyframes dw-line{to{transform:scaleX(1)}}
+  .dw-cap{text-shadow:0 0 14px rgba(3,4,12,.95)}
+  .dw-dock{position:absolute;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:4px;z-index:2;font-size:17px;letter-spacing:.1em;white-space:nowrap;text-shadow:0 0 12px rgba(3,4,12,.95)}
+  .dw-dock i{width:3px;height:3px;border-radius:50%;background:#e8c27a;opacity:.6}
+  .dw-drawer{background:rgba(8,11,26,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  .dw-drawer h3{color:#e8c27a;font-weight:500;font-size:14px;letter-spacing:.18em;text-transform:uppercase;margin:20px 0 6px}
+  .dw-drawer p{margin:0 0 8px;font-size:18px;line-height:1.55}
+  @media (max-width:800px){.dw-left{left:5vw;right:5vw;top:11vh;width:auto;transform:none;text-align:center}.dw-left .dw-verse{text-align:center;font-size:clamp(22px,5.6vw,30px)}.dw-row{margin:0 auto}}
+  @media (prefers-reduced-motion:reduce){.dw-row::after{animation:none!important;transform:none}}
   .dw .dw-streams{position:static;width:min(60vw,44vh);height:min(60vw,44vh);flex:none}
   .dw-streams path{fill:none;stroke-width:3;stroke-linecap:round;stroke-dasharray:60 340;animation:dw-flow 12s linear infinite}
   .dw-streams circle{animation:dw-bloom 6s ease-in-out infinite}
@@ -210,7 +225,7 @@
   }
   function bgImage() {
     const el = make('div', '', 'dw-bg dw-art');
-    el.style.backgroundImage = 'radial-gradient(ellipse at 50% 52%,rgba(3,4,12,.62) 0,rgba(3,4,12,.28) 65%,rgba(3,4,12,.1) 100%),url("' + artUrl.href + '")';
+    el.style.backgroundImage = 'linear-gradient(90deg,rgba(3,4,12,.78) 0,rgba(3,4,12,.5) 34%,rgba(3,4,12,.12) 62%,rgba(3,4,12,0) 80%),url("' + artUrl.href + '")';
     el.style.opacity = '0';
     el.style.transition = 'opacity 3s ease';
     requestAnimationFrame(() => requestAnimationFrame(() => { el.style.opacity = '1'; }));
@@ -237,7 +252,8 @@
     const seg = window.Intl && Intl.Segmenter ? new Intl.Segmenter('hi', { granularity: 'grapheme' }) : null;
     let n = 0;
     d.verse.devanagari.split('\n').forEach((lineText) => {
-      const row = make('div');
+      const row = make('div', '', 'dw-row');
+      row.style.setProperty('--d', (n * 0.07).toFixed(2) + 's');
       const parts = seg ? [...seg.segment(lineText)].map((x) => x.segment) : lineText.split(/(\s+)/);
       parts.forEach((ch) => {
         const sp = make('span', ch, 'dw-ch');
@@ -246,7 +262,9 @@
       });
       wrap.append(row);
     });
-    stage(backTop(), wrap, make('p', d.film.credit, 'dw-credit'));
+    const left = make('div', '', 'dw-left');
+    left.append(wrap, make('p', d.film.credit, 'dw-credit'));
+    stage(backTop(), left);
     later(11500, () => origins(d));
   }
   function origins(d) {
@@ -275,6 +293,7 @@
   function inside(d, research) {
     clearInterval(timer);
     box.style.background = grade;
+    if (bars) bars.classList.remove('on');
     if (bgEl) { bgEl.style.transition = 'opacity 2s'; bgEl.style.opacity = '.25'; }
     let i = 0, paused = false;
     const top = make('div', '', 'dw-top');
@@ -324,8 +343,9 @@
     section('Who should try', d.whoShouldTry);
     section('Who should skip', d.whoShouldSkip);
 
-    stage(top, visual, cap, pause,
-      button('Source, Sanskrit and science', () => { drawer.hidden = !drawer.hidden; }), light, drawer);
+    const dock = make('div', '', 'dw-dock');
+    dock.append(pause, make('i'), button('Source, Sanskrit and science', () => { drawer.hidden = !drawer.hidden; }));
+    stage(top, visual, cap, dock, light, drawer);
 
     // touch and pointer: a light follows the finger, ripples spread
     const place = (e) => {
