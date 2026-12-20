@@ -18,15 +18,15 @@
   style.textContent = `
   .bm-note{position:absolute;left:0;right:0;bottom:96px;margin:0;text-align:center;opacity:0;transition:opacity .6s;pointer-events:none}
   .bm-note.show{opacity:1}
-  .dw-hit{fill:transparent;stroke:#e8c27a;stroke-width:1.5;cursor:pointer;pointer-events:all}
-  .dw-hit:focus-visible{stroke-width:4;outline:none}
+  .dw-hit{fill:transparent;stroke:transparent;stroke-width:20;cursor:pointer;pointer-events:all}
+  .dw-hit:focus-visible{outline:none;stroke:#e8c27a;stroke-width:2}
   .dw{position:absolute;inset:0;background:#03040c;display:flex;flex-direction:column;align-items:center;justify-content:center;
     text-align:center;padding:64px 20px 24px;box-sizing:border-box;font-size:20px;touch-action:none;overflow:hidden}
   .dw button{background:none;border:0;color:#e8c27a;font:inherit;cursor:pointer;padding:10px 14px}
   .dw button:focus-visible{outline:0;text-shadow:0 0 14px #e8c27a}
   .dw h2{font-weight:500;font-size:clamp(28px,5vw,48px);margin:8px 0}
   .dw-top{position:absolute;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;display:flex;justify-content:space-between;font-size:17px;z-index:2}
-  .dw .dw-visual{position:static;width:min(86vw,56vh);height:min(86vw,56vh);flex:none;-webkit-mask-image:radial-gradient(circle,#000 52%,transparent 70%);mask-image:radial-gradient(circle,#000 52%,transparent 70%)}
+  .dw .dw-visual{position:static;width:min(86vw,56vh);height:min(86vw,56vh);flex:none;-webkit-mask-image:radial-gradient(circle,#000 62%,transparent 72%);mask-image:radial-gradient(circle,#000 62%,transparent 72%)}
   .dw-visual *{vector-effect:non-scaling-stroke}
   .dw-cam{transition:transform 4s ease-in-out}
   .dw-visual[data-s="0"] .dw-cam,.dw-visual[data-s="4"] .dw-cam{transform:scale(5.5)}
@@ -71,7 +71,7 @@
   let box = null, data = null, timer = null;
   const first = map.querySelector('.bm-light');
   const hit = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-  Object.entries({ class: 'dw-hit', cx: first.getAttribute('cx'), cy: first.getAttribute('cy'), r: 22,
+  Object.entries({ class: 'dw-hit', cx: first.getAttribute('cx'), cy: first.getAttribute('cy'), r: 16,
     tabindex: 0, role: 'button', 'aria-label': 'Open Doorway 01' }).forEach(([k, v]) => hit.setAttribute(k, v));
   first.parentNode.appendChild(hit);
 
@@ -217,6 +217,7 @@
   let noteTimer = null;
   map.addEventListener('click', (e) => {
     if (!e.target.classList.contains('bm-light') || e.target === first) return;
+    note.textContent = (e.target.dataset.name || 'This') + ': this doorway is still being written.';
     note.classList.add('show');
     clearTimeout(noteTimer);
     noteTimer = setTimeout(() => note.classList.remove('show'), 2200);
