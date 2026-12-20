@@ -40,7 +40,10 @@
   .dw-spin1{animation:dw-spin 60s linear infinite}
   .dw-spin2{animation:dw-spin 240s linear infinite}
   .dw-spin3{animation:dw-spin 400s linear infinite reverse}
-  .dw{transition:background 2s ease}
+  .dw{transition:background 2s ease;isolation:isolate}
+  .dw .dw-bg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+  .bg-l{opacity:0;animation:dw-fadein 3s ease forwards}
+  .bg-rip{fill:none;stroke:#e8c27a;transform-box:fill-box;transform-origin:center;animation:dw-rippl 6s ease-out infinite}
   .dw-bars i{position:absolute;left:0;right:0;height:0;background:#000;z-index:1;transition:height 2s ease;pointer-events:none}
   .dw-bars i:first-child{top:0}
   .dw-bars i:last-child{bottom:0}
@@ -64,11 +67,14 @@
   .dw-drawer a{color:#e8c27a}
   @media (min-width:900px){.dw-drawer{left:auto;top:0;width:380px;max-height:none;padding-top:56px}}
   @keyframes dw-fadein{from{opacity:0}to{opacity:1}}
+  @keyframes dw-rise{0%{transform:translateY(0);opacity:0}15%{opacity:.85}100%{transform:translateY(-720px);opacity:0}}
+  @keyframes dw-fall{0%{transform:translateY(0);opacity:0}15%{opacity:.85}100%{transform:translateY(720px);opacity:0}}
+  @keyframes dw-rippl{0%{transform:scale(.3);opacity:.6}100%{transform:scale(5);opacity:0}}
   @keyframes dw-bloom{0%,100%{opacity:.15}50%{opacity:1}}
   @keyframes dw-breathe{0%,100%{transform:scale(.86)}50%{transform:scale(1.1)}}
   @keyframes dw-spin{to{transform:rotate(360deg)}}
   @keyframes dw-rip{from{transform:scale(1);opacity:.8}to{transform:scale(14);opacity:0}}
-  @media (prefers-reduced-motion:reduce){.dw-visual *,.dw-rip,.dw-streams *{animation:none!important}.dw-ch,.dw-credit,.dw-fade{animation:none;opacity:1}.dw-cam,.dw-l{transition:none}}`;
+  @media (prefers-reduced-motion:reduce){.dw-visual *,.dw-rip,.dw-streams *{animation:none!important}.dw-bg *{animation:none!important}.dw-bg .bg-l{opacity:1}.dw-ch,.dw-credit,.dw-fade{animation:none;opacity:1}.dw-cam,.dw-l{transition:none}}`;
   document.head.appendChild(style);
 
   const make = (tag, text, cls) => {
@@ -84,7 +90,7 @@
     return b;
   };
 
-  let box = null, data = null, timer = null, bars = null, grade = '', T = [];
+  let box = null, data = null, timer = null, bars = null, grade = '', T = [], bgEl = null;
   const later = (ms, fn) => { T.push(setTimeout(fn, ms)); };
   const first = map.querySelector('.bm-light');
   const hit = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
@@ -94,7 +100,7 @@
 
   const leave = () => {
     clearInterval(timer); timer = null;
-    T.forEach(clearTimeout); T = []; bars = null; grade = '';
+    T.forEach(clearTimeout); T = []; bars = null; grade = ''; bgEl = null;
     if (box) {
       box.remove(); box = null; hit.focus();
       map.style.transition = 'none'; map.style.transform = ''; map.style.opacity = '0';
@@ -123,7 +129,7 @@
       }
       threshold(data.doorways[0]);
     } catch (e) {
-      if (box) box.replaceChildren(make('p', 'This doorway could not load. Check your connection and try again.'), button('Back to Nagri', leave));
+      if (box) box.replaceChildren(make('p', 'This doorway could not load. Check your connection and try again.'), button('Back to the Sky', leave));
     }
   }
 
@@ -133,7 +139,7 @@
     box.replaceChildren(
       make('p', 'Doorway 01 of 112'), make('h2', d.title), make('p', d.bestFor),
       make('p', 'Gentle: ' + data.safetyLevels[d.safety]),
-      enterBtn, button('Read research first', () => inside(d, true)), button('Back to Nagri', leave));
+      enterBtn, button('Read research first', () => inside(d, true)), button('Back to the Sky', leave));
     enterBtn.focus();
   }
 
@@ -162,13 +168,43 @@
 
   // ---------- the film: shots 2 and 3 ----------
   function calm() {
-    T.forEach(clearTimeout); T = []; clearInterval(timer); timer = null; bars = null;
+    T.forEach(clearTimeout); T = []; clearInterval(timer); timer = null; bars = null; bgEl = null;
     box.style.background = '#2a1c0e';
-    box.replaceChildren(make('p', 'Open your eyes, look around the room, and feel your feet on the floor.', 'dw-cap'), button('Back to Nagri', leave));
+    box.replaceChildren(make('p', 'Open your eyes, look around the room, and feel your feet on the floor.', 'dw-cap'), button('Back to the Sky', leave));
+  }
+  function stage(...nodes) {
+    [...box.children].forEach((c) => { if (c !== bgEl && c !== bars) c.remove(); });
+    box.append(...nodes);
+  }
+  // verse-synced background: each layer fades in at its time (seconds) from film.bg
+  function bgSvg(f) {
+    const rnd = (n) => { const x = Math.sin(n * 91.7) * 43758.5453; return x - Math.floor(x); };
+    const at = {};
+    (f.bg || []).forEach((b) => { at[b.layer] = b.at; });
+    const g = (name, inner) => (at[name] === undefined ? '' :
+      '<g class="bg-l" style="animation-delay:' + at[name] + 's">' + inner + '</g>');
+    let rise = '', fall = '';
+    for (let i = 0; i < 46; i++) {
+      const dur = (9 + rnd(i + 70) * 7).toFixed(1), dl = (-rnd(i + 140) * 14).toFixed(1), r = (1.4 + rnd(i + 210) * 2.4).toFixed(1);
+      rise += '<circle cx="' + (30 + rnd(i) * 940).toFixed(0) + '" cy="640" r="' + r + '" fill="#e8c27a" style="animation:dw-rise ' + dur + 's linear ' + dl + 's infinite"/>';
+      fall += '<circle cx="' + (30 + rnd(i + 300) * 940).toFixed(0) + '" cy="-40" r="' + r + '" fill="#c9d6ee" style="animation:dw-fall ' + dur + 's linear ' + dl + 's infinite"/>';
+    }
+    const flow = 'fill="none" stroke-width="2" stroke-dasharray="90 360" style="animation:dw-flow 9s linear infinite"';
+    const html = '<svg class="dw-bg" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>' +
+      '<radialGradient id="dwpt"><stop offset="0" stop-color="#f4dca0" stop-opacity=".9"/><stop offset="1" stop-color="#f4dca0" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="dwfull" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#f4dca0" stop-opacity=".28"/><stop offset="1" stop-color="#f4dca0" stop-opacity="0"/></radialGradient></defs>' +
+      g('rise', rise) + g('fall', fall) +
+      g('flow', '<path d="M-40 600C260 520 420 380 520 300S800 120 1040 40" stroke="#e8c27a" ' + flow + '/><path d="M1040 600C740 520 580 380 480 300S200 120 -40 40" stroke="#c9d6ee" ' + flow + '/>') +
+      g('voice', '<circle class="bg-rip" cx="500" cy="300" r="70"/><circle class="bg-rip" cx="500" cy="300" r="70" style="animation-delay:2s"/><circle class="bg-rip" cx="500" cy="300" r="70" style="animation-delay:4s"/>') +
+      g('points', '<circle cx="500" cy="110" r="70" fill="url(#dwpt)" style="animation:dw-bloom 6s ease-in-out infinite"/><circle cx="500" cy="490" r="70" fill="url(#dwpt)" style="animation:dw-bloom 6s ease-in-out -3s infinite"/><circle cx="500" cy="110" r="5" fill="#fff3d6"/><circle cx="500" cy="490" r="5" fill="#fff3d6"/>') +
+      g('full', '<rect width="1000" height="600" fill="url(#dwfull)"/>') + '</svg>';
+    const wrap = make('div');
+    wrap.innerHTML = html;
+    return wrap.firstChild;
   }
   function backTop() {
     const top = make('div', '', 'dw-top');
-    top.append(button('Back to Nagri', leave), button('Feel dizzy or uneasy?', calm));
+    top.append(button('Back to the Sky', leave), button('Feel dizzy or uneasy?', calm));
     return top;
   }
   function film(d) {
@@ -176,7 +212,8 @@
     box.style.background = grade;
     bars = make('div', '', 'dw-bars');
     bars.append(make('i'), make('i'));
-    box.replaceChildren(bars, backTop());
+    bgEl = bgSvg(d.film);
+    box.replaceChildren(bgEl, bars, backTop());
     requestAnimationFrame(() => requestAnimationFrame(() => { if (bars) bars.classList.add('on'); }));
     later(1500, () => titleCard(d));
   }
@@ -195,7 +232,7 @@
       });
       wrap.append(row);
     });
-    box.replaceChildren(bars, backTop(), wrap, make('p', d.film.credit, 'dw-credit'));
+    stage(backTop(), wrap, make('p', d.film.credit, 'dw-credit'));
     later(11500, () => origins(d));
   }
   function origins(d) {
@@ -208,7 +245,7 @@
     const cap = make('p', '', 'dw-cap');
     const sci = make('div', '', 'dw-sci');
     sci.hidden = true;
-    box.replaceChildren(bars, backTop(), streams, cap, sci);
+    stage(backTop(), streams, cap, sci);
     f.origins.forEach((st) => later(st.t * 1000, () => {
       if (!box) return;
       const target = st.science ? sci : cap;
@@ -224,13 +261,14 @@
   function inside(d, research) {
     clearInterval(timer);
     box.style.background = grade;
+    if (bgEl) { bgEl.style.transition = 'opacity 2s'; bgEl.style.opacity = '.25'; }
     let i = 0, paused = false;
     const top = make('div', '', 'dw-top');
     const ground = button('Feel dizzy or uneasy?', () => {
       box.style.background = '#2a1c0e';
       setCap('Open your eyes, look around the room, and feel your feet on the floor.');
     });
-    top.append(button('Back to Nagri', leave), ground);
+    top.append(button('Back to the Sky', leave), ground);
 
     const visual = make('div');
     visual.innerHTML = visualSvg();
@@ -272,9 +310,8 @@
     section('Who should try', d.whoShouldTry);
     section('Who should skip', d.whoShouldSkip);
 
-    box.replaceChildren(top, visual, cap, pause,
+    stage(top, visual, cap, pause,
       button('Source, Sanskrit and science', () => { drawer.hidden = !drawer.hidden; }), light, drawer);
-    if (bars) box.prepend(bars);
 
     // touch and pointer: a light follows the finger, ripples spread
     const place = (e) => {
