@@ -8,13 +8,34 @@
     "mature": "Adults only, or with a qualified guide."
   },
   "quarters": [
-    { "id": "breath", "name": "Breath" },
-    { "id": "sound", "name": "Sound" },
-    { "id": "sight", "name": "Sight" },
-    { "id": "body", "name": "Body and Senses" },
-    { "id": "emotion", "name": "Emotion" },
-    { "id": "space", "name": "Space and Void" },
-    { "id": "everyday", "name": "Everyday Life" }
+    {
+      "id": "breath",
+      "name": "Breath"
+    },
+    {
+      "id": "sound",
+      "name": "Sound"
+    },
+    {
+      "id": "sight",
+      "name": "Sight"
+    },
+    {
+      "id": "body",
+      "name": "Body and Senses"
+    },
+    {
+      "id": "emotion",
+      "name": "Emotion"
+    },
+    {
+      "id": "space",
+      "name": "Space and Void"
+    },
+    {
+      "id": "everyday",
+      "name": "Everyday Life"
+    }
   ],
   "quartersNote": "These seven groups are AEONARA's own design. They are not a division made by the text.",
   "doorways": [
@@ -29,17 +50,50 @@
         "devanagari": "ऊर्ध्वे प्राणो ह्यधो जीवो विसर्गात्मा परोच्चरेत्।\nउत्पत्तिद्वितयस्थाने भरणाद्भरिता स्थितिः॥२४॥",
         "iast": "ūrdhve prāṇo hy adho jīvo visargātmā paroccaret |\nutpatti-dvitaya-sthāne bharaṇād bharitā sthitiḥ || 24 ||",
         "words": [
-          { "word": "ūrdhve", "meaning": "upward" },
-          { "word": "prāṇaḥ", "meaning": "the outgoing breath" },
-          { "word": "hi", "meaning": "indeed" },
-          { "word": "adhaḥ", "meaning": "downward" },
-          { "word": "jīvaḥ", "meaning": "the incoming breath, the life breath" },
-          { "word": "visargātmā", "meaning": "whose nature is release, a flowing forth" },
-          { "word": "parā", "meaning": "the Supreme Goddess" },
-          { "word": "uccaret", "meaning": "sounds forth, rises" },
-          { "word": "utpatti-dvitaya-sthāne", "meaning": "at the two places of origin" },
-          { "word": "bharaṇāt", "meaning": "by filling, by holding attention there" },
-          { "word": "bharitā sthitiḥ", "meaning": "a state of fullness" }
+          {
+            "word": "ūrdhve",
+            "meaning": "upward"
+          },
+          {
+            "word": "prāṇaḥ",
+            "meaning": "the outgoing breath"
+          },
+          {
+            "word": "hi",
+            "meaning": "indeed"
+          },
+          {
+            "word": "adhaḥ",
+            "meaning": "downward"
+          },
+          {
+            "word": "jīvaḥ",
+            "meaning": "the incoming breath, the life breath"
+          },
+          {
+            "word": "visargātmā",
+            "meaning": "whose nature is release, a flowing forth"
+          },
+          {
+            "word": "parā",
+            "meaning": "the Supreme Goddess"
+          },
+          {
+            "word": "uccaret",
+            "meaning": "sounds forth, rises"
+          },
+          {
+            "word": "utpatti-dvitaya-sthāne",
+            "meaning": "at the two places of origin"
+          },
+          {
+            "word": "bharaṇāt",
+            "meaning": "by filling, by holding attention there"
+          },
+          {
+            "word": "bharitā sthitiḥ",
+            "meaning": "a state of fullness"
+          }
         ]
       },
       "meaning": "The supreme power moves as your breath, rising as you breathe out and descending as you breathe in. Rest your attention where each breath begins, and a sense of fullness can open.",
@@ -48,7 +102,18 @@
         "note": "No study we checked tests this exact practice. The study below is about a related skill, counting breaths.",
         "summary": "In a 2014 study, breath counting skill was linked with less mind wandering and better mood, and four weeks of training reduced mind wandering.",
         "citations": [
-          { "label": "Levinson et al., Frontiers in Psychology, 2014", "url": "https://doi.org/10.3389/fpsyg.2014.01202" }
+          {
+            "label": "Levinson et al., Frontiers in Psychology, 2014",
+            "url": "https://doi.org/10.3389/fpsyg.2014.01202"
+          },
+          {
+            "label": "Respiratory sinus arrhythmia review, Chest 2004",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/14769752/"
+          },
+          {
+            "label": "Cardiorespiratory coupling review, PMC",
+            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3683976"
+          }
         ]
       },
       "whoShouldTry": "Anyone who wants a calm, simple start.",
@@ -71,6 +136,34 @@
       "review": {
         "sanskritChecked": "Matched with online editions; not yet checked against the printed KSTS 1918 edition.",
         "traditionChecked": false
+      },
+      "film": {
+        "grade": "radial-gradient(circle at 50% 45%,#14304a 0%,#07121f 55%,#03040c 100%)",
+        "credit": "Vijñāna Bhairava · verse 24",
+        "origins": [
+          {
+            "t": 0,
+            "text": "The supreme power moves as your breath."
+          },
+          {
+            "t": 4,
+            "text": "Rising as you breathe out. Descending as you breathe in."
+          },
+          {
+            "t": 8,
+            "text": "Two places where each breath is born."
+          },
+          {
+            "t": 12,
+            "science": true,
+            "text": "Your heart rate rises slightly as you breathe in and falls as you breathe out. Scientists call this respiratory sinus arrhythmia."
+          },
+          {
+            "t": 17,
+            "text": "Rest your attention where each breath begins and turns. Do not hold. Only notice."
+          }
+        ],
+        "originsSeconds": 22
       }
     }
   ]
